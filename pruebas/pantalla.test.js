@@ -65,12 +65,13 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
   });
 
   test('al abrir una familia sale su cartel, que la enseña', async () => {
-    await jugar({ tengo: ['Mar', 'Rayo'] });
-    await mezclar('Mar', 'Rayo');
-    assert.match((await textos('#abiertas button')).join(), /Animales/);
-    await pulsar('#abiertas button', 'Animales');
-    assert.equal(await texto('#quitar-filtro'), 'Animales ✕');
-    assert.deepEqual(await textos('#lista h2'), [`Animales 0/${deFamilia('Animales').length}`, 'Por descubrir 1']);
+    await jugar({ tengo: ['Hoja', 'Nube'] });
+    assert.equal(await cuantos('#lista [data-silueta="Té"]'), 0); // Comida está sin abrir
+    await mezclar('Hoja', 'Agua', 'Fuego');
+    assert.match((await textos('#abiertas button')).join(), /Comida/);
+    await pulsar('#abiertas button', 'Comida');
+    assert.equal(await texto('#quitar-filtro'), 'Comida ✕');
+    assert.deepEqual(await textos('#lista h2'), [`Comida 1/${deFamilia('Comida').length}`, 'Por descubrir 0']);
     await pulsar('#quitar-filtro');
     assert.ok(await cuantos('#lista h2') > 2);
     await pulsar('#vaciar');

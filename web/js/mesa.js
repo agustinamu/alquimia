@@ -84,7 +84,7 @@ export function pintarMesa() {
   $('aviso').textContent = aviso;
   $('mesa').classList.toggle('premio', premio !== '');
   $('mesa').classList.toggle('grande', premio === 'grande');
-  $('abiertas').replaceChildren(...(final?.abre ?? []).map(cartel));
+  $('abiertas').replaceChildren(...(final?.abre ? [cartel(final.abre)] : []));
 }
 
 /** El cartel de una familia recién abierta: sigue ahí hasta la próxima mezcla y, al tocarlo, la enseña. */

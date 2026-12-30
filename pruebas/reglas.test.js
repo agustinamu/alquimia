@@ -23,9 +23,9 @@ test('las erratas se explican', () => {
 
 test('combinar no depende del orden y solo premia lo nuevo', () => {
   const p = new Partida(mini);
-  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, repetida: false, insignia: null, abre: [] });
+  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, repetida: false, insignia: null, abre: 'Clima' });
   assert.equal(p.pistas, 1);
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, repetida: true, insignia: null, abre: [] });
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, repetida: true, insignia: null, abre: null });
   assert.equal(p.pistas, 1);
   assert.equal(p.combinar(['Agua', 'Agua']).resultado, null);
   p.combinar(['Vapor', 'Agua']);
@@ -53,7 +53,7 @@ test('de cada elemento se sabe cómo se creó y cuánto puede dar aún', () => {
   assert.deepEqual(p.porSalir('Agua'), { ya: 0, luego: 0 });
 });
 
-test('avisa una sola vez de las familias que se abren', () => {
+test('una familia se abre con su primer elemento, y sus siluetas esperan mientras haya otras', () => {
   const p = new Partida(leerRecetas(`
 # Básicos
 💧 Agua
@@ -62,13 +62,17 @@ test('avisa una sola vez de las familias que se abren', () => {
 ♨️ Vapor = Agua + Fuego
 ☁️ Nube = Vapor + Agua
 # Plantas
-🌱 Planta = Nube + Agua
+🌱 Planta = Vapor + Fuego
 🌳 Árbol = Planta + Agua
 `));
-  assert.deepEqual([...p.abiertas], ['Básicos', 'Clima']);
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']).abre, []);
-  assert.deepEqual(p.combinar(['Vapor', 'Agua']).abre, ['Plantas']); // ya se puede hacer la planta
-  assert.deepEqual(p.combinar(['Nube', 'Agua']).abre, []);
+  const siluetas = () => p.siluetas().map((s) => s.resultado);
+  assert.deepEqual(siluetas(), ['Vapor']); // Clima está sin abrir, pero no hay otra cosa
+  assert.equal(p.combinar(['Agua', 'Fuego']).abre, 'Clima');
+  assert.deepEqual(siluetas(), ['Nube']); // la planta ya se puede hacer, pero espera
+  assert.equal(p.combinar(['Vapor', 'Agua']).abre, null);
+  assert.deepEqual(siluetas(), ['Planta']);
+  assert.equal(p.combinar(['Vapor', 'Fuego']).abre, 'Plantas');
+  assert.equal(p.combinar(['Planta', 'Agua']).abre, null);
 });
 
 test('las pistas se compran sobre una silueta y nunca se cobran de más', () => {

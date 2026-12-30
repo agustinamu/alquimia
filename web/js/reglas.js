@@ -134,11 +134,8 @@ export class Partida {
     return familia ? this.progreso().get(familia) : { hallados: this.hallados.size, total: this.total };
   }
 
-  /** Familias abiertas: de las que ya se tiene o se puede descubrir algún elemento. */
-  get abiertas() {
-    const nombres = [...this.hallados.keys(), ...this.siluetas().map((s) => s.resultado)];
-    return new Set(nombres.map((n) => this.datos.elementos.get(n).familia));
-  }
+  /** Una familia se abre al descubrir su primer elemento. */
+  abierta(familia) { return this.avance(familia).hallados > 0; }
 
   /** Los que aún pueden dar algo nuevo. Los demás están agotados: todo lo que sale de ellos ya se tiene. */
   get utiles() {
@@ -166,7 +163,7 @@ export class Partida {
   /**
    * Devuelve { resultado, nuevo, repetida, insignia, abre }: resultado es null si la mezcla no da nada,
    * repetida, si ya se había probado (y no da algo nuevo por haber cambiado recetas.txt), insignia es la familia
-   * que se acaba de completar, o null, y abre, las familias que se acaban de abrir.
+   * que se acaba de completar, o null, y abre, la que se acaba de abrir, o null.
    */
   combinar(ingredientes) {
     const k = clave(ingredientes);
@@ -175,20 +172,22 @@ export class Partida {
     const repetida = !nuevo && this.probadas.has(k);
     this.probadas.add(k);
     let insignia = null;
-    let abre = [];
+    let abre = null;
     if (nuevo) {
-      const antes = this.abiertas;
+      const { familia } = this.datos.elementos.get(resultado);
+      if (!this.abierta(familia)) abre = familia;
       this.hallados.set(resultado, { nombre: resultado, con: ingredientes });
       this.compradas.delete(resultado);
       if (this.aciertos % this.reglas.cada === 0) this.pistas += this.reglas.gana;
-      const { familia } = this.datos.elementos.get(resultado);
       if (this.#premiar(familia)) insignia = familia;
-      abre = [...this.abiertas].filter((f) => !antes.has(f));
     }
     return { resultado, nuevo, repetida, insignia, abre };
   }
 
-  /** Lo que se puede descubrir ya con lo que se tiene: [{ resultado, con, vistos, nombre }] */
+  /**
+   * Lo que se puede descubrir ya con lo que se tiene: [{ resultado, con, vistos, nombre }].
+   * Lo de familias sin abrir se guarda hasta que no quede otra cosa, para que siempre haya por dónde seguir.
+   */
   siluetas() {
     const salida = new Map();
     for (const r of this.datos.recetas) {
@@ -199,7 +198,9 @@ export class Partida {
         ...(comprada ?? { con: r.con, vistos: 0, nombre: false }),
       });
     }
-    return [...salida.values()];
+    const todas = [...salida.values()];
+    const abiertas = todas.filter((s) => this.abierta(this.datos.elementos.get(s.resultado).familia));
+    return abiertas.length ? abiertas : todas;
   }
 
   /** Gasta una pista en una silueta. `que` es 'ingrediente' o 'nombre'. */

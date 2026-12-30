@@ -291,7 +291,7 @@ aceite.svg Aceite = Semilla + Presión
 🍮 Flan = Huevo + Leche + Azúcar
 🧃 Zumo = Fruta + Agua | Fruta + Presión
 ☕ Café = Semilla + Fuego
-🍵 Té = Hoja + Agua | Hoja + Vapor
+🍵 Té = Hoja + Agua + Fuego
 🍷 Vino = Uva + Hongo + Tiempo
 🍺 Cerveza = Trigo + Hongo + Agua
 

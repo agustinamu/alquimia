@@ -42,7 +42,7 @@ export function pintarLista() {
 
   const foco = document.activeElement?.dataset.nombre;
   if (!nombres.length && !texto && filtros.familia.value && cuales === 'todos') {
-    // Una familia recién abierta: aún no se tiene nada, pero debajo salen sus siluetas.
+    // Una familia sin abrir: aún no se tiene nada.
     $('lista').replaceChildren(crear('section', {}, titulo(filtros.familia.value)));
   } else if (!nombres.length) {
     const todos = crear('button', { type: 'button', className: 'boton', textContent: 'Ver todos', onclick: () => filtrar('', 'todos') });
@@ -65,12 +65,15 @@ export function pintarLista() {
 function porDescubrir(familia) {
   const { hallados, total } = estado.partida.avance(familia);
   if (hallados === total) return [];
+  const falta = hallados
+    ? `Quedan ${total - hallados} en esta familia, pero aún te falta algún ingrediente.`
+    : 'Se desbloquea al descubrir su primer elemento.';
   const lista = siluetas().filter((s) => !familia || familiaDe(s.resultado) === familia);
   return [crear('section', {},
     crear('h2', {}, 'Por descubrir ', crear('small', { textContent: lista.length })),
     lista.length
       ? crear('div', { className: 'rejilla siluetas' }, ...lista.map(fichaSilueta))
-      : crear('p', { className: 'nota', textContent: `Quedan ${total - hallados} en esta familia, pero aún te falta algún ingrediente.` }))];
+      : crear('p', { className: 'nota', textContent: falta }))];
 }
 
 /** Repinta dejando quieta la primera ficha visible, para que nada salte bajo el dedo. */
