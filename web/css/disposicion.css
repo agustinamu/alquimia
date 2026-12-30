@@ -33,9 +33,8 @@
   .mezcla .salida { grid-column: 1 / -1; justify-self: center; inline-size: 60%; min-block-size: 6.5rem; margin-block-start: 0.4rem; }
   .mezcla .salida:not(.vacio) { font-size: 0.95rem; }
   .mezcla .salida .emoji { font-size: 2.6rem; }
-  .mandos { flex-wrap: wrap; margin-block-start: 1rem; }
-  #mezclar { order: -1; flex-basis: 100%; max-inline-size: none; }
-  .mandos .boton:not(#mezclar) { flex: 1; }
+  .fila .huecos { flex: 1; }
+  #vaciar { position: absolute; inset: auto 0 0 auto; block-size: 6.5rem; }
 }
 /* Móvil tumbado: todo más bajo, y nada fijo dentro de las hojas. */
 @media (max-height: 30rem) {
@@ -43,7 +42,7 @@
   dialog { max-block-size: calc(100dvh - 1rem); }
   .mezcla { margin-block: 0.5rem; padding-block: 0.6rem; inset-block-start: 0.5rem; }
   .mezcla .hueco { min-block-size: 3.9rem; }
-  .mezcla .salida { min-block-size: 4.2rem; margin-block-start: 0; }
+  .mezcla .salida { inline-size: 54%; min-block-size: 4.2rem; margin-block-start: 0; }
   .mezcla .salida .emoji { font-size: 1.8rem; }
-  .mandos { margin-block-start: 0.5rem; }
+  #vaciar { block-size: 4.2rem; }
 }

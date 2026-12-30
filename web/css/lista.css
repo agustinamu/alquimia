@@ -90,7 +90,7 @@ main { padding-block-end: 1.5rem; }
   font-weight: 650;
 }
 /* Al llegar con el teclado, la ficha no queda debajo del buscador ni de la mesa. */
-#lista .ficha { scroll-margin-block: 5rem 13rem; }
+#lista .ficha { scroll-margin-block: 5rem 10rem; }
 .emoji { font-family: "Iconos", sans-serif; font-size: 1.9rem; line-height: 1.25; }
 img.emoji { inline-size: 1.15em; block-size: 1.15em; margin-block: 0.05em; object-fit: contain; }
 /* Gris oscuro y no negro liso: así los iconos cuadrados (noche, río...) no quedan todos iguales. */

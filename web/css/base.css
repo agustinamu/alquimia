@@ -62,7 +62,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
 small { font-size: 0.85em; color: var(--suave); }
 .oculto { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .trazo { inline-size: 1.25rem; block-size: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#marcador, #saldo, .fraccion, h2 small, .estados small, .familia-elegida small { font-variant-numeric: tabular-nums; }
+#marcador, .fraccion, h2 small, .estados small, .familia-elegida small { font-variant-numeric: tabular-nums; }
 
 .boton {
   display: inline-flex;
@@ -78,8 +78,6 @@ small { font-size: 0.85em; color: var(--suave); }
 }
 .boton.principal { border-color: var(--cobre); background: var(--cobre); color: var(--sobre-cobre); font-weight: 650; }
 .boton.peligro { color: var(--peligro); border-color: currentColor; }
-/* Sin nada que mezclar, el botón se queda en su contorno. */
-.boton[aria-disabled="true"] { cursor: not-allowed; background: none; border-color: var(--linea); color: var(--suave); }
 
 .barra, main {
   inline-size: 100%;

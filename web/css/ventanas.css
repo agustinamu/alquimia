@@ -30,10 +30,8 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-block-start: 0.9rem; }
 .acciones .boton { min-block-size: 44px; }
 
-#detalle { margin-block-start: 0.7rem; color: var(--suave); }
-#detalle.pizarra { padding: 0.9rem 0.6rem; border-radius: 1.2rem; color: var(--tinta); text-align: center; }
+#detalle { margin-block-start: 0.7rem; padding: 0.9rem 0.6rem; border-radius: 1.2rem; text-align: center; }
 #detalle p { margin-block-start: 0.6rem; }
-#detalle > p:first-child { margin: 0; }
 .siluetas { gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); }
 .siluetas .ficha { gap: 0.15rem; }
 .aros { display: flex; gap: 0.25rem; margin-block: 0.1rem 0.2rem; }
