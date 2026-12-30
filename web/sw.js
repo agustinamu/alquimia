@@ -1,12 +1,19 @@
 // Primero la red, para que los cambios en las recetas lleguen; sin conexión, la última copia.
-const COPIA = 'alquimia-3';
-const ARCHIVOS = ['./', 'estilos.css', 'app.js', 'juego.js', 'recetas.txt', 'manifest.webmanifest',
-  'iconos/emojis.woff2', 'iconos/titulos.woff2', 'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png'];
+const COPIA = 'alquimia-4';
+// Todo lo que hay en web/, salvo iconos/propios/, que sale de recetas.txt. Lo vigila pruebas/archivos.test.js.
+const ARCHIVOS = [
+  './', 'manifest.webmanifest', 'datos/recetas.txt',
+  'css/base.css', 'css/lista.css', 'css/mesa.css', 'css/ventanas.css', 'css/disposicion.css',
+  'js/app.js', 'js/ajustes.js', 'js/aspecto.js', 'js/dom.js', 'js/estado.js', 'js/familias.js',
+  'js/lista.js', 'js/marcador.js', 'js/mesa.js', 'js/pistas.js', 'js/reglas.js',
+  'fuentes/emojis.woff2', 'fuentes/titulos.woff2',
+  'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png',
+];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil((async () => {
-    const recetas = await (await fetch('recetas.txt')).text();
+    const recetas = await (await fetch('datos/recetas.txt')).text();
     const propios = [...recetas.matchAll(/^([^\s/#]\S*\.\w+) /gm)].map(([, f]) => `iconos/propios/${f}`);
     await (await caches.open(COPIA)).addAll([...ARCHIVOS, ...propios]);
   })());

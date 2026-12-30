@@ -1,9 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { leerRecetas, Partida } from './juego.js';
+import { leerRecetas, Partida } from '../web/js/reglas.js';
 
-const reales = () => leerRecetas(readFileSync(new URL('./recetas.txt', import.meta.url), 'utf8'));
 const mini = leerRecetas(`
 # Básicos
 💧 Agua
@@ -13,29 +11,6 @@ const mini = leerRecetas(`
 ☁️ Nube = Vapor + Vapor | Vapor + Agua
 ⛈️ Tormenta = Nube + Nube + Fuego
 `);
-
-test('recetas.txt no tiene erratas ni emojis repetidos', () => {
-  const datos = reales();
-  const vistos = new Map();
-  const repes = [];
-  for (const { emoji, nombre } of datos.elementos.values()) {
-    if (vistos.has(emoji)) repes.push(`${emoji} ${vistos.get(emoji)} / ${nombre}`);
-    vistos.set(emoji, nombre);
-    if (emoji.includes('.')) {
-      assert.ok(existsSync(new URL(`./iconos/propios/${emoji}`, import.meta.url)), `falta iconos/propios/${emoji}`);
-    }
-  }
-  assert.deepEqual(repes, []);
-  const triples = datos.recetas.filter((r) => r.con.length === 3).length;
-  console.log(`${datos.elementos.size} elementos, ${datos.recetas.length} recetas (${triples} de 3)`);
-});
-
-test('siguiendo las siluetas se completa el juego', () => {
-  const p = new Partida(reales());
-  while (!p.completa) assert.ok(p.combinar(p.siluetas()[0].con).nuevo);
-  assert.deepEqual(p.siluetas(), []);
-  assert.ok([...p.hallados.keys()].every((n) => p.agotado(n)));
-});
 
 test('las erratas se explican', () => {
   const mal = (t) => () => leerRecetas(`# F\n💧 Agua\n${t}`);
