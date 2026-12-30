@@ -36,3 +36,18 @@ test('cada familia tiene color propio y un emblema que es suyo', () => {
   for (const f of familias) assert.equal(elementos.get(FAMILIAS[f].emblema)?.familia, f, `emblema de ${f}`);
   assert.equal(new Set(Object.values(FAMILIAS).map((f) => f.tono)).size, familias.length);
 });
+
+test('la vida sigue el orden de la evolución: sin cada paso no se llega a Humano', () => {
+  const { recetas, iniciales } = reales();
+  const seLlega = (sin) => {
+    const tengo = new Set(iniciales);
+    for (let antes = -1; antes !== tengo.size; ) {
+      antes = tengo.size;
+      for (const r of recetas) if (r.resultado !== sin && r.con.every((x) => tengo.has(x))) tengo.add(r.resultado);
+    }
+    return tengo.has('Humano');
+  };
+  for (const paso of ['Vida', 'Bacteria', 'Animal', 'Pez', 'Rana', 'Lagarto', 'Mamífero', 'Mono', 'Homínido']) {
+    assert.equal(seLlega(paso), false, `se llega a Humano sin pasar por ${paso}`);
+  }
+});
