@@ -15,7 +15,7 @@ try {
   ajustarSiluetas();
   pintarMesa();
   pintarMarcador();
-  filtrar('');
+  filtrar('', 'todos');
 } catch (error) {
   $('lista').replaceChildren(crear('pre', { className: 'error', textContent: error.message }));
   throw error;

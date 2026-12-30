@@ -88,33 +88,30 @@ export function pintarListaSinMover() {
   if (ancla) scrollBy(0, alto(sigue.get(ancla)) - antes.get(ancla));
 }
 
-/** Lo que se enseña si no se filtra: lo pendiente, o todo cuando ya no queda nada. */
-const sinFiltro = () => (estado.partida.completa ? 'todos' : 'utiles');
-const NOMBRES = { utiles: 'Pendientes', agotados: 'Agotados', todos: 'Todos' };
+const NOMBRES = { utiles: 'Pendientes', agotados: 'Agotados' };
 
-/** Pone al día las cuentas del filtro (las de la familia elegida) y el botón para quitarlo. */
+/** Pone al día las cuentas del filtro (las de la familia elegida), el color del embudo y la etiqueta de la familia. */
 export function pintarFiltro() {
   const { partida } = estado;
   const f = filtros.familia.value;
-  const cuales = filtros.estado.value;
   const suyos = [...partida.hallados.keys()].filter((n) => !f || familiaDe(n) === f);
   const agotados = suyos.filter((n) => partida.agotado(n)).length;
   $('cuenta-utiles').textContent = suyos.length - agotados;
   $('cuenta-agotados').textContent = agotados;
   $('cuenta-todos').textContent = suyos.length;
 
-  // De una familia se enseña todo, así que solo se dice si se ha elegido otra cosa.
-  const activo = [f, cuales !== (f ? 'todos' : sinFiltro()) && NOMBRES[cuales]].filter(Boolean).join(' · ');
-  $('quitar-filtro').hidden = !activo;
+  const activo = NOMBRES[filtros.estado.value];
   $('abrir-filtros').classList.toggle('activo', Boolean(activo));
   $('abrir-filtros').setAttribute('aria-label', activo ? `Filtros, activo: ${activo}` : 'Filtros');
+
+  $('quitar-filtro').hidden = !f;
   $('quitar-filtro').style = f ? tono(f) : '';
-  $('quitar-filtro').textContent = `${activo} ✕`;
-  $('quitar-filtro').setAttribute('aria-label', `Quitar el filtro: ${activo}`);
+  $('quitar-filtro').textContent = `${f} ✕`;
+  $('quitar-filtro').setAttribute('aria-label', `Dejar de ver solo ${f}`);
 }
 
 /** Filtra la lista por una familia ('' para todas) y, si se dice, por estado. */
-export function filtrar(familia, cuales = familia ? 'todos' : sinFiltro()) {
+export function filtrar(familia, cuales = filtros.estado.value) {
   filtros.texto.value = '';
   filtros.familia.value = familia;
   filtros.estado.value = cuales;
@@ -122,9 +119,9 @@ export function filtrar(familia, cuales = familia ? 'todos' : sinFiltro()) {
   pintarLista();
 }
 
-/** Enseña solo una familia: todo lo que se tiene de ella, salvo que se hayan pedido los agotados. */
+/** Enseña solo una familia, desde arriba. */
 export function verFamilia(familia) {
-  filtrar(familia, filtros.estado.value === 'agotados' ? 'agotados' : undefined);
+  filtrar(familia);
   scrollTo(0, 0);
 }
 

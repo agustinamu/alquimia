@@ -116,7 +116,8 @@ main {
   background-origin: padding-box;
 }
 .barra .boton { min-block-size: 44px; padding-inline: 0.4rem; border-color: transparent; }
-#abrir-filtros { position: relative; }
-#abrir-filtros.activo::after { content: ""; position: absolute; inset: 0.55rem 0.15rem auto auto; inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: var(--cobre); }
+/* Con algo filtrado, el embudo se llena de cobre. */
+#abrir-filtros.activo { color: var(--cobre); }
+#abrir-filtros.activo svg { fill: currentColor; }
 #marcador { font: 1.25rem var(--letra-titulo); }
 #abrir-pistas { gap: 0.15rem; color: light-dark(#85600a, var(--oro)); }
