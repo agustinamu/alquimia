@@ -13,7 +13,7 @@ export function insignia(familia) {
 
 /** Celebra una insignia recién ganada. */
 export function entregar(familia) {
-  const { hallados, total } = estado.partida.progreso().get(familia);
+  const { hallados, total } = estado.partida.avance(familia);
   $('premio-insignia').style = tono(familia);
   $('premio-insignia').replaceChildren(insignia(familia));
   $('premio-titulo').textContent = `¡Insignia de ${familia}!`;

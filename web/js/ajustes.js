@@ -4,7 +4,6 @@ import { empezarDeCero, estado, guardar } from './estado.js';
 import { pintarLista } from './lista.js';
 import { ponerPreguntar, ponerTema, preguntar, tema } from './preferencias.js';
 import { DIFICULTADES } from './reglas.js';
-import { ajustarSiluetas } from './siluetas.js';
 
 function pintarAjustes() {
   $('dificultades').replaceChildren($('dificultades').firstElementChild, ...Object.entries(DIFICULTADES).map(([id, d]) => {
@@ -20,7 +19,6 @@ function pintarAjustes() {
 $('dificultades').addEventListener('change', ({ target }) => {
   estado.partida.dificultad = target.value;
   guardar();
-  ajustarSiluetas();
   pintarLista();
 });
 $('preguntar').addEventListener('change', ({ target }) => ponerPreguntar(target.checked));
@@ -29,6 +27,6 @@ $('abrir-ajustes').addEventListener('click', () => { pintarAjustes(); $('ajustes
 $('abrir-reinicio').addEventListener('click', () => { $('ajustes').close(); $('reinicio').showModal(); });
 $('reinicio').addEventListener('close', () => {
   if ($('reinicio').returnValue !== 'si') return;
-  empezarDeCero(estado.partida.dificultad);
+  empezarDeCero();
   location.reload();
 });

@@ -2,23 +2,23 @@
 const TEMA = 'alquimia:tema';
 const PREGUNTAR = 'alquimia:preguntar';
 const ORDEN = 'alquimia:orden';
-export const AUTOMATICO = 'light dark'; // el tema que tenga el dispositivo
-const FONDO = { light: '#eef0f4', dark: '#12161d' }; // --fondo, para la barra del navegador
 
-export const tema = () => localStorage.getItem(TEMA) ?? AUTOMATICO;
+/** 'light', 'dark' o 'light dark', que es el que tenga el dispositivo. */
+export const tema = () => localStorage.getItem(TEMA) ?? 'light dark';
 
 export function ponerTema(nuevo) {
-  if (nuevo === AUTOMATICO) localStorage.removeItem(TEMA);
-  else localStorage.setItem(TEMA, nuevo);
+  localStorage.setItem(TEMA, nuevo);
   aplicarTema();
 }
+
+// El color de la barra del navegador en cada tema, que está en index.html.
+const barra = (t) => document.querySelector(`meta[name="theme-color"][media*="${t}"]`);
+const COLORES = { light: barra('light').content, dark: barra('dark').content };
 
 /** base.css lee el tema de la etiqueta <meta>; index.html ya la pone al cargar, para que no haya un destello. */
 function aplicarTema() {
   document.querySelector('meta[name="color-scheme"]').content = tema();
-  for (const [propio, color] of Object.entries(FONDO)) {
-    document.querySelector(`meta[name="theme-color"][media*="${propio}"]`).content = FONDO[tema()] ?? color;
-  }
+  for (const t of Object.keys(COLORES)) barra(t).content = COLORES[tema()] ?? COLORES[t];
 }
 aplicarTema();
 addEventListener('storage', aplicarTema); // cambiado en otra pestaña

@@ -4,7 +4,7 @@ Juego familiar de combinar elementos para descubrir otros: 305 elementos y mezcl
 Es una web sin dependencias ni compilación. Funciona sin conexión y cada dispositivo guarda su partida.
 
     npm start     # http://localhost:8080 (y en la wifi, con la IP de este ordenador)
-    npm test      # después de cualquier cambio, también de recetas.txt
+    npm test      # después de cualquier cambio, también de recetas.txt (las de pantalla necesitan Chrome)
 
 Con `npm start`, las páginas abiertas se recargan solas al cambiar algo en `web/`, también en los móviles.
 Hace falta Node 20 o posterior.
@@ -29,6 +29,7 @@ Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTP
 | Pantallas anchas o móvil tumbado | `web/css/disposicion.css` |
 | La partida guardada | `web/js/estado.js` |
 | Uso sin conexión | `web/sw.js` |
+| Pruebas | `pruebas/`; las que juegan en un navegador, en `pantalla.test.js` |
 
 ## Recetas para cambios habituales
 

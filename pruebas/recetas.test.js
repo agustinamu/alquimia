@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { FAMILIAS } from '../web/js/aspecto.js';
-import { leerRecetas, Partida } from '../web/js/reglas.js';
+import { alcanzables, leerRecetas, Partida } from '../web/js/reglas.js';
 
 const reales = () => leerRecetas(readFileSync(new URL('../web/datos/recetas.txt', import.meta.url), 'utf8'));
 
@@ -27,7 +27,7 @@ test('siguiendo las siluetas se completa el juego', () => {
   const p = new Partida(reales());
   while (!p.completa) assert.ok(p.combinar(p.siluetas()[0].con).nuevo);
   assert.deepEqual(p.siluetas(), []);
-  assert.ok([...p.hallados.keys()].every((n) => p.agotado(n)));
+  assert.equal(p.utiles.size, 0);
 });
 
 test('cada familia tiene color propio y un emblema que es suyo', () => {
@@ -39,14 +39,7 @@ test('cada familia tiene color propio y un emblema que es suyo', () => {
 
 test('la vida sigue el orden de la evolución: sin cada paso no se llega a Humano', () => {
   const { recetas, iniciales } = reales();
-  const seLlega = (sin) => {
-    const tengo = new Set(iniciales);
-    for (let antes = -1; antes !== tengo.size; ) {
-      antes = tengo.size;
-      for (const r of recetas) if (r.resultado !== sin && r.con.every((x) => tengo.has(x))) tengo.add(r.resultado);
-    }
-    return tengo.has('Humano');
-  };
+  const seLlega = (sin) => alcanzables(recetas.filter((r) => r.resultado !== sin), iniciales).has('Humano');
   for (const paso of ['Vida', 'Bacteria', 'Animal', 'Pez', 'Rana', 'Lagarto', 'Mamífero', 'Mono', 'Homínido']) {
     assert.equal(seLlega(paso), false, `se llega a Humano sin pasar por ${paso}`);
   }

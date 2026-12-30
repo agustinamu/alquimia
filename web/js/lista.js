@@ -1,7 +1,7 @@
 // La lista de elementos descubiertos, con su buscador y sus filtros.
 import { $, crear } from './dom.js';
 import { estado } from './estado.js';
-import { familiaDe, icono, tono, tonoDe } from './aspecto.js';
+import { familiaDe, pieza, tono } from './aspecto.js';
 import { orden, ponerOrden } from './preferencias.js';
 import { fichaSilueta, siluetas } from './siluetas.js';
 
@@ -13,8 +13,10 @@ const ficha = (nombre) => $('lista').querySelector(`[data-nombre="${CSS.escape(n
 
 const sinTildes = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** Pinta la lista y lo que depende de ella: las cuentas de los filtros y las marcas de las fichas. */
 export function pintarLista() {
-  const { datos, partida, mezcla, nuevos } = estado;
+  const { datos, partida } = estado;
+  const { utiles } = partida;
   const texto = sinTildes(filtros.texto.value.trim());
   const cuales = filtros.estado.value;
   const enOrden = filtros.orden.value;
@@ -22,18 +24,13 @@ export function pintarLista() {
   let nombres = [...partida.hallados.keys()].filter((n) => {
     if (texto) return sinTildes(n).includes(texto); // buscar mira en todo, también en lo agotado
     if (filtros.familia.value && familiaDe(n) !== filtros.familia.value) return false;
-    return cuales === 'todos' || partida.agotado(n) === (cuales === 'agotados');
+    return cuales === 'todos' || utiles.has(n) === (cuales === 'utiles');
   });
   if (enOrden === 'recientes') nombres.reverse();
   else nombres.sort((a, b) => a.localeCompare(b, 'es'));
 
   const rejilla = (lista) => crear('div', { className: 'rejilla' }, ...lista.map((n) =>
-    crear('button', {
-      type: 'button',
-      className: `ficha${partida.agotado(n) ? ' agotada' : ''}${nuevos.has(n) ? ' reciente' : ''}${mezcla.includes(n) ? ' en-mesa' : ''}`,
-      style: tonoDe(n),
-      datos: { nombre: n },
-    }, icono(n), n)));
+    pieza('button', n, { type: 'button', className: `ficha${utiles.has(n) ? '' : ' agotada'}`, datos: { nombre: n } })));
 
   const progreso = partida.progreso();
   const titulo = (f) => {
@@ -48,8 +45,7 @@ export function pintarLista() {
     // Una familia recién abierta: aún no se tiene nada, pero debajo salen sus siluetas.
     $('lista').replaceChildren(crear('section', {}, titulo(filtros.familia.value)));
   } else if (!nombres.length) {
-    const todos = crear('button', { type: 'button', className: 'boton', textContent: 'Ver todos' });
-    todos.addEventListener('click', () => filtrar('', 'todos'));
+    const todos = crear('button', { type: 'button', className: 'boton', textContent: 'Ver todos', onclick: () => filtrar('', 'todos') });
     $('lista').replaceChildren(crear('div', { className: 'nada' },
       crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no tienes ningún elemento.' }), todos));
   } else if (enOrden === 'familia') {
@@ -60,12 +56,14 @@ export function pintarLista() {
     $('lista').replaceChildren(rejilla(nombres));
   }
   if (!texto && cuales !== 'agotados') $('lista').append(...porDescubrir(filtros.familia.value));
+  pintarFiltro();
+  marcarFichas();
   if (foco) ficha(foco)?.focus({ preventScroll: true });
 }
 
 /** Al final de la lista, las siluetas de lo que ya se puede descubrir (de una familia, o de todas). */
 function porDescubrir(familia) {
-  const { hallados, total } = estado.partida.progreso().get(familia) ?? { hallados: estado.partida.hallados.size, total: estado.partida.total };
+  const { hallados, total } = estado.partida.avance(familia);
   if (hallados === total) return [];
   const lista = siluetas().filter((s) => !familia || familiaDe(s.resultado) === familia);
   return [crear('section', {},
@@ -91,13 +89,13 @@ export function pintarListaSinMover() {
 const NOMBRES = { utiles: 'Pendientes', agotados: 'Agotados' };
 
 /** Pone al día las cuentas del filtro (las de la familia elegida), el color del embudo y la etiqueta de la familia. */
-export function pintarFiltro() {
-  const { partida } = estado;
+function pintarFiltro() {
+  const { hallados, utiles } = estado.partida;
   const f = filtros.familia.value;
-  const suyos = [...partida.hallados.keys()].filter((n) => !f || familiaDe(n) === f);
-  const agotados = suyos.filter((n) => partida.agotado(n)).length;
-  $('cuenta-utiles').textContent = suyos.length - agotados;
-  $('cuenta-agotados').textContent = agotados;
+  const suyos = [...hallados.keys()].filter((n) => !f || familiaDe(n) === f);
+  const pendientes = suyos.filter((n) => utiles.has(n)).length;
+  $('cuenta-utiles').textContent = pendientes;
+  $('cuenta-agotados').textContent = suyos.length - pendientes;
   $('cuenta-todos').textContent = suyos.length;
 
   const activo = NOMBRES[filtros.estado.value];
@@ -115,7 +113,12 @@ export function filtrar(familia, cuales = filtros.estado.value) {
   filtros.texto.value = '';
   filtros.familia.value = familia;
   filtros.estado.value = cuales;
-  pintarFiltro();
+  pintarLista();
+}
+
+export function quitarBusqueda() {
+  if (!filtros.texto.value) return;
+  filtros.texto.value = '';
   pintarLista();
 }
 
@@ -134,7 +137,11 @@ export function marcarFichas() {
 }
 
 $('abrir-filtros').addEventListener('click', () => $('ventana-filtros').showModal());
-$('filtros').addEventListener('input', () => { ponerOrden(filtros.orden.value); pintarFiltro(); pintarLista(); });
+$('filtros').addEventListener('input', () => { ponerOrden(filtros.orden.value); pintarLista(); });
+$('filtros').addEventListener('submit', (e) => { // Intro en el buscador elige el primero
+  e.preventDefault();
+  if (filtros.texto.value.trim()) $('lista').querySelector('.ficha')?.click();
+});
 filtros.texto.addEventListener('input', pintarLista);
 $('lista').addEventListener('click', ({ target }) => {
   const titulo = target.closest('[data-familia]');

@@ -25,6 +25,7 @@ watch(WEB, { recursive: true }, () => {
 // a la vez con el mismo servidor y, con varias pestañas abiertas, las siguientes no cargaban.
 const recarga = () => `<script>
   setInterval(async () => {
+    if (document.hidden) return; // en segundo plano no gasta batería
     const version = await fetch('/version').then((r) => r.text()).catch(() => null); // null: servidor parado
     if (version && version !== '${version}') location.reload();
   }, 1500);

@@ -15,22 +15,15 @@ export function siluetas() {
     tienePistas(b) - tienePistas(a) || (alReves(a) < alReves(b) ? -1 : 1));
 }
 
-/** Lo que se ve depende de la dificultad: en fácil, algo del dibujo, y en medio, la sombra (base.css). */
-export function ajustarSiluetas() {
-  document.documentElement.dataset.dificultad = estado.partida.dificultad;
-}
-
-const dificil = () => estado.partida.dificultad === 'dificil';
-
 /** En difícil solo se sabe su familia, por el color. */
-export const colorSilueta = (s) => (dificil() ? tonoDe(s.resultado) : '');
+export const colorSilueta = (s) => (estado.partida.dificultad === 'dificil' ? tonoDe(s.resultado) : '');
 
-/** La silueta o, en difícil, una «?». Con el nombre comprado, el dibujo entero. */
+/** En fácil se ve algo del dibujo; en medio, su sombra, y en difícil, una «?». Con el nombre comprado, el dibujo entero. */
 export function dibujoSilueta(s) {
   if (s.nombre) return icono(s.resultado);
-  return dificil()
-    ? crear('span', { className: 'incognita', textContent: '?', aria: { hidden: true } })
-    : icono(s.resultado, 'silueta');
+  const { dificultad } = estado.partida;
+  if (dificultad === 'dificil') return crear('span', { className: 'incognita', textContent: '?', aria: { hidden: true } });
+  return icono(s.resultado, `silueta${dificultad === 'facil' ? ' tenue' : ''}`);
 }
 
 export function fichaSilueta(s, i) {

@@ -23,9 +23,9 @@ test('las erratas se explican', () => {
 
 test('combinar no depende del orden y solo premia lo nuevo', () => {
   const p = new Partida(mini);
-  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, insignia: null, abre: [] });
+  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, repetida: false, insignia: null, abre: [] });
   assert.equal(p.pistas, 1);
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, insignia: null, abre: [] });
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, repetida: true, insignia: null, abre: [] });
   assert.equal(p.pistas, 1);
   assert.equal(p.combinar(['Agua', 'Agua']).resultado, null);
   p.combinar(['Vapor', 'Agua']);
@@ -33,13 +33,13 @@ test('combinar no depende del orden y solo premia lo nuevo', () => {
   assert.equal(p.combinar(['Nube', 'Fuego', 'Nube']).resultado, 'Tormenta');
 });
 
-test('agotado cuando ya no queda nada por hacer con él', () => {
+test('un elemento es útil mientras quede algo por hacer con él', () => {
   const p = new Partida(mini);
   p.combinar(['Agua', 'Fuego']);
-  assert.equal(p.agotado('Fuego'), false); // falta la tormenta
+  assert.equal(p.utiles.has('Fuego'), true); // falta la tormenta
   p.combinar(['Vapor', 'Agua']);
-  assert.equal(p.agotado('Agua'), true);
-  assert.equal(p.agotado('Fuego'), false);
+  assert.equal(p.utiles.has('Agua'), false);
+  assert.equal(p.utiles.has('Fuego'), true);
 });
 
 test('de cada elemento se sabe cómo se creó y cuánto puede dar aún', () => {
@@ -118,31 +118,29 @@ test('completar una familia da su insignia una sola vez, y no se pierde', () => 
   assert.equal(p.combinar(['Nube', 'Nube', 'Fuego']).insignia, null);
 
   const guardado = p.exportar();
-  assert.equal(new Partida(mini, { guardado }).pistas, p.pistas); // al cargar no se cobra otra vez
-  const { insignias, ...antigua } = guardado; // partida de antes de las insignias: se le entrega
-  const cargada = new Partida(mini, { guardado: antigua });
+  assert.equal(new Partida(mini, guardado).pistas, p.pistas); // al cargar no se cobra otra vez
+  const { insignias, ...antigua } = guardado; // completa y sin insignia: se le entrega
+  const cargada = new Partida(mini, antigua);
   assert.ok(cargada.insignias.has('Clima'));
   assert.equal(cargada.pistas, p.pistas + 10);
 
   // Si la familia crece después, la insignia se conserva.
   const ampliada = leerRecetas('# Básicos\n💧 Agua\n🔥 Fuego\n# Clima\n♨️ Vapor = Agua + Fuego\n❄️ Nieve = Agua + Agua');
-  assert.ok(new Partida(ampliada, { guardado }).insignias.has('Clima'));
+  assert.ok(new Partida(ampliada, guardado).insignias.has('Clima'));
 });
 
 test('recuerda las mezclas probadas, salieran o no', () => {
   const p = new Partida(mini);
-  assert.equal(p.conocida(['Agua', 'Fuego']), null);
-  p.combinar(['Agua', 'Fuego']);
-  p.combinar(['Agua', 'Agua']);
-  assert.deepEqual(p.conocida(['Fuego', 'Agua']), { resultado: 'Vapor' });
-  assert.deepEqual(p.conocida(['Agua', 'Agua']), { resultado: null });
-  assert.equal(p.conocida(['Agua', 'Agua', 'Agua']), null);
-
-  const { probadas, ...antigua } = p.exportar(); // partida guardada antes de este cambio
-  assert.deepEqual(new Partida(mini, { guardado: antigua }).conocida(['Agua', 'Fuego']), { resultado: 'Vapor' });
-  // Probada sin éxito, pero ahora tiene receta: no se destripa.
-  const guardado = { probadas: ['Agua + Fuego'] };
-  assert.equal(new Partida(mini, { guardado }).conocida(['Agua', 'Fuego']), null);
+  const repetida = (partida, ...con) => partida.combinar(con).repetida;
+  assert.equal(repetida(p, 'Agua', 'Fuego'), false);
+  assert.equal(repetida(p, 'Agua', 'Agua'), false);
+  assert.equal(repetida(p, 'Fuego', 'Agua'), true);
+  assert.equal(repetida(p, 'Agua', 'Agua'), true);
+  assert.equal(repetida(p, 'Agua', 'Agua', 'Agua'), false);
+  assert.equal(repetida(new Partida(mini, p.exportar()), 'Agua', 'Fuego'), true);
+  // Probada sin éxito, pero ahora tiene receta: cuenta como nueva.
+  const { nuevo, repetida: ya } = new Partida(mini, { probadas: ['Agua + Fuego'] }).combinar(['Agua', 'Fuego']);
+  assert.deepEqual({ nuevo, ya }, { nuevo: true, ya: false });
 });
 
 test('guardar y cargar conserva la partida e ignora lo borrado de recetas.txt', () => {
@@ -150,7 +148,7 @@ test('guardar y cargar conserva la partida e ignora lo borrado de recetas.txt', 
   p.combinar(['Agua', 'Fuego']);
   p.comprar('Nube', 'ingrediente');
   const guardado = JSON.parse(JSON.stringify(p.exportar()));
-  assert.deepEqual(new Partida(mini, { guardado }).exportar(), p.exportar());
+  assert.deepEqual(new Partida(mini, guardado).exportar(), p.exportar());
   guardado.hallados.push({ nombre: 'Borrado' });
-  assert.equal(new Partida(mini, { guardado }).hallados.has('Borrado'), false);
+  assert.equal(new Partida(mini, guardado).hallados.has('Borrado'), false);
 });

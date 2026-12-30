@@ -1,22 +1,23 @@
 /* La mesa: se queda abajo, al alcance del pulgar, mientras se recorre la lista. */
 
 .mezcla {
+  --filete: var(--cobre);
   position: sticky;
   inset-block-end: 0;
   z-index: 1;
   inline-size: 100%;
   margin-block-start: auto;
   padding: 0.5rem max(0.8rem, env(safe-area-inset-right)) max(0.7rem, env(safe-area-inset-bottom)) max(0.8rem, env(safe-area-inset-left));
-  border-block-start: 2px solid var(--cobre);
+  border-block-start: 2px solid var(--filete);
   border-radius: 1.2rem 1.2rem 0 0;
   box-shadow: 0 -0.4rem 1.2rem rgb(0 0 0 / 0.18);
   text-align: center;
 }
 #aviso { min-block-size: 1.4em; margin-block-end: 0.4rem; font-size: 0.92rem; color: var(--suave); }
-.mezcla[data-premio="normal"], .mezcla[data-premio="grande"] { border-color: var(--oro); }
-.mezcla:is([data-premio="normal"], [data-premio="grande"]) #aviso { color: var(--oro); font-weight: 650; }
-.mezcla[data-premio="grande"] { background: radial-gradient(120% 90% at 50% 0, rgb(242 199 92 / 0.28), transparent 70%) var(--mesa); }
-.mezcla[data-premio="grande"] #aviso { font: 1.1rem var(--letra-titulo); }
+.mezcla.premio { --filete: var(--oro); }
+.mezcla.premio #aviso { color: var(--oro); font-weight: 650; }
+.mezcla.grande { background: radial-gradient(120% 90% at 50% 0, color-mix(in srgb, var(--oro) 28%, transparent), transparent 70%) var(--mesa); }
+.mezcla.grande #aviso { font: 1.1rem var(--letra-titulo); }
 
 /* Familias recién abiertas: carteles que asoman por encima de la mesa. */
 #abiertas { position: absolute; inset: auto 0 calc(100% + 0.6rem); display: grid; justify-items: center; gap: 0.4rem; pointer-events: none; }
@@ -42,20 +43,11 @@
 .signo { align-self: center; color: var(--suave); font-size: 1.2rem; }
 .hueco {
   flex: 0 1 5.4rem;
-  min-inline-size: 0;
   min-block-size: 3.9rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
   padding: 0.25rem 0.15rem;
-  border: 0;
   border-radius: 0.9rem;
-  background: var(--tinte, var(--ficha));
   font-size: 0.72rem;
-  line-height: 1.15;
-  hyphens: auto;
-  overflow-wrap: anywhere;
 }
 .hueco .emoji { font-size: 1.5rem; }
 /* Un hueco vacío es un pozo en la pizarra. */
@@ -63,7 +55,7 @@
 .hueco.salida { border-radius: 2.3rem; box-shadow: inset 0 0 0 2px var(--cobre); }
 .hueco.salida.vacio { box-shadow: inset 0 0 0 2px var(--linea); }
 #detalle .hueco.vacio { box-shadow: inset 0 0 0 1px var(--linea); }
-.hueco.nuevo { box-shadow: inset 0 0 0 2px var(--oro), 0 0 1.2rem rgb(242 199 92 / 0.55); }
+.hueco.nuevo { box-shadow: inset 0 0 0 2px var(--oro), 0 0 1.2rem color-mix(in srgb, var(--oro) 55%, transparent); }
 .hueco.fallo { color: var(--peligro); box-shadow: inset 0 0 0 2px var(--peligro); }
 .fila { position: relative; display: flex; justify-content: center; gap: 0.2rem; }
 .fila .huecos { flex: 0 1 25rem; min-inline-size: 0; }

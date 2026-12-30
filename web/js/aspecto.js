@@ -40,3 +40,6 @@ export function icono(nombre, clase = '') {
     ? crear('img', { className: `emoji ${clase}`, src: `iconos/propios/${emoji}`, alt: '' })
     : crear('span', { className: `emoji ${clase}`, textContent: emoji, aria: { hidden: true } });
 }
+
+/** Un elemento con su dibujo, su nombre y el color de su familia. */
+export const pieza = (etiqueta, nombre, props) => crear(etiqueta, { style: tonoDe(nombre), ...props }, icono(nombre), nombre);

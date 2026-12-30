@@ -1,5 +1,5 @@
 // Primero la red, para que los cambios en las recetas lleguen; sin conexión, la última copia.
-const COPIA = 'alquimia-44';
+const COPIA = 'alquimia';
 // Todo lo que hay en web/, salvo iconos/propios/, que sale de recetas.txt. Lo vigila pruebas/archivos.test.js.
 const ARCHIVOS = [
   './', 'manifest.webmanifest', 'datos/recetas.txt',
@@ -10,17 +10,28 @@ const ARCHIVOS = [
   'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png',
 ];
 
+/** Guarda una respuesta; con las recetas, también los dibujos que nombren y aún no estén. */
+async function guardar(copia, peticion, respuesta) {
+  const recetas = peticion.url.endsWith('/recetas.txt') ? await respuesta.clone().text() : '';
+  await copia.put(peticion, respuesta);
+  for (const [, f] of recetas.matchAll(/^([^\s/#]\S*\.\w+) /gm)) {
+    const dibujo = `iconos/propios/${f}`;
+    if (!await copia.match(dibujo)) await copia.add(dibujo);
+  }
+}
+
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil((async () => {
-    const recetas = await (await fetch('datos/recetas.txt')).text();
-    const propios = [...recetas.matchAll(/^([^\s/#]\S*\.\w+) /gm)].map(([, f]) => `iconos/propios/${f}`);
-    await (await caches.open(COPIA)).addAll([...ARCHIVOS, ...propios]);
+    const copia = await caches.open(COPIA);
+    await copia.addAll(ARCHIVOS);
+    const recetas = new Request('datos/recetas.txt');
+    await guardar(copia, recetas, await copia.match(recetas));
   })());
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(
-    ks.filter((k) => k.startsWith('alquimia-') && k !== COPIA).map((k) => caches.delete(k)))));
+    ks.filter((k) => k.startsWith('alquimia-')).map((k) => caches.delete(k)))));
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
@@ -28,7 +39,7 @@ self.addEventListener('fetch', (e) => {
     const copia = await caches.open(COPIA);
     try {
       const respuesta = await fetch(e.request);
-      if (respuesta.ok) e.waitUntil(copia.put(e.request, respuesta.clone()));
+      if (respuesta.ok) e.waitUntil(guardar(copia, e.request, respuesta.clone()));
       return respuesta;
     } catch (error) {
       const guardada = await copia.match(e.request, { ignoreSearch: true });

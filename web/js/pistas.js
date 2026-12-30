@@ -1,9 +1,9 @@
 // Las pistas: siluetas de lo que ya se puede descubrir y lo que se compra sobre cada una.
 import { $, crear, plural } from './dom.js';
 import { estado, guardar } from './estado.js';
-import { familiaDe, icono, tonoDe } from './aspecto.js';
+import { familiaDe, pieza } from './aspecto.js';
 import { pintarListaSinMover } from './lista.js';
-import { pintarSaldo } from './marcador.js';
+import { pintarMarcador } from './marcador.js';
 import { ponerEnMesa } from './mesa.js';
 import { preguntar } from './preferencias.js';
 import { colorSilueta, dibujoSilueta, fichaSilueta, siluetas } from './siluetas.js';
@@ -20,7 +20,7 @@ function elegirSilueta(nombre) {
 function pintarPistas() {
   const { partida } = estado;
   const lista = siluetas();
-  pintarSaldo();
+  pintarMarcador();
   $('saldo-dialogo').textContent = plural(partida.pistas);
 
   $('siluetas').replaceChildren(...lista.map((s, i) => {
@@ -39,11 +39,7 @@ function pintarPistas() {
 function detalle(s) {
   const { partida } = estado;
   const resuelta = s.vistos === s.con.length; // ya se saben todos los ingredientes
-  const boton = (textContent, alPulsar, props = {}) => {
-    const b = crear('button', { type: 'button', className: 'boton', textContent, ...props });
-    b.addEventListener('click', alPulsar);
-    return b;
-  };
+  const boton = (textContent, onclick, props) => crear('button', { type: 'button', className: 'boton', textContent, onclick, ...props });
   const confirmar = (que) => {
     porConfirmar = que;
     pintarPistas();
@@ -65,7 +61,7 @@ function detalle(s) {
   return [
     crear('div', { className: 'huecos' },
       ...s.con.map((n, i) => (i < s.vistos
-        ? crear('span', { className: 'hueco', style: tonoDe(n) }, icono(n), n)
+        ? pieza('span', n, { className: 'hueco' })
         : crear('span', { className: 'hueco vacio', textContent: '?' }))),
       crear('span', { className: 'signo', textContent: '=' }),
       crear('span', { className: 'hueco salida', style: colorSilueta(s) }, dibujoSilueta(s), ...(s.nombre ? [s.resultado] : []))),

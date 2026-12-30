@@ -12,6 +12,16 @@ export const PISTAS_POR_INSIGNIA = 10;
 
 const clave = (ingredientes) => [...ingredientes].sort().join(' + ');
 
+/** Todo lo que se puede llegar a tener partiendo de unos elementos. */
+export function alcanzables(recetas, iniciales) {
+  const tengo = new Set(iniciales);
+  for (let antes = -1; antes !== tengo.size; ) {
+    antes = tengo.size;
+    for (const r of recetas) if (r.con.every((x) => tengo.has(x))) tengo.add(r.resultado);
+  }
+  return tengo;
+}
+
 /** Lee recetas.txt. Si hay erratas, lanza un único error con todas ellas. */
 export function leerRecetas(texto) {
   const elementos = new Map(); // nombre -> { nombre, emoji, familia }
@@ -55,15 +65,9 @@ export function leerRecetas(texto) {
 
   const conReceta = new Set(recetas.map((r) => r.resultado));
   const iniciales = [...elementos.keys()].filter((n) => !conReceta.has(n));
-  const alcanzables = new Set(iniciales);
-  for (let antes = -1; antes !== alcanzables.size; ) {
-    antes = alcanzables.size;
-    for (const r of recetas) {
-      if (r.con.every((x) => alcanzables.has(x))) alcanzables.add(r.resultado);
-    }
-  }
+  const posibles = alcanzables(recetas, iniciales);
   for (const n of elementos.keys()) {
-    if (!alcanzables.has(n)) errores.push(`«${n}» es imposible de conseguir`);
+    if (!posibles.has(n)) errores.push(`«${n}» es imposible de conseguir`);
   }
 
   if (errores.length) throw new Error(errores.join('\n'));
@@ -71,32 +75,29 @@ export function leerRecetas(texto) {
 }
 
 export class Partida {
-  /** @param guardado lo que devolvió `exportar()`, o null para empezar de cero */
-  constructor(datos, { dificultad = 'medio', guardado = null } = {}) {
+  /** @param guardado lo que devolvió `exportar()`, o solo una parte; sin nada, se empieza de cero */
+  constructor(datos, guardado) {
+    const { dificultad = 'medio', pistas = 0, hallados = [], probadas = [], compradas = {}, insignias = [] } = guardado ?? {};
     this.datos = datos;
-    this.dificultad = guardado?.dificultad ?? dificultad;
-    this.pistas = guardado?.pistas ?? 0;
+    this.dificultad = dificultad;
+    this.pistas = pistas;
     this.hallados = new Map(datos.iniciales.map((n) => [n, { nombre: n }]));
     // Se ignora lo que ya no exista en recetas.txt, para poder editarlo a media partida.
-    for (const h of guardado?.hallados ?? []) {
+    for (const h of hallados) {
       if (datos.elementos.has(h.nombre)) this.hallados.set(h.nombre, h);
     }
-    // Mezclas ya intentadas, salieran o no. Las partidas antiguas solo recuerdan las que salieron.
-    this.probadas = new Set(guardado?.probadas
-      ?? [...this.hallados.values()].filter((h) => h.con).map((h) => clave(h.con)));
+    this.probadas = new Set(probadas); // mezclas ya intentadas, salieran o no
     // resultado -> { con: [ingredientes], vistos: cuántos se han comprado, nombre: si se compró }
     this.compradas = new Map(
-      Object.entries(guardado?.compradas ?? {}).filter(([resultado, c]) =>
-        !this.hallados.has(resultado) && this.#posible(datos.porMezcla.get(clave(c.con)))),
+      Object.entries(compradas).filter(([, c]) => this.#posible(datos.porMezcla.get(clave(c.con)))),
     );
-    this.insignias = new Set((guardado?.insignias ?? []).filter((f) => datos.familias.includes(f)));
-    // Las familias que ya estaban completas antes de que hubiera insignias también la ganan.
+    this.insignias = new Set(insignias.filter((f) => datos.familias.includes(f)));
+    // Una familia también se completa si se borra de recetas.txt lo que faltaba.
     for (const f of this.premiables) this.#premiar(f);
   }
 
   exportar() {
     return {
-      v: 1,
       dificultad: this.dificultad,
       pistas: this.pistas,
       hallados: [...this.hallados.values()],
@@ -128,17 +129,20 @@ export class Partida {
     return cuenta;
   }
 
+  /** Lo descubierto de una familia o, con '', de todo: { hallados, total } */
+  avance(familia) {
+    return familia ? this.progreso().get(familia) : { hallados: this.hallados.size, total: this.total };
+  }
+
   /** Familias abiertas: de las que ya se tiene o se puede descubrir algún elemento. */
   get abiertas() {
     const nombres = [...this.hallados.keys(), ...this.siluetas().map((s) => s.resultado)];
     return new Set(nombres.map((n) => this.datos.elementos.get(n).familia));
   }
 
-  /** Agotado: todo lo que se puede hacer con él ya está descubierto. */
-  agotado(nombre) {
-    return !this.datos.recetas.some(
-      (r) => r.con.includes(nombre) && !this.hallados.has(r.resultado),
-    );
+  /** Los que aún pueden dar algo nuevo. Los demás están agotados: todo lo que sale de ellos ya se tiene. */
+  get utiles() {
+    return new Set(this.datos.recetas.filter((r) => !this.hallados.has(r.resultado)).flatMap((r) => r.con));
   }
 
   /** Con qué se descubrió: [ingredientes], o null si es inicial o la receta ya no existe. */
@@ -159,37 +163,29 @@ export class Partida {
     return { ya: ya.size, luego: todos.size - ya.size };
   }
 
-  /** Lo que ya se sabe de una mezcla: null si no se ha probado, o { resultado } (null si no da nada). */
-  conocida(ingredientes) {
-    const k = clave(ingredientes);
-    if (!this.probadas.has(k)) return null;
-    const resultado = this.datos.porMezcla.get(k)?.resultado ?? null;
-    // Si la receta se añadió al archivo después de probarla, hay que volver a mezclarla.
-    return resultado && !this.hallados.has(resultado) ? null : { resultado };
-  }
-
   /**
-   * Devuelve { resultado, nuevo, insignia, abre }: resultado es null si la mezcla no da nada,
-   * insignia es la familia que se acaba de completar, o null, y abre, las familias que se acaban de abrir.
+   * Devuelve { resultado, nuevo, repetida, insignia, abre }: resultado es null si la mezcla no da nada,
+   * repetida, si ya se había probado (y no da algo nuevo por haber cambiado recetas.txt), insignia es la familia
+   * que se acaba de completar, o null, y abre, las familias que se acaban de abrir.
    */
   combinar(ingredientes) {
-    this.probadas.add(clave(ingredientes));
-    const receta = this.datos.porMezcla.get(clave(ingredientes));
-    if (!receta) return { resultado: null, nuevo: false, insignia: null, abre: [] };
-    const { resultado } = receta;
-    const nuevo = !this.hallados.has(resultado);
+    const k = clave(ingredientes);
+    const resultado = this.datos.porMezcla.get(k)?.resultado ?? null;
+    const nuevo = resultado !== null && !this.hallados.has(resultado);
+    const repetida = !nuevo && this.probadas.has(k);
+    this.probadas.add(k);
     let insignia = null;
     let abre = [];
     if (nuevo) {
       const antes = this.abiertas;
-      this.hallados.set(resultado, { nombre: resultado, con: ingredientes, cuando: Date.now() });
+      this.hallados.set(resultado, { nombre: resultado, con: ingredientes });
       this.compradas.delete(resultado);
       if (this.aciertos % this.reglas.cada === 0) this.pistas += this.reglas.gana;
       const { familia } = this.datos.elementos.get(resultado);
       if (this.#premiar(familia)) insignia = familia;
       abre = [...this.abiertas].filter((f) => !antes.has(f));
     }
-    return { resultado, nuevo, insignia, abre };
+    return { resultado, nuevo, repetida, insignia, abre };
   }
 
   /** Lo que se puede descubrir ya con lo que se tiene: [{ resultado, con, vistos, nombre }] */
@@ -222,7 +218,7 @@ export class Partida {
 
   /** Entrega la insignia de una familia si está completa y no se tenía. Una vez ganada, no se pierde. */
   #premiar(familia) {
-    const { hallados, total } = this.progreso().get(familia);
+    const { hallados, total } = this.avance(familia);
     if (hallados < total || this.insignias.has(familia)) return false;
     this.insignias.add(familia);
     this.pistas += PISTAS_POR_INSIGNIA;

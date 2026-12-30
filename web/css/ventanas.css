@@ -97,16 +97,15 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 .insignia.sin-premio { border-color: transparent; background: none; color: var(--cobre); font-size: 2rem; line-height: 1; }
 .insignia.por-ganar { border: 2px dashed var(--color-familia); background: none; opacity: 0.6; }
 #premio { text-align: center; }
-#premio-insignia { display: grid; place-items: center; isolation: isolate; padding-block: 0.6rem 2.6rem; }
+#premio-insignia { position: relative; display: grid; place-items: center; isolation: isolate; padding-block: 0.6rem 2.6rem; }
 #premio .insignia {
   inline-size: 7rem;
   block-size: 7rem;
   border-width: 6px;
-  box-shadow: 0 0 2rem rgb(242 199 92 / 0.6);
+  box-shadow: 0 0 2rem color-mix(in srgb, var(--oro) 60%, transparent);
 }
 #premio .insignia .emoji { font-size: 3.6rem; }
 /* Las dos cintas que cuelgan de la medalla, por detrás de ella. */
-#premio-insignia { position: relative; }
 #premio-insignia::before, #premio-insignia::after {
   content: "";
   position: absolute;
@@ -156,7 +155,6 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  min-block-size: var(--toque);
   margin-block-end: 0.5rem;
   padding: 0.6rem 0.9rem;
   border-radius: 0.9rem;

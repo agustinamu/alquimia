@@ -2,7 +2,7 @@
 // (o con el botón derecho).
 import { $, crear } from './dom.js';
 import { estado } from './estado.js';
-import { familiaDe, icono, tonoDe } from './aspecto.js';
+import { familiaDe, icono, pieza, tonoDe } from './aspecto.js';
 
 function abrirElemento(nombre) {
   const { partida } = estado;
@@ -15,7 +15,7 @@ function abrirElemento(nombre) {
   $('elemento-dibujo').replaceChildren(icono(nombre));
   $('elemento-familia').textContent = familiaDe(nombre);
   $('elemento-origen').replaceChildren(...(con
-    ? con.flatMap((n, i) => [...(i ? ['+'] : []), crear('span', { className: 'ficha', style: tonoDe(n) }, icono(n), n)])
+    ? con.flatMap((n, i) => [...(i ? ['+'] : []), pieza('span', n, { className: 'ficha' })])
     : [crear('p', { textContent: estado.datos.iniciales.includes(nombre) ? 'Lo tienes desde el principio.' : 'Con una mezcla que ya no existe.' })]));
   $('elemento-cuantos').textContent = ya + luego ? `Puede dar ${ya + luego} ${ya + luego === 1 ? 'nuevo' : 'nuevos'}` : 'Ya no da nada nuevo';
   $('elemento-incognitas').replaceChildren(...incognitas(ya, ''), ...incognitas(luego, 'luego'));

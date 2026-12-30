@@ -6,11 +6,8 @@ export function pintarMarcador() {
   const { partida } = estado;
   $('marcador').textContent = `${partida.hallados.size}/${partida.total}`;
   $('barra').style.setProperty('--hecho', partida.hallados.size / partida.total);
-  pintarSaldo();
-}
 
-export function pintarSaldo() {
-  const { pistas } = estado.partida;
+  const { pistas } = partida;
   const antes = $('saldo').textContent;
   $('saldo').textContent = pistas;
   // Un pequeño salto cuando se ganan pistas.
