@@ -34,6 +34,21 @@ export function ponerEnMesa(nombres) {
   if (final?.nuevo) celebrar();
 }
 
+/** Lo que hay en la mesa, para reponerlo tras recargar. */
+export const fotoMesa = () => ({ mezcla: estado.mezcla, final, nuevos: [...estado.nuevos] });
+
+/** Repone la mesa sin volver a mezclar. Si las recetas han cambiado y ya no vale, se queda vacía. */
+export function reponerMesa(foto) {
+  const { hallados } = estado.partida;
+  estado.nuevos = new Set(foto.nuevos.filter((n) => hallados.has(n)));
+  const vale = foto.mezcla.every((n) => hallados.has(n))
+    && (!foto.final || estado.partida.resultado(foto.mezcla) === foto.final.resultado);
+  if (!vale) return;
+  estado.mezcla = foto.mezcla;
+  final = foto.final;
+  pintarMesa();
+}
+
 function celebrar() {
   for (const n of [final.resultado, ...final.trae]) estado.nuevos.add(n);
   navigator.vibrate?.([25, 60, 25]);

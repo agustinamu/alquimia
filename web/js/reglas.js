@@ -211,6 +211,11 @@ export class Partida {
     return { ya: ya.size, luego: todos.size - ya.size };
   }
 
+  /** Lo que da una mezcla, o null; solo se mira, no cuenta como probada. */
+  resultado(ingredientes) {
+    return this.datos.porMezcla.get(clave(ingredientes))?.resultado ?? null;
+  }
+
   /**
    * Devuelve { resultado, nuevo, repetida, trae, insignia, abre }: resultado es null si la mezcla no da nada,
    * repetida, si ya se había probado (y no da algo nuevo por haber cambiado recetas.txt), trae, los que aparecen
@@ -218,7 +223,7 @@ export class Partida {
    */
   combinar(ingredientes) {
     const k = clave(ingredientes);
-    const resultado = this.datos.porMezcla.get(k)?.resultado ?? null;
+    const resultado = this.resultado(ingredientes);
     const nuevo = resultado !== null && !this.hallados.has(resultado);
     const repetida = !nuevo && this.probadas.has(k);
     this.probadas.add(k);

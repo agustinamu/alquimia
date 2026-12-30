@@ -232,30 +232,91 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await cuantos('#lista [data-nombre]'), todo.length);
   });
 
-  test('si se publica otra versión se recarga solo, pero sin interrumpir', async () => {
-    /** Abre el juego, publica otra versión, hace esto y dice si se ha recargado. */
-    const seRecarga = async (hacer, avisar = () => dispatchEvent(new Event('online'))) => {
-      await jugar();
-      await n.enPagina(() => {
-        window.vieja = true;
-        const { fetch } = window;
-        window.fetch = async (...a) => (a[0] === 'version.txt' ? new Response('otra') : fetch(...a));
-      });
-      await hacer?.();
-      await n.enPagina(avisar);
-      return n.enPagina(() => new Promise((sigue) => { setTimeout(() => sigue(!window.vieja), 300); })).catch(() => true);
+  describe('si se publica otra versión', () => {
+    /** Como si se acabara de publicar otra versión y el juego la viera al mirar. */
+    const publicar = (avisar = () => dispatchEvent(new Event('online'))) => n.enPagina(() => {
+      window.vieja = true;
+      const { fetch } = window;
+      window.fetch = async (...a) => (a[0] === 'version.txt' ? new Response('otra') : fetch(...a));
+    }).then(() => n.enPagina(avisar));
+    const recargada = () => n.hasta(() => !window.vieja && document.querySelector('.ficha'));
+    const espera = async () => {
+      await new Promise((sigue) => { setTimeout(sigue, 500); });
+      assert.ok(await n.enPagina(() => window.vieja), 'se ha recargado antes de tiempo');
     };
-    const { identifier } = await n.pedir('Page.addScriptToEvaluateOnNewDocument', {
-      source: 'const intervalo = setInterval; window.setInterval = (f, ms) => intervalo(f, ms === 60000 ? 100 : ms);',
-    });
-    assert.ok(await seRecarga(null, () => {})); // sin salir del juego
-    await n.pedir('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 
-    assert.ok(await seRecarga(null, () => document.dispatchEvent(new Event('visibilitychange'))));
-    assert.ok(await seRecarga());
-    assert.ok(!await seRecarga(() => n.tocar('#marcador')));
-    assert.ok(!await seRecarga(() => mezclar('Agua')));
-    assert.ok(!await seRecarga(() => pulsar('#abrir-ajustes')));
+    test('se recarga sola, también sin salir del juego', async () => {
+      const { identifier } = await n.pedir('Page.addScriptToEvaluateOnNewDocument', {
+        source: 'const intervalo = setInterval; window.setInterval = (f, ms) => intervalo(f, ms === 20000 ? 100 : ms);',
+      });
+      await jugar();
+      await publicar(() => {});
+      await recargada();
+      await n.pedir('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+      await jugar();
+      await publicar(() => document.dispatchEvent(new Event('visibilitychange')));
+      await recargada();
+    });
+
+    test('no se recarga con la misma versión, ni para volver a la anterior', async () => {
+      const mirar = () => n.enPagina(() => { window.vieja = true; dispatchEvent(new Event('online')); });
+      await jugar();
+      await mirar();
+      await espera();
+      await n.enPagina(() => sessionStorage.setItem('alquimia:version-anterior', 'otra'));
+      await publicar();
+      await espera();
+    });
+
+    test('deja la mesa, la búsqueda, el filtro y la altura como estaban', async () => {
+      const pantalla = () => n.enPagina(() => [scrollY, document.querySelector('[name=texto]').value,
+        document.querySelector('#filtros [name=estado]:checked').value,
+        ...['#aviso', '#huecos', '#abiertas', '#lista', '#marcador', '#saldo'].map((s) => document.querySelector(s).textContent),
+        [...document.querySelectorAll('.en-mesa, .reciente')].map((e) => e.className + e.dataset.nombre).join()]);
+      const igual = async () => {
+        const antes = await pantalla();
+        await publicar();
+        await recargada();
+        assert.deepEqual(await pantalla(), antes);
+        return antes;
+      };
+      await jugar({ tengo: [...datos.elementos.keys()].filter((x) => !['Vapor', 'Trueno'].includes(x)).slice(0, 150) });
+      await mezclar('Agua'); // a medias
+      await n.enPagina(() => scrollTo(0, 700));
+      assert.equal((await igual())[0], 700);
+      await mezclar('Fuego'); // con un resultado nuevo
+      assert.match((await igual())[3], /¡Nuevo! Vapor/);
+      await n.enPagina(() => {
+        const { texto } = document.querySelector('#filtros').elements;
+        texto.value = 'a';
+        texto.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      assert.equal((await igual())[1], 'a');
+    });
+
+    test('espera si hay un dedo puesto, se escribe o hay una ventana abierta', async () => {
+      await jugar();
+      await pulsar('#abrir-ajustes');
+      await publicar();
+      await espera();
+      await n.enPagina(() => document.querySelector('#ajustes').close());
+      await recargada();
+
+      await jugar();
+      await n.enPagina(() => document.querySelector('[name=texto]').focus());
+      await publicar();
+      await espera();
+      await n.enPagina(() => document.activeElement.blur());
+      await recargada();
+
+      await jugar();
+      const dedo = (type, touchPoints) => n.pedir('Input.dispatchTouchEvent', { type, touchPoints });
+      await dedo('touchStart', [{ x: 5, y: 400 }]);
+      await publicar();
+      await espera();
+      await dedo('touchEnd', []);
+      await recargada();
+    });
   });
 
   test('las familias se eligen en su ventana o tocando su título', async () => {
@@ -343,22 +404,6 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
         }), true, `${ventana} a ${ancho}`);
       }
     }
-  });
-
-  test('al volver al juego se actualiza solo si hay una versión nueva', async () => {
-    await jugar({ tengo: ['Vapor'] });
-    const volver = () => n.enPagina(() => { document.dispatchEvent(new Event('visibilitychange')); return new Promise((r) => { setTimeout(r, 200); }); }).catch(() => {});
-    const sigue = () => n.enPagina(() => window.marca === 1);
-    await n.enPagina(() => { window.marca = 1; });
-    await volver();
-    assert.ok(await sigue()); // es la misma versión
-    await n.enPagina(() => { window.fetch = async () => new Response('otra'); });
-    await mezclar('Agua');
-    await volver();
-    assert.ok(await sigue()); // hay una mezcla a medias
-    await pulsar('#vaciar');
-    await volver();
-    await n.hasta(() => !window.marca && document.querySelector('#lista [data-nombre="Vapor"]')); // recargado, con la partida
   });
 
   test('en el móvil se invita una vez a instalarlo, con la ventana del navegador o con la guía', async () => {

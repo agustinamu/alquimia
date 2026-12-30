@@ -10,13 +10,14 @@ import './familias.js';
 import './pistas.js';
 import './elemento.js';
 import './ajustes.js';
-import './version.js';
+import { retomar } from './version.js';
 
 try {
   await cargar();
   pintarMesa();
   pintarMarcador();
   empezarLista();
+  retomar();
   invitar();
   if (!estado.partida.sin) abrirSecciones(); // partida nueva
 } catch (error) {
