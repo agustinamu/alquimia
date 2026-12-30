@@ -6,6 +6,9 @@ Es una web sin dependencias ni compilación. Funciona sin conexión y cada dispo
     npm start     # http://localhost:8080 (y en la wifi, con la IP de este ordenador)
     npm test      # después de cualquier cambio, también de recetas.txt
 
+`npm start` necesita Python 3.15 o posterior: su opción `-H` evita que los navegadores mezclen archivos
+viejos y nuevos después de un cambio.
+
 Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTPS. Se publica solo `web/`.
 
 ## Dónde está cada cosa
@@ -17,7 +20,9 @@ Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTP
 | Mezclar y ver el resultado | `web/js/mesa.js`, `web/css/mesa.css` |
 | Lista, buscador y filtros | `web/js/lista.js`, `web/css/lista.css` |
 | Pistas, familias y ajustes | `web/js/pistas.js`, `familias.js` y `ajustes.js`, `web/css/ventanas.css` |
-| Colores de las familias e iconos | `web/js/aspecto.js` |
+| Siluetas de lo que falta (lista y pistas) | `web/js/siluetas.js` |
+| Insignias | `web/js/insignias.js`; las pistas que dan, en `reglas.js` |
+| Color y emblema de cada familia, e iconos | `web/js/aspecto.js` |
 | Colores generales y letra | `web/css/base.css` |
 | Pantallas anchas o móvil tumbado | `web/css/disposicion.css` |
 | La partida guardada | `web/js/estado.js` |

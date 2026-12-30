@@ -10,7 +10,7 @@ function pintarAjustes() {
     return crear('label', {},
       crear('input', { type: 'radio', name: 'dificultad', value: id, checked: id === estado.partida.dificultad }),
       crear('span', {}, crear('strong', { textContent: d.nombre }),
-        crear('small', { textContent: `Empiezas con ${d.inicio} y ganas ${ritmo}.${d.familiaVisible ? ' Las siluetas dicen su familia.' : ''}` })));
+        crear('small', { textContent: `Empiezas con ${d.inicio} y ganas ${ritmo}.` })));
   }));
 }
 $('dificultades').addEventListener('change', ({ target }) => {

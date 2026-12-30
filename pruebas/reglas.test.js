@@ -23,9 +23,9 @@ test('las erratas se explican', () => {
 
 test('combinar no depende del orden y solo premia lo nuevo', () => {
   const p = new Partida(mini);
-  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true });
+  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, insignia: null });
   assert.equal(p.pistas, 4);
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false });
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, insignia: null });
   assert.equal(p.pistas, 4);
   assert.equal(p.combinar(['Agua', 'Agua']).resultado, null);
   p.combinar(['Vapor', 'Agua']);
@@ -55,7 +55,7 @@ test('las pistas se compran sobre una silueta y nunca se cobran de más', () => 
   assert.equal(p.pistas, 0);
 });
 
-test('cada dificultad reparte pistas a su ritmo', () => {
+test('cada dificultad reparte pistas a su ritmo, y completar la familia da 10 más', () => {
   const tras3 = (dificultad) => {
     const p = new Partida(mini, { dificultad });
     p.combinar(['Agua', 'Fuego']);
@@ -64,9 +64,9 @@ test('cada dificultad reparte pistas a su ritmo', () => {
     p.combinar(['Nube', 'Nube', 'Fuego']);
     return [con2, p.pistas];
   };
-  assert.deepEqual(tras3('facil'), [10, 12]);
-  assert.deepEqual(tras3('medio'), [5, 6]);
-  assert.deepEqual(tras3('dificil'), [1, 2]);
+  assert.deepEqual(tras3('facil'), [10, 22]);
+  assert.deepEqual(tras3('medio'), [5, 16]);
+  assert.deepEqual(tras3('dificil'), [1, 12]);
 });
 
 test('progreso cuenta lo descubierto por familia', () => {
@@ -76,6 +76,26 @@ test('progreso cuenta lo descubierto por familia', () => {
     ['Básicos', { hallados: 2, total: 2 }],
     ['Clima', { hallados: 1, total: 3 }],
   ]);
+});
+
+test('completar una familia da su insignia una sola vez, y no se pierde', () => {
+  const p = new Partida(mini);
+  assert.deepEqual(p.premiables, ['Clima']); // Básicos se tiene completa desde el principio
+  p.combinar(['Agua', 'Fuego']);
+  p.combinar(['Vapor', 'Agua']);
+  assert.equal(p.combinar(['Nube', 'Nube', 'Fuego']).insignia, 'Clima');
+  assert.equal(p.combinar(['Nube', 'Nube', 'Fuego']).insignia, null);
+
+  const guardado = p.exportar();
+  assert.equal(new Partida(mini, { guardado }).pistas, p.pistas); // al cargar no se cobra otra vez
+  const { insignias, ...antigua } = guardado; // partida de antes de las insignias: se le entrega
+  const cargada = new Partida(mini, { guardado: antigua });
+  assert.ok(cargada.insignias.has('Clima'));
+  assert.equal(cargada.pistas, p.pistas + 10);
+
+  // Si la familia crece después, la insignia se conserva.
+  const ampliada = leerRecetas('# Básicos\n💧 Agua\n🔥 Fuego\n# Clima\n♨️ Vapor = Agua + Fuego\n❄️ Nieve = Agua + Agua');
+  assert.ok(new Partida(ampliada, { guardado }).insignias.has('Clima'));
 });
 
 test('recuerda las mezclas probadas, salieran o no', () => {

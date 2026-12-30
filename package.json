@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "python3 -m http.server 8080 --directory web",
+    "start": "python3 -m http.server 8080 --directory web -H Cache-Control no-cache",
     "test": "node --test",
     "fuentes": "herramientas/recortar-fuentes.sh"
   }

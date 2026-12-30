@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { FAMILIAS } from '../web/js/aspecto.js';
 import { leerRecetas, Partida } from '../web/js/reglas.js';
 
 const reales = () => leerRecetas(readFileSync(new URL('../web/datos/recetas.txt', import.meta.url), 'utf8'));
@@ -27,4 +28,11 @@ test('siguiendo las siluetas se completa el juego', () => {
   while (!p.completa) assert.ok(p.combinar(p.siluetas()[0].con).nuevo);
   assert.deepEqual(p.siluetas(), []);
   assert.ok([...p.hallados.keys()].every((n) => p.agotado(n)));
+});
+
+test('cada familia tiene color propio y un emblema que es suyo', () => {
+  const { familias, elementos } = reales();
+  assert.deepEqual(Object.keys(FAMILIAS).sort(), [...familias].sort());
+  for (const f of familias) assert.equal(elementos.get(FAMILIAS[f].emblema)?.familia, f, `emblema de ${f}`);
+  assert.equal(new Set(Object.values(FAMILIAS).map((f) => f.tono)).size, familias.length);
 });

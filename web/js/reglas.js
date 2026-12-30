@@ -2,10 +2,13 @@
 
 // Se gana `gana` pistas cada `cada` descubrimientos.
 export const DIFICULTADES = {
-  facil: { nombre: 'Fácil', inicio: 6, cada: 1, gana: 2, familiaVisible: true },
-  medio: { nombre: 'Medio', inicio: 3, cada: 1, gana: 1, familiaVisible: false },
-  dificil: { nombre: 'Difícil', inicio: 1, cada: 3, gana: 1, familiaVisible: false },
+  facil: { nombre: 'Fácil', inicio: 6, cada: 1, gana: 2 },
+  medio: { nombre: 'Medio', inicio: 3, cada: 1, gana: 1 },
+  dificil: { nombre: 'Difícil', inicio: 1, cada: 3, gana: 1 },
 };
+
+// Al completar una familia se gana su insignia y estas pistas, sea cual sea la dificultad.
+export const PISTAS_POR_INSIGNIA = 10;
 
 const clave = (ingredientes) => [...ingredientes].sort().join(' + ');
 
@@ -86,6 +89,9 @@ export class Partida {
       Object.entries(guardado?.compradas ?? {}).filter(([resultado, c]) =>
         !this.hallados.has(resultado) && this.#posible(datos.porMezcla.get(clave(c.con)))),
     );
+    this.insignias = new Set((guardado?.insignias ?? []).filter((f) => datos.familias.includes(f)));
+    // Las familias que ya estaban completas antes de que hubiera insignias también la ganan.
+    for (const f of this.premiables) this.#premiar(f);
   }
 
   exportar() {
@@ -96,6 +102,7 @@ export class Partida {
       hallados: [...this.hallados.values()],
       probadas: [...this.probadas],
       compradas: Object.fromEntries(this.compradas),
+      insignias: [...this.insignias],
     };
   }
 
@@ -103,6 +110,12 @@ export class Partida {
   get total() { return this.datos.elementos.size; }
   get aciertos() { return this.hallados.size - this.datos.iniciales.length; }
   get completa() { return this.hallados.size === this.total; }
+
+  /** Familias con insignia: todas menos las que se tienen completas desde el principio. */
+  get premiables() {
+    const { familias, elementos, iniciales } = this.datos;
+    return familias.filter((f) => [...elementos.values()].some((e) => e.familia === f && !iniciales.includes(e.nombre)));
+  }
 
   /** Lo descubierto de cada familia: Map familia -> { hallados, total } */
   progreso() {
@@ -131,19 +144,25 @@ export class Partida {
     return resultado && !this.hallados.has(resultado) ? null : { resultado };
   }
 
-  /** Devuelve { resultado, nuevo }; resultado es null si la mezcla no da nada. */
+  /**
+   * Devuelve { resultado, nuevo, insignia }: resultado es null si la mezcla no da nada,
+   * e insignia es la familia que se acaba de completar, o null.
+   */
   combinar(ingredientes) {
     this.probadas.add(clave(ingredientes));
     const receta = this.datos.porMezcla.get(clave(ingredientes));
-    if (!receta) return { resultado: null, nuevo: false };
+    if (!receta) return { resultado: null, nuevo: false, insignia: null };
     const { resultado } = receta;
     const nuevo = !this.hallados.has(resultado);
+    let insignia = null;
     if (nuevo) {
       this.hallados.set(resultado, { nombre: resultado, con: ingredientes, cuando: Date.now() });
       this.compradas.delete(resultado);
       if (this.aciertos % this.reglas.cada === 0) this.pistas += this.reglas.gana;
+      const { familia } = this.datos.elementos.get(resultado);
+      if (this.#premiar(familia)) insignia = familia;
     }
-    return { resultado, nuevo };
+    return { resultado, nuevo, insignia };
   }
 
   /** Lo que se puede descubrir ya con lo que se tiene: [{ resultado, con, vistos, nombre }] */
@@ -171,6 +190,15 @@ export class Partida {
       nombre: s.nombre || que === 'nombre',
     });
     this.pistas -= 1;
+    return true;
+  }
+
+  /** Entrega la insignia de una familia si está completa y no se tenía. Una vez ganada, no se pierde. */
+  #premiar(familia) {
+    const { hallados, total } = this.progreso().get(familia);
+    if (hallados < total || this.insignias.has(familia)) return false;
+    this.insignias.add(familia);
+    this.pistas += PISTAS_POR_INSIGNIA;
     return true;
   }
 

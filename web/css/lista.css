@@ -37,7 +37,7 @@ main { padding-block-end: 1.5rem; }
 .orden::after { position: absolute; inset: 50% 0 auto auto; translate: 0 -50%; pointer-events: none; color: var(--suave); }
 .orden::after, .familia-elegida::after { content: "▾"; }
 .familia-elegida[style*="--tono"] { color: var(--tinta); }
-.familia-elegida[style*="--tono"]::before, .familia[style*="--tono"]::before {
+.familia-elegida[style*="--tono"]::before {
   content: "";
   flex: none;
   inline-size: 0.7rem;

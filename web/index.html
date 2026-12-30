@@ -76,17 +76,26 @@
       </div>
       <div id="detalle" aria-live="polite"></div>
     </div>
-    <div id="siluetas" class="rejilla"></div>
+    <div id="siluetas" class="rejilla siluetas"></div>
   </dialog>
 
   <dialog id="familias" closedby="any" aria-labelledby="familias-titulo">
     <div class="fijo">
       <div class="cabecera">
         <h1 id="familias-titulo">Familias</h1>
+        <p>Insignias: <strong id="cuenta-insignias"></strong></p>
         <form method="dialog"><button class="boton">Cerrar</button></form>
       </div>
     </div>
+    <p class="nota">Completa una familia y ganas su insignia y 10 pistas.</p>
     <div id="progreso"></div>
+  </dialog>
+
+  <dialog id="premio" aria-labelledby="premio-titulo" aria-describedby="premio-texto">
+    <div id="premio-insignia"></div>
+    <h1 id="premio-titulo"></h1>
+    <p id="premio-texto"></p>
+    <form method="dialog" class="acciones"><button class="boton principal" autofocus>Seguir jugando</button></form>
   </dialog>
 
   <dialog id="ajustes" closedby="any" aria-labelledby="ajustes-titulo">

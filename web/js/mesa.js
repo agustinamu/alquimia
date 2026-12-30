@@ -2,11 +2,12 @@
 import { $, crear } from './dom.js';
 import { estado, guardar } from './estado.js';
 import { familiaDe, icono, tonoDe } from './aspecto.js';
+import { entregar } from './insignias.js';
 import { filtros, marcarFichas, pintarFamiliaElegida, pintarLista, pintarListaSinMover } from './lista.js';
 import { pintarMarcador } from './marcador.js';
 
 const HUECOS = 3;
-let final = null; // { resultado, nuevo } desde que se pulsa Mezclar hasta el siguiente toque
+let final = null; // { resultado, nuevo, insignia } desde que se pulsa Mezclar hasta el siguiente toque
 
 function elegir(nombre) {
   // Tras un acierto se empieza otra; tras un fallo se sigue con esta. Si está llena, se cambia el último.
@@ -38,6 +39,7 @@ function mezclar() {
   pintarMarcador();
   pintarFamiliaElegida();
   pintarListaSinMover();
+  if (final.insignia) entregar(final.insignia);
 }
 
 export function pintarMesa() {

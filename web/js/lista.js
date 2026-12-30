@@ -2,6 +2,7 @@
 import { $, crear } from './dom.js';
 import { estado } from './estado.js';
 import { familiaDe, icono, tono, tonoDe } from './aspecto.js';
+import { fichaSilueta, siluetas } from './siluetas.js';
 
 export const filtros = $('filtros').elements;
 
@@ -47,7 +48,7 @@ export function pintarLista() {
       elegirFamilia('');
     });
     $('lista').replaceChildren(crear('div', { className: 'nada' },
-      crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no hay ningún elemento.' }), todos));
+      crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no tienes ningún elemento.' }), todos));
   } else if (orden === 'familia') {
     const grupos = Map.groupBy(nombres, familiaDe);
     $('lista').replaceChildren(...datos.familias.filter((f) => grupos.has(f)).map((f) =>
@@ -55,17 +56,33 @@ export function pintarLista() {
   } else {
     $('lista').replaceChildren(rejilla(nombres));
   }
+  if (!texto && cuales !== 'agotados') $('lista').append(...porDescubrir(filtros.familia.value));
   if (foco) ficha(foco)?.focus({ preventScroll: true });
+}
+
+/** Al final de la lista, las siluetas de lo que ya se puede descubrir (de una familia, o de todas). */
+function porDescubrir(familia) {
+  const { hallados, total } = estado.partida.progreso().get(familia) ?? { hallados: estado.partida.hallados.size, total: estado.partida.total };
+  if (hallados === total) return [];
+  const lista = siluetas().filter((s) => !familia || familiaDe(s.resultado) === familia);
+  return [crear('section', {},
+    crear('h2', {}, 'Por descubrir ', crear('small', { textContent: lista.length })),
+    lista.length
+      ? crear('div', { className: 'rejilla siluetas' }, ...lista.map(fichaSilueta))
+      : crear('p', { className: 'nota', textContent: `Quedan ${total - hallados} en esta familia, pero aún te falta algún ingrediente.` }))];
 }
 
 /** Repinta dejando quieta la primera ficha visible, para que nada salte bajo el dedo. */
 export function pintarListaSinMover() {
   const arriba = document.querySelector('.buscador').getBoundingClientRect().bottom;
-  const ancla = [...$('lista').querySelectorAll('.ficha')].find((f) => f.getBoundingClientRect().top >= arriba);
-  const antes = ancla?.getBoundingClientRect().top;
+  const fichas = () => [...$('lista').querySelectorAll('.ficha')];
+  const alto = (f) => f.getBoundingClientRect().top;
+  const cual = (f) => f.dataset.nombre ?? `silueta ${f.dataset.silueta}`;
+  const antes = new Map(fichas().filter((f) => alto(f) >= arriba).map((f) => [cual(f), alto(f)]));
   pintarLista();
-  const ahora = ancla && ficha(ancla.dataset.nombre);
-  if (ahora) scrollBy(0, ahora.getBoundingClientRect().top - antes);
+  const sigue = new Map(fichas().map((f) => [cual(f), f]));
+  const ancla = [...antes.keys()].find((c) => sigue.has(c)); // una silueta recién descubierta ya no está
+  if (ancla) scrollBy(0, alto(sigue.get(ancla)) - antes.get(ancla));
 }
 
 export function pintarFamiliaElegida() {
