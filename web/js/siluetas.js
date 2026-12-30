@@ -26,6 +26,5 @@ export function fichaSilueta(s, i) {
   icono(s.resultado, 'silueta'),
   // Un aro por ingrediente; relleno si ya se ha comprado.
   crear('span', { className: 'aros', aria: { hidden: true } }, ...s.con.map((_, j) => crear('i', { className: j < s.vistos ? 'visto' : '' }))),
-  ...(s.nombre ? [s.resultado] : []),
-  crear('small', { textContent: s.con.length }));
+  ...(s.nombre ? [s.resultado] : []));
 }

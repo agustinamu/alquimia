@@ -75,7 +75,7 @@ export function pintarMesa() {
   $('huecos').replaceChildren(...piezas);
   marcarFichas();
 
-  let aviso = mezcla.length ? 'Añade otro y se mezclan solos.' : 'Junta 2 o 3 elementos: se mezclan solos.';
+  let aviso = '';
   let premio = '';
   if (partida.completa && (final?.nuevo || !mezcla.length)) {
     aviso = `¡Enhorabuena! Has descubierto los ${partida.total} elementos.`;
