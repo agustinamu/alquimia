@@ -1,10 +1,10 @@
 // Reglas del juego, sin nada de interfaz: se prueban con `node --test`.
 
-// Se gana `gana` pistas cada `cada` descubrimientos.
+// Se empieza sin pistas y se gana `gana` pistas cada `cada` descubrimientos.
 export const DIFICULTADES = {
-  facil: { nombre: 'Fácil', inicio: 6, cada: 1, gana: 2 },
-  medio: { nombre: 'Medio', inicio: 3, cada: 1, gana: 1 },
-  dificil: { nombre: 'Difícil', inicio: 1, cada: 3, gana: 1 },
+  facil: { nombre: 'Fácil', cada: 1, gana: 2 },
+  medio: { nombre: 'Medio', cada: 1, gana: 1 },
+  dificil: { nombre: 'Difícil', cada: 3, gana: 1 },
 };
 
 // Al completar una familia se gana su insignia y estas pistas, sea cual sea la dificultad.
@@ -75,7 +75,7 @@ export class Partida {
   constructor(datos, { dificultad = 'medio', guardado = null } = {}) {
     this.datos = datos;
     this.dificultad = guardado?.dificultad ?? dificultad;
-    this.pistas = guardado?.pistas ?? this.reglas.inicio;
+    this.pistas = guardado?.pistas ?? 0;
     this.hallados = new Map(datos.iniciales.map((n) => [n, { nombre: n }]));
     // Se ignora lo que ya no exista en recetas.txt, para poder editarlo a media partida.
     for (const h of guardado?.hallados ?? []) {

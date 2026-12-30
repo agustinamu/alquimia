@@ -21,7 +21,7 @@ Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTP
 | Lista, buscador y filtros | `web/js/lista.js`, `web/css/lista.css`; los filtros se eligen en su ventana |
 | Pistas, familias y ajustes | `web/js/pistas.js`, `familias.js` y `ajustes.js`, `web/css/ventanas.css` |
 | Lo que recuerda cada dispositivo: tema, orden de la lista y preguntar antes de gastar pistas | `web/js/preferencias.js` |
-| Siluetas de lo que falta (lista y pistas) | `web/js/siluetas.js` |
+| Siluetas de lo que falta (lista y pistas) | `web/js/siluetas.js`; los tonos, en `web/css/base.css` |
 | Ventanita de un elemento (pulsación larga) | `web/js/elemento.js`, `web/css/ventanas.css` |
 | Insignias | `web/js/insignias.js`; las pistas que dan, en `reglas.js` |
 | Color y emblema de cada familia, e iconos | `web/js/aspecto.js` |

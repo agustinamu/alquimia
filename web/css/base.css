@@ -16,10 +16,9 @@
    en el que cada familia tiene su color. */
 :root {
   color-scheme: light dark;
-  /* Siluetas: se adivina la forma, apenas el dibujo. No es un color liso para que los iconos cuadrados
-     (noche, río...) no queden todos iguales. */
-  --silueta-clara: grayscale(1) contrast(0.3) brightness(0.4);
-  --silueta-oscura: grayscale(1) contrast(0.16) brightness(0.8);
+  /* Siluetas: una sombra negra. En fácil se ve algo del dibujo; en difícil, solo una «?» (siluetas.js). */
+  --silueta-clara: brightness(0);
+  --silueta-oscura: brightness(0);
   --silueta: var(--silueta-clara);
   --fondo: light-dark(#eef0f4, #12161d);
   --ficha: light-dark(#ffffff, #283140);
@@ -35,6 +34,10 @@
   --toque: 32px;
   --letra-titulo: "Titulos", "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", serif;
   accent-color: var(--cobre);
+}
+:root[data-dificultad="facil"] {
+  --silueta-clara: grayscale(1) contrast(0.55) brightness(0.6);
+  --silueta-oscura: grayscale(1) contrast(0.4) brightness(0.95);
 }
 @media (prefers-color-scheme: dark) { :root { --silueta: var(--silueta-oscura); } }
 /* El tema elegido en los ajustes manda sobre el del dispositivo (preferencias.js). */

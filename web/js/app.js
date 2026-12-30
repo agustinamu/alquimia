@@ -4,6 +4,7 @@ import { cargar } from './estado.js';
 import { filtrar } from './lista.js';
 import { pintarMarcador } from './marcador.js';
 import { pintarMesa } from './mesa.js';
+import { ajustarSiluetas } from './siluetas.js';
 import './familias.js';
 import './pistas.js';
 import './elemento.js';
@@ -11,6 +12,7 @@ import './ajustes.js';
 
 try {
   await cargar();
+  ajustarSiluetas();
   pintarMesa();
   pintarMarcador();
   filtrar('');

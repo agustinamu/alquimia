@@ -6,7 +6,7 @@ import { pintarListaSinMover } from './lista.js';
 import { pintarSaldo } from './marcador.js';
 import { ponerEnMesa } from './mesa.js';
 import { preguntar } from './preferencias.js';
-import { fichaSilueta, siluetas } from './siluetas.js';
+import { colorSilueta, dibujoSilueta, fichaSilueta, siluetas } from './siluetas.js';
 
 let objetivo = null; // la silueta elegida, si hay alguna
 let porConfirmar = null; // la pista que se ha pedido y espera un sí: 'ingrediente' o 'nombre'
@@ -68,7 +68,7 @@ function detalle(s) {
         ? crear('span', { className: 'hueco', style: tonoDe(n) }, icono(n), n)
         : crear('span', { className: 'hueco vacio', textContent: '?' }))),
       crear('span', { className: 'signo', textContent: '=' }),
-      crear('span', { className: 'hueco salida' }, icono(s.resultado, 'silueta'), s.nombre ? s.resultado : '¿?')),
+      crear('span', { className: 'hueco salida', style: colorSilueta(s) }, dibujoSilueta(s), ...(s.nombre ? [s.resultado] : []))),
     crear('p', {
       textContent: porConfirmar
         ? `¿Gastar 1 pista en ver ${porConfirmar === 'nombre' ? 'el nombre' : 'un ingrediente'}?`

@@ -24,9 +24,9 @@ test('las erratas se explican', () => {
 test('combinar no depende del orden y solo premia lo nuevo', () => {
   const p = new Partida(mini);
   assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, insignia: null, abre: [] });
-  assert.equal(p.pistas, 4);
+  assert.equal(p.pistas, 1);
   assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, insignia: null, abre: [] });
-  assert.equal(p.pistas, 4);
+  assert.equal(p.pistas, 1);
   assert.equal(p.combinar(['Agua', 'Agua']).resultado, null);
   p.combinar(['Vapor', 'Agua']);
   assert.equal(p.combinar(['Nube', 'Nube']).resultado, null);
@@ -74,6 +74,8 @@ test('avisa una sola vez de las familias que se abren', () => {
 test('las pistas se compran sobre una silueta y nunca se cobran de más', () => {
   const p = new Partida(mini);
   assert.deepEqual(p.siluetas().map((s) => s.resultado), ['Vapor']);
+  assert.equal(p.comprar('Vapor', 'nombre'), false); // se empieza sin pistas
+  p.pistas = 3;
   assert.equal(p.comprar('Tormenta', 'nombre'), false); // aún no es posible
   assert.ok(p.comprar('Vapor', 'ingrediente'));
   assert.ok(p.comprar('Vapor', 'ingrediente'));
@@ -93,9 +95,9 @@ test('cada dificultad reparte pistas a su ritmo, y completar la familia da 10 m�
     p.combinar(['Nube', 'Nube', 'Fuego']);
     return [con2, p.pistas];
   };
-  assert.deepEqual(tras3('facil'), [10, 22]);
-  assert.deepEqual(tras3('medio'), [5, 16]);
-  assert.deepEqual(tras3('dificil'), [1, 12]);
+  assert.deepEqual(tras3('facil'), [4, 16]);
+  assert.deepEqual(tras3('medio'), [2, 13]);
+  assert.deepEqual(tras3('dificil'), [0, 11]);
 });
 
 test('progreso cuenta lo descubierto por familia', () => {
