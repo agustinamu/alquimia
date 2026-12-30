@@ -296,6 +296,34 @@ panel-solar.svg Panel solar = Electricidad + Sol
 🎞️ Película = Cámara + Tiempo + Música
 🛰️ Satélite = Espacio + Metal | Espacio + Televisión
 
+# Mitos
+🏔️ Olimpo = Montaña + Cielo
+🌩️ Zeus = Olimpo + Rayo | Olimpo + Tormenta
+🔱 Poseidón = Olimpo + Mar
+💘 Cupido = Olimpo + Amor | Bebé + Amor
+🏺 Caja de Pandora = Olimpo + Barro
+medusa.svg Medusa = Humano + Serpiente
+cerbero.svg Cerbero = Perro + Perro + Perro
+🐂 Minotauro = Vaca + Rey | Vaca + Humano + Castillo
+🏇 Centauro = Humano + Caballo
+🐎 Pegaso = Caballo + Pájaro | Caballo + Cielo
+🪽 Ícaro = Humano + Pájaro + Sol
+🎠 Caballo de Troya = Caballo + Madera
+🐚 Atlántida = Ciudad + Mar
+🐙 Kraken = Animal + Mar + Barco
+⚒️ Thor = Rayo + Herramienta
+🗡️ Excalibur = Espada + Piedra
+👑 Rey Arturo = Rey + Excalibur
+👣 Yeti = Mono + Nieve
+🧝 Elfo = Humano + Bosque
+🧌 Trol = Puente + Magia | Puente + Gólem
+🐉 Dragón = Lagarto + Fuego | Dinosaurio + Fuego
+🐦‍🔥 Fénix = Pájaro + Fuego
+🦄 Unicornio = Caballo + Arcoíris + Magia
+🧜 Sirena = Humano + Mar
+🦕 Monstruo del lago Ness = Dinosaurio + Agua + Niebla
+🗿 Gólem = Vida + Piedra
+
 # Fantasía
 ✨ Magia = Arcoíris + Energía | Arcoíris + Vida
 🧙 Mago = Humano + Magia
@@ -303,12 +331,6 @@ panel-solar.svg Panel solar = Electricidad + Sol
 🔮 Bola de cristal = Magia + Vidrio
 🧚 Hada = Magia + Mariposa | Magia + Bosque
 🧞 Genio = Magia + Desierto
-🐉 Dragón = Lagarto + Fuego | Dinosaurio + Fuego
-🐦‍🔥 Fénix = Pájaro + Fuego
-🦄 Unicornio = Caballo + Arcoíris + Magia
-🧜 Sirena = Humano + Mar
-🦕 Monstruo del lago Ness = Dinosaurio + Agua + Niebla
-🗿 Gólem = Vida + Piedra
 🦸 Superhéroe = Humano + Rayo + Ropa
 🧛 Vampiro = Humano + Murciélago
 🧟 Zombi = Resfriado + Tierra

@@ -6,7 +6,7 @@ import { estado } from './estado.js';
 const TONOS = {
   'Básicos': 45, 'Clima y cielo': 240, 'Espacio': 280, 'Tierra y mar': 185, 'Materiales': 75, 'Ideas': 320,
   'Plantas': 145, 'Animales': 60, 'Personas': 350, 'Comida': 28, 'Objetos': 255, 'Lugares': 100,
-  'Transporte': 215, 'Tecnología': 170, 'Fantasía': 300, 'Fiestas': 5,
+  'Transporte': 215, 'Tecnología': 170, 'Mitos': 122, 'Fantasía': 300, 'Fiestas': 5,
 };
 
 export const familiaDe = (nombre) => estado.datos.elementos.get(nombre).familia;
