@@ -344,7 +344,14 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.ok(await n.enPagina(() => window.ofrecida));
     assert.deepEqual(await abiertas(), []);
     await n.enPagina(() => dispatchEvent(new Event('appinstalled')));
-    assert.equal(await cuantos('#instalar:not([hidden])'), 0);
+    assert.match(await texto('#instalar:disabled'), /^Ya lo tienes instalado/);
+
+    // En la web, con el juego ya instalado: ni invitación ni guía.
+    const { identifier: instalado } = await n.pedir('Page.addScriptToEvaluateOnNewDocument', { source: 'navigator.getInstalledRelatedApps = async () => [{}]' });
+    await jugar({ tengo: cinco });
+    await n.hasta(() => document.querySelector('#instalar').disabled);
+    assert.equal(await cuantos('#novedad button'), 0);
+    await n.pedir('Page.removeScriptToEvaluateOnNewDocument', { identifier: instalado });
     await movil('');
     await n.pedir('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   });

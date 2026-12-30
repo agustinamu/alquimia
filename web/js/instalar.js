@@ -8,12 +8,17 @@ const INVITAR_TRAS = 5; // descubrimientos
 const { userAgent, maxTouchPoints } = navigator;
 const iPhone = /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1); // el iPad dice ser un Mac
 const movil = iPhone || /Android/.test(userAgent);
-let instalada = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const enApp = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+let instalada = enApp; // en la web, solo Chrome sabe decir si además está instalado
 let oferta = null; // la ventana de instalar que presta el navegador; solo se puede usar una vez
 
 function pintar() {
-  $('instalar').hidden = instalada || !(oferta || movil);
-  if (instalada) $('novedad').replaceChildren();
+  $('instalar').hidden = enApp || !(instalada || oferta || movil);
+  if (!instalada) return;
+  $('instalar').disabled = true;
+  $('instalar').querySelector('strong').textContent = 'Ya lo tienes instalado';
+  $('instalar').querySelector('small').textContent = 'Ábrelo desde su icono. La partida es la misma.';
+  $('novedad').replaceChildren();
 }
 
 function instalar() {
@@ -48,6 +53,9 @@ addEventListener('beforeinstallprompt', (e) => {
   oferta = e;
   pintar();
 });
-addEventListener('appinstalled', () => { instalada = true; pintar(); });
+const yaInstalada = () => { instalada = true; pintar(); };
+addEventListener('appinstalled', yaInstalada);
+// Busca las que nombra related_applications en el manifiesto, que es este mismo juego.
+navigator.getInstalledRelatedApps?.().then((apps) => { if (apps.length) yaInstalada(); }, () => {});
 $('instalar').addEventListener('click', () => { $('ajustes').close(); instalar(); });
 pintar();

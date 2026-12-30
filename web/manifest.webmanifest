@@ -4,6 +4,7 @@
   "lang": "es",
   "start_url": "./",
   "display": "standalone",
+  "related_applications": [{ "platform": "webapp", "url": "manifest.webmanifest" }],
   "background_color": "#12161d",
   "theme_color": "#12161d",
   "icons": [
