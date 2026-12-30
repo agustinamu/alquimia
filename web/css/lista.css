@@ -1,7 +1,7 @@
-/* Buscador, filtros y fichas de los elementos. */
+/* Buscador, filtro activo y fichas de los elementos. */
 
 main { padding-block-end: 1.5rem; }
-.buscador { position: sticky; inset-block-start: 0; z-index: 1; display: grid; align-items: center; padding-block: 0.5rem; background: var(--fondo); }
+.buscador { flex: 1; min-inline-size: 0; display: grid; align-items: center; }
 .buscador > * { grid-area: 1 / 1; }
 .buscador svg { margin-inline-start: 0.8rem; color: var(--suave); pointer-events: none; z-index: 1; }
 .buscador input {
@@ -13,38 +13,8 @@ main { padding-block-end: 1.5rem; }
   background: var(--ficha);
 }
 .buscador input::placeholder { color: var(--suave); opacity: 1; }
-.estados { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; border-block-end: 1px solid var(--linea); }
-.estados label {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-block-size: 44px;
-  padding-inline: 0.15rem;
-  border-block-end: 2px solid transparent;
-  margin-block-end: -1px;
-  color: var(--suave);
-  cursor: pointer;
-}
-.estados input { position: absolute; opacity: 0; pointer-events: none; }
-.estados label:has(:checked) { border-color: var(--cobre); color: var(--tinta); font-weight: 650; }
-.estados label:has(:focus-visible) { outline: 3px solid var(--cobre); outline-offset: -3px; }
-.estados small { font-weight: 400; }
-.criterios { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
-.criterios :is(button, select) { min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--suave); }
-.familia-elegida { display: flex; align-items: center; gap: 0.4rem; min-inline-size: 0; text-align: start; }
-.orden { position: relative; }
-.orden select { appearance: none; field-sizing: content; padding-inline-end: 1.1rem; text-align: end; cursor: pointer; }
-.orden::after { position: absolute; inset: 50% 0 auto auto; translate: 0 -50%; pointer-events: none; color: var(--suave); }
-.orden::after, .familia-elegida::after { content: "▾"; }
-.familia-elegida[style*="--tono"] { color: var(--tinta); }
-.familia-elegida[style*="--tono"]::before {
-  content: "";
-  flex: none;
-  inline-size: 0.7rem;
-  block-size: 0.7rem;
-  border-radius: 50%;
-  background: var(--color-familia);
-}
+#quitar-filtro { margin-block: 0.7rem 0.4rem; min-block-size: 2.25rem; border-color: var(--color-familia); font-size: 0.9rem; }
+#quitar-filtro[hidden] { display: none; }
 
 #lista h2 {
   display: flex;

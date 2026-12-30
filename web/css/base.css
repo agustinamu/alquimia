@@ -62,7 +62,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
 small { font-size: 0.85em; color: var(--suave); }
 .oculto { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .trazo { inline-size: 1.25rem; block-size: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#marcador, .fraccion, h2 small, .estados small, .familia-elegida small { font-variant-numeric: tabular-nums; }
+#marcador, .fraccion, h2 small, .estados small { font-variant-numeric: tabular-nums; }
 
 .boton {
   display: inline-flex;
@@ -79,13 +79,13 @@ small { font-size: 0.85em; color: var(--suave); }
 .boton.principal { border-color: var(--cobre); background: var(--cobre); color: var(--sobre-cobre); font-weight: 650; }
 .boton.peligro { color: var(--peligro); border-color: currentColor; }
 
-.barra, main {
+main {
   inline-size: 100%;
   max-inline-size: 64rem;
   margin-inline: auto;
   padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
 }
-/* El filete bajo el título se llena de cobre con lo descubierto. */
+/* El filete de la barra se llena de cobre con lo descubierto. */
 .barra, #lista h2, .familia {
   background:
     linear-gradient(var(--color-familia) 0 0) left bottom / calc(var(--hecho, 0) * 100%) 2px no-repeat,
@@ -96,8 +96,12 @@ small { font-size: 0.85em; color: var(--suave); }
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
   padding-block: max(0.5rem, env(safe-area-inset-top)) 0.5rem;
+  background-color: var(--fondo);
+  background-origin: padding-box;
 }
-.barra h1 { margin-inline-end: auto; }
-.barra .boton { border-color: transparent; }
+.barra .boton { min-block-size: 44px; padding-inline: 0.4rem; border-color: transparent; }
 #marcador { font: 1.25rem var(--letra-titulo); }

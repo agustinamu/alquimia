@@ -42,11 +42,7 @@ export function pintarLista() {
   const foco = document.activeElement?.dataset.nombre;
   if (!nombres.length) {
     const todos = crear('button', { type: 'button', className: 'boton', textContent: 'Ver todos' });
-    todos.addEventListener('click', () => {
-      filtros.texto.value = '';
-      filtros.estado.value = 'todos';
-      elegirFamilia('');
-    });
+    todos.addEventListener('click', () => filtrar('', 'todos'));
     $('lista').replaceChildren(crear('div', { className: 'nada' },
       crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no tienes ningún elemento.' }), todos));
   } else if (orden === 'familia') {
@@ -74,7 +70,7 @@ function porDescubrir(familia) {
 
 /** Repinta dejando quieta la primera ficha visible, para que nada salte bajo el dedo. */
 export function pintarListaSinMover() {
-  const arriba = document.querySelector('.buscador').getBoundingClientRect().bottom;
+  const arriba = $('barra').getBoundingClientRect().bottom;
   const fichas = () => [...$('lista').querySelectorAll('.ficha')];
   const alto = (f) => f.getBoundingClientRect().top;
   const cual = (f) => f.dataset.nombre ?? `silueta ${f.dataset.silueta}`;
@@ -85,24 +81,35 @@ export function pintarListaSinMover() {
   if (ancla) scrollBy(0, alto(sigue.get(ancla)) - antes.get(ancla));
 }
 
-export function pintarFamiliaElegida() {
+/** Lo que se enseña si no se filtra: lo pendiente, o todo cuando ya no queda nada. */
+const sinFiltro = () => (estado.partida.completa ? 'todos' : 'utiles');
+const NOMBRES = { utiles: 'Pendientes', agotados: 'Agotados', todos: 'Todos' };
+
+/** Pone al día las cuentas del filtro (las de la familia elegida) y el botón para quitarlo. */
+export function pintarFiltro() {
   const { partida } = estado;
   const f = filtros.familia.value;
-  const c = partida.progreso().get(f);
-  $('elegir-familia').style = f ? tono(f) : '';
-  $('elegir-familia').replaceChildren(f || 'Todas las familias', ...(f ? [' ', crear('small', { textContent: `${c.hallados}/${c.total}` })] : []));
-  // Las cuentas de las pestañas son las de la familia elegida.
+  const cuales = filtros.estado.value;
   const suyos = [...partida.hallados.keys()].filter((n) => !f || familiaDe(n) === f);
   const agotados = suyos.filter((n) => partida.agotado(n)).length;
   $('cuenta-utiles').textContent = suyos.length - agotados;
   $('cuenta-agotados').textContent = agotados;
   $('cuenta-todos').textContent = suyos.length;
+
+  // De una familia se enseña todo, así que solo se dice si se ha elegido otra cosa.
+  const activo = [f, cuales !== (f ? 'todos' : sinFiltro()) && NOMBRES[cuales]].filter(Boolean).join(' · ');
+  $('quitar-filtro').hidden = !activo;
+  $('quitar-filtro').style = f ? tono(f) : '';
+  $('quitar-filtro').textContent = `${activo} ✕`;
+  $('quitar-filtro').setAttribute('aria-label', `Quitar el filtro: ${activo}`);
 }
 
-/** Filtra la lista por una familia ('' para todas). */
-export function elegirFamilia(f) {
-  filtros.familia.value = f;
-  pintarFamiliaElegida();
+/** Filtra la lista por una familia ('' para todas) y, si se dice, por estado. */
+export function filtrar(familia, cuales = familia ? 'todos' : sinFiltro()) {
+  filtros.texto.value = '';
+  filtros.familia.value = familia;
+  filtros.estado.value = cuales;
+  pintarFiltro();
   pintarLista();
 }
 
@@ -114,5 +121,6 @@ export function marcarFichas() {
   }
 }
 
-$('filtros').addEventListener('input', pintarLista);
+$('filtros').addEventListener('input', () => { pintarFiltro(); pintarLista(); });
 filtros.texto.addEventListener('input', pintarLista);
+$('quitar-filtro').addEventListener('click', () => filtrar(''));

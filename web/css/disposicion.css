@@ -1,9 +1,10 @@
 /* Cambios según el tamaño de pantalla. Va la última, porque corrige a las demás. */
 
 @media (max-width: 22.5rem) {
-  .hueco { font-size: 0.72rem; }
+  .hueco { font-size: 0.68rem; }
   .huecos { gap: 0.25rem; }
   .estados label { font-size: 0.92rem; }
+  .mezcla .signo { display: none; }
 }
 
 /* Con anchura (ordenador, tableta, móvil tumbado) la mesa pasa a un lado y la lista gana toda la altura. */
@@ -11,12 +12,9 @@
   body {
     display: grid;
     grid-template-columns: minmax(0, 50rem) clamp(15rem, 30vw, 22rem);
-    grid-template-rows: auto 1fr;
     justify-content: center;
   }
-  .barra, main { grid-column: 1; }
   .mezcla {
-    grid-area: 1 / 2 / -1 / auto;
     inset-block: 1rem auto;
     align-self: start;
     margin: 1rem 1rem 1rem 0;
@@ -34,7 +32,8 @@
   .mezcla .salida:not(.vacio) { font-size: 0.95rem; }
   .mezcla .salida .emoji { font-size: 2.6rem; }
   .fila .huecos { flex: 1; }
-  #vaciar { position: absolute; inset: auto 0 0 auto; block-size: 6.5rem; }
+  .mandos { position: absolute; inset: auto 0 0 auto; flex-direction: column; block-size: 6.5rem; }
+  .mandos button { flex: 1; min-block-size: 0; }
 }
 /* Móvil tumbado: todo más bajo, y nada fijo dentro de las hojas. */
 @media (max-height: 30rem) {
@@ -44,5 +43,6 @@
   .mezcla .hueco { min-block-size: 3.9rem; }
   .mezcla .salida { inline-size: 54%; min-block-size: 4.2rem; margin-block-start: 0; }
   .mezcla .salida .emoji { font-size: 1.8rem; }
-  #vaciar { block-size: 4.2rem; }
+  .mandos { block-size: 4.2rem; }
+  #abrir-pistas { grid-auto-flow: column; align-items: center; }
 }

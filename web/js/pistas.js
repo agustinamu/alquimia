@@ -3,14 +3,16 @@ import { $, crear, plural } from './dom.js';
 import { estado, guardar } from './estado.js';
 import { familiaDe, icono, tonoDe } from './aspecto.js';
 import { pintarListaSinMover } from './lista.js';
+import { pintarSaldo } from './marcador.js';
 import { ponerEnMesa } from './mesa.js';
 import { fichaSilueta, siluetas } from './siluetas.js';
 
-let objetivo = null; // la silueta elegida
+let objetivo = null; // la silueta elegida, si hay alguna
 
 function pintarPistas() {
   const { partida } = estado;
   const lista = siluetas();
+  pintarSaldo();
   $('saldo-dialogo').textContent = plural(partida.pistas);
 
   $('siluetas').replaceChildren(...lista.map((s, i) => {
@@ -19,7 +21,11 @@ function pintarPistas() {
     return ficha;
   }));
 
-  $('detalle').replaceChildren(...detalle(lista.find((s) => s.resultado === objetivo)));
+  const elegida = lista.find((s) => s.resultado === objetivo);
+  $('detalle').className = elegida ? 'pizarra' : '';
+  $('detalle').replaceChildren(...(elegida ? detalle(elegida) : [crear('p', {
+    textContent: lista.length ? 'Toca una silueta para comprar pistas sobre ella.' : 'No queda nada por descubrir.',
+  })]));
 }
 
 function detalle(s) {
@@ -56,12 +62,16 @@ function detalle(s) {
   ];
 }
 
-$('lista').addEventListener('click', ({ target }) => {
-  const ficha = target.closest('[data-silueta]');
-  if (!ficha) return;
-  objetivo = ficha.dataset.silueta;
+function abrirPistas(silueta) {
+  objetivo = silueta;
   pintarPistas();
   $('pistas').showModal();
+}
+
+$('abrir-pistas').addEventListener('click', () => abrirPistas(null));
+$('lista').addEventListener('click', ({ target }) => {
+  const ficha = target.closest('[data-silueta]');
+  if (ficha) abrirPistas(ficha.dataset.silueta);
 });
 $('siluetas').addEventListener('click', ({ target }) => {
   const ficha = target.closest('[data-silueta]');

@@ -1,9 +1,9 @@
-// El panel de familias: cuánto se lleva descubierto de cada una, y elegir cuál ver.
+// La ventana de familias: cuánto se lleva descubierto de cada una, y elegir qué se ve en la lista.
 import { $, crear } from './dom.js';
 import { estado } from './estado.js';
 import { tono } from './aspecto.js';
 import { insignia } from './insignias.js';
-import { elegirFamilia, filtros } from './lista.js';
+import { filtrar, filtros } from './lista.js';
 
 function abrirFamilias() {
   const { partida } = estado;
@@ -19,10 +19,9 @@ function abrirFamilias() {
     crear('span', { textContent: f || 'Todas las familias' }),
     crear('span', { className: 'fraccion', textContent: `${hallados}/${total}${hallados === total ? ' ✓' : ''}` }));
     boton.addEventListener('click', () => {
-      filtros.texto.value = '';
-      filtros.estado.value = f || partida.completa ? 'todos' : 'utiles'; // de una familia se enseña todo lo que se tiene
       $('familias').close();
-      elegirFamilia(f);
+      // De una familia se enseña todo lo que se tiene, salvo que se hayan pedido los agotados.
+      filtrar(f, filtros.estado.value === 'agotados' ? 'agotados' : undefined);
     });
     return boton;
   };
@@ -33,4 +32,3 @@ function abrirFamilias() {
   $('familias').showModal();
 }
 $('abrir-familias').addEventListener('click', abrirFamilias);
-$('elegir-familia').addEventListener('click', abrirFamilias);

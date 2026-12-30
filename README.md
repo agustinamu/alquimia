@@ -18,7 +18,7 @@ Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTP
 | Elementos, recetas y familias | `web/datos/recetas.txt` (el formato se explica dentro) |
 | Reglas, dificultad y reparto de pistas | `web/js/reglas.js` |
 | Mezclar y ver el resultado | `web/js/mesa.js`, `web/css/mesa.css` |
-| Lista, buscador y filtros | `web/js/lista.js`, `web/css/lista.css` |
+| Lista, buscador y filtros | `web/js/lista.js`, `web/css/lista.css`; los filtros se eligen en la ventana de familias |
 | Pistas, familias y ajustes | `web/js/pistas.js`, `familias.js` y `ajustes.js`, `web/css/ventanas.css` |
 | Siluetas de lo que falta (lista y pistas) | `web/js/siluetas.js` |
 | Insignias | `web/js/insignias.js`; las pistas que dan, en `reglas.js` |

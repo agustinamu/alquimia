@@ -3,7 +3,7 @@ import { $, crear } from './dom.js';
 import { estado, guardar } from './estado.js';
 import { familiaDe, icono, tonoDe } from './aspecto.js';
 import { entregar } from './insignias.js';
-import { filtros, marcarFichas, pintarFamiliaElegida, pintarLista, pintarListaSinMover } from './lista.js';
+import { filtros, marcarFichas, pintarFiltro, pintarLista, pintarListaSinMover } from './lista.js';
 import { pintarMarcador } from './marcador.js';
 
 const HUECOS = 3;
@@ -45,7 +45,7 @@ function celebrar() {
   navigator.vibrate?.([25, 60, 25]);
   if (estado.partida.completa) filtros.estado.value = 'todos';
   pintarMarcador();
-  pintarFamiliaElegida();
+  pintarFiltro();
   pintarListaSinMover();
   if (final.insignia) entregar(final.insignia);
 }
