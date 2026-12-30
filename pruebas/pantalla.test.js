@@ -38,7 +38,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
   test('dos elementos se mezclan solos, y el tercero prueba los tres', async () => {
     await jugar();
     await mezclar('Agua', 'Fuego');
-    assert.equal(await texto('#aviso'), '¡Nuevo! Vapor · Clima y cielo 1/18');
+    assert.equal(await texto('#aviso'), `¡Nuevo! Vapor · Clima y cielo 1/${deFamilia('Clima y cielo').length}`);
     assert.equal(await texto('#marcador'), `5/${datos.elementos.size}`);
     assert.equal(await texto('#saldo'), '1');
     assert.equal(await cuantos('#lista [data-nombre="Vapor"].reciente'), 1);
@@ -70,7 +70,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.match((await textos('#abiertas button')).join(), /Animales/);
     await pulsar('#abiertas button', 'Animales');
     assert.equal(await texto('#quitar-filtro'), 'Animales ✕');
-    assert.deepEqual(await textos('#lista h2'), ['Animales 0/39', 'Por descubrir 1']);
+    assert.deepEqual(await textos('#lista h2'), [`Animales 0/${deFamilia('Animales').length}`, 'Por descubrir 1']);
     await pulsar('#quitar-filtro');
     assert.ok(await cuantos('#lista h2') > 2);
     await pulsar('#vaciar');
@@ -79,7 +79,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
 
   test('completar una familia da su insignia y 10 pistas', async () => {
     await jugar({ tengo: deFamilia('Espacio').filter((x) => x !== 'Galaxia') });
-    await mezclar('Estrella', 'Espacio');
+    await mezclar('Estrella', 'Estrella');
     assert.deepEqual(await abiertas(), ['premio']);
     assert.equal(await texto('#premio-titulo'), '¡Insignia de Espacio!');
     assert.equal(await texto('#saldo'), '11');
@@ -155,7 +155,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await texto('#cuenta-insignias'), `1 de ${datos.familias.length - 1}`);
     await pulsar('#progreso .familia', 'Espacio');
     assert.deepEqual(await abiertas(), []);
-    assert.deepEqual(await textos('#lista h2'), ['Espacio 6/6']);
+    assert.deepEqual(await textos('#lista h2'), [`Espacio ${deFamilia('Espacio').length}/${deFamilia('Espacio').length}`]);
     await pulsar('#quitar-filtro');
     await pulsar('#lista h2 button', 'Básicos');
     assert.equal(await texto('#quitar-filtro'), 'Básicos ✕');

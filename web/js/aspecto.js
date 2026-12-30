@@ -6,21 +6,19 @@ import { estado } from './estado.js';
 export const FAMILIAS = {
   'Básicos': { tono: 45, emblema: 'Fuego' },
   'Clima y cielo': { tono: 240, emblema: 'Arcoíris' },
-  'Espacio': { tono: 280, emblema: 'Planeta' },
+  'Espacio': { tono: 280, emblema: 'Saturno' },
   'Tierra y mar': { tono: 185, emblema: 'Volcán' },
   'Materiales': { tono: 75, emblema: 'Diamante' },
   'Ideas': { tono: 320, emblema: 'Amor' },
   'Plantas': { tono: 145, emblema: 'Girasol' },
   'Animales': { tono: 60, emblema: 'León' },
-  'Personas': { tono: 350, emblema: 'Rey' },
+  'Personas': { tono: 350, emblema: 'Astronauta' },
   'Comida': { tono: 28, emblema: 'Pizza' },
-  'Objetos': { tono: 255, emblema: 'Espada' },
+  'Objetos': { tono: 255, emblema: 'Reloj' },
   'Lugares': { tono: 100, emblema: 'Castillo' },
   'Transporte': { tono: 215, emblema: 'Cohete' },
   'Tecnología': { tono: 170, emblema: 'Robot' },
   'Mitos': { tono: 122, emblema: 'Dragón' },
-  'Fantasía': { tono: 300, emblema: 'Mago' },
-  'Fiestas': { tono: 5, emblema: 'Fiesta' },
 };
 
 export const familiaDe = (nombre) => estado.datos.elementos.get(nombre).familia;

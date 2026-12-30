@@ -40,7 +40,7 @@ test('cada familia tiene color propio y un emblema que es suyo', () => {
 test('la vida sigue el orden de la evolución: sin cada paso no se llega a Humano', () => {
   const { recetas, iniciales } = reales();
   const seLlega = (sin) => alcanzables(recetas.filter((r) => r.resultado !== sin), iniciales).has('Humano');
-  for (const paso of ['Vida', 'Bacteria', 'Animal', 'Pez', 'Rana', 'Lagarto', 'Mamífero', 'Mono', 'Homínido']) {
+  for (const paso of ['Vida', 'Bacteria', 'Animal', 'Pez', 'Rana', 'Reptil', 'Mamífero', 'Mono', 'Homínido']) {
     assert.equal(seLlega(paso), false, `se llega a Humano sin pasar por ${paso}`);
   }
 });
