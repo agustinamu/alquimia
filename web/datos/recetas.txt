@@ -45,6 +45,7 @@ efecto-invernadero.svg Efecto invernadero = Dióxido de carbono + Sol | Metano +
 🥶 Frío = Montaña + Aire
 ❄️ Nieve = Nube + Frío | Lluvia + Frío
 🧊 Hielo = Agua + Frío
+glaciacion.svg Glaciación = Planeta + Hielo
 dia.svg Día = Sol + Cielo
 noche.svg Noche = Sol + Tierra
 
@@ -68,7 +69,7 @@ crater.svg Cráter = Meteorito + Luna | Meteorito + Tierra
 venus.svg Venus = Planeta + Volcán | Planeta + Efecto invernadero
 marte.svg Marte = Planeta + Óxido
 jupiter.svg Júpiter = Planeta + Tormenta
-🪐 Saturno = Planeta + Hielo
+🪐 Saturno = Planeta + Anillo | Planeta + Hielo + Piedra
 urano.svg Urano = Planeta + Metano
 neptuno.svg Neptuno = Planeta + Viento
 sistema-solar.svg Sistema solar = Sol + Planeta

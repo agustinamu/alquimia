@@ -3,6 +3,8 @@ const TEMA = 'alquimia:tema';
 const PREGUNTAR = 'alquimia:preguntar';
 const ORDEN = 'alquimia:orden';
 const INVITADO = 'alquimia:invitado';
+const MOSTRAR = 'alquimia:mostrar';
+const FAMILIA = 'alquimia:familia';
 
 /** 'light', 'dark' o 'light dark', que es el que tenga el dispositivo. */
 export const tema = () => localStorage.getItem(TEMA) ?? 'light dark';
@@ -35,3 +37,11 @@ export const ponerInvitado = () => localStorage.setItem(INVITADO, 'si');
 /** Cómo se ordena la lista: 'familia', 'nombre' o 'recientes'. */
 export const orden = () => localStorage.getItem(ORDEN) ?? 'familia';
 export const ponerOrden = (nuevo) => localStorage.setItem(ORDEN, nuevo);
+
+/** Qué se ve en la lista: 'todos', 'utiles' (pendientes) o 'agotados'. */
+export const mostrar = () => localStorage.getItem(MOSTRAR) ?? 'utiles';
+export const ponerMostrar = (nuevo) => localStorage.setItem(MOSTRAR, nuevo);
+
+/** La familia que se está viendo, o ''. Aguanta una recarga, pero al cerrar el juego se vuelve a todas. */
+export const familiaVista = () => sessionStorage.getItem(FAMILIA) ?? '';
+export const ponerFamiliaVista = (nueva) => sessionStorage.setItem(FAMILIA, nueva);

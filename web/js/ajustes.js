@@ -2,7 +2,7 @@
 import { $, crear, plural } from './dom.js';
 import { empezarDeCero, estado, guardar } from './estado.js';
 import { pintarLista } from './lista.js';
-import { ponerPreguntar, ponerTema, preguntar, tema } from './preferencias.js';
+import { ponerFamiliaVista, ponerMostrar, ponerPreguntar, ponerTema, preguntar, tema } from './preferencias.js';
 import { DIFICULTADES } from './reglas.js';
 
 function pintarAjustes() {
@@ -28,5 +28,7 @@ $('abrir-reinicio').addEventListener('click', () => { $('ajustes').close(); $('r
 $('reinicio').addEventListener('close', () => {
   if ($('reinicio').returnValue !== 'si') return;
   empezarDeCero();
+  ponerFamiliaVista('');
+  ponerMostrar('utiles');
   location.reload();
 });

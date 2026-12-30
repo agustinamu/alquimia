@@ -3,7 +3,7 @@ import { $, crear } from './dom.js';
 import { estado } from './estado.js';
 import { familiaDe, pieza, tono } from './aspecto.js';
 import { SECRETOS } from './reglas.js';
-import { orden, ponerOrden } from './preferencias.js';
+import { familiaVista, mostrar, orden, ponerFamiliaVista, ponerMostrar, ponerOrden } from './preferencias.js';
 import { fichaSilueta, siluetas } from './siluetas.js';
 
 export const filtros = $('filtros').elements;
@@ -47,7 +47,7 @@ export function pintarLista() {
     // Una familia sin abrir, o sin nada pendiente.
     $('lista').replaceChildren(crear('section', {}, titulo(filtros.familia.value)));
   } else if (!nombres.length) {
-    const todos = crear('button', { type: 'button', className: 'boton', textContent: 'Ver todos', onclick: () => filtrar('', 'todos') });
+    const todos = crear('button', { type: 'button', className: 'boton', textContent: 'Ver todos', onclick: () => { ponerMostrar('todos'); filtrar(''); } });
     $('lista').replaceChildren(crear('div', { className: 'nada' },
       crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no tienes ningún elemento.' }), todos));
   } else if (enOrden === 'familia') {
@@ -115,12 +115,21 @@ function pintarFiltro() {
   $('quitar-filtro').setAttribute('aria-label', `Dejar de ver solo ${f}`);
 }
 
-/** Filtra la lista por una familia ('' para todas) y, si se dice, por estado. */
-export function filtrar(familia, cuales = filtros.estado.value) {
+/** Filtra la lista por una familia ('' para todas) y por estado: el elegido en los filtros, si no se dice otro. */
+function filtrar(familia, cuales = mostrar()) {
+  ponerFamiliaVista(familia);
   filtros.texto.value = '';
   filtros.familia.value = familia;
   filtros.estado.value = cuales;
   pintarLista();
+}
+
+/** Al abrir el juego: como se dejó. Con todo descubierto ya no hay pendientes, así que se ve todo. */
+export function empezarLista() {
+  const { completa, datos, secretos } = estado.partida;
+  const familia = familiaVista(); // puede ser de una sección que se ha quitado
+  const vale = familia === SECRETOS ? secretos.length : datos.familias.includes(familia);
+  filtrar(vale ? familia : '', completa ? 'todos' : undefined);
 }
 
 export function quitarBusqueda() {
@@ -146,7 +155,12 @@ export function marcarFichas() {
 }
 
 $('abrir-filtros').addEventListener('click', () => $('ventana-filtros').showModal());
-$('filtros').addEventListener('input', () => { ponerOrden(filtros.orden.value); pintarLista(); });
+$('filtros').addEventListener('input', ({ target }) => {
+  if (target.name === 'orden') ponerOrden(target.value);
+  else if (target.name === 'estado') ponerMostrar(target.value);
+  else return; // el buscador va aparte
+  pintarLista();
+});
 $('filtros').addEventListener('submit', (e) => { // Intro en el buscador elige el primero
   e.preventDefault();
   if (filtros.texto.value.trim()) $('lista').querySelector('.ficha')?.click();

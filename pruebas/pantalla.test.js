@@ -21,6 +21,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await n.ir('version'); // una página del mismo sitio, sin el juego
     await n.enPagina((guardar) => {
       localStorage.clear();
+      sessionStorage.clear();
       for (const [k, v] of Object.entries(guardar)) localStorage.setItem(`alquimia:${k}`, v);
     }, { ...preferencias, partida: JSON.stringify({ sin: [], hallados: tengo.map((nombre) => ({ nombre })), ...partida }) });
     await n.recargar();
@@ -205,7 +206,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.ok(await cuantos('#lista .incognita') > 0);
   });
 
-  test('los filtros eligen qué se ve, y el orden se recuerda', async () => {
+  test('los filtros eligen qué se ve, y se recuerdan', async () => {
     await jugar({ tengo: deFamilia('Espacio') });
     const fichas = () => cuantos('#lista [data-nombre]');
     const pendientes = await fichas(); // se empieza en «Pendientes»
@@ -220,9 +221,15 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await cuantos('#abrir-filtros.activo'), 1);
     await pulsar('#filtros [value="nombre"]');
     await n.recargar();
-    assert.equal(await fichas(), pendientes); // se vuelve a «Pendientes»...
-    assert.equal(await cuantos('#abrir-filtros.activo'), 0);
-    assert.deepEqual(await textos('#lista h2 button'), []); // ...pero sigue sin familias
+    assert.equal(await fichas(), pendientes + Number(await texto('#cuenta-agotados'))); // sigue en «Todos»...
+    assert.equal(await cuantos('#abrir-filtros.activo'), 1);
+    assert.deepEqual(await textos('#lista h2 button'), []); // ...y sin familias
+  });
+
+  test('con todo descubierto se abre viendo todo, no la lista vacía de pendientes', async () => {
+    const todo = [...datos.elementos.keys()].filter((x) => datos.elementos.get(x).familia !== 'Secretos');
+    await jugar({ tengo: todo });
+    assert.equal(await cuantos('#lista [data-nombre]'), todo.length);
   });
 
   test('las familias se eligen en su ventana o tocando su título', async () => {
@@ -236,6 +243,14 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await pulsar('#quitar-filtro');
     await pulsar('#lista h2 button', 'Básicos');
     assert.equal(await texto('#quitar-filtro'), 'Básicos ✕');
+    await n.recargar();
+    assert.equal(await texto('#quitar-filtro'), 'Básicos ✕'); // aguanta una recarga
+    // Una familia agotada se ve entera, pero no cambia el filtro elegido.
+    await pulsar('#quitar-filtro');
+    await pulsar('#abrir-familias');
+    await pulsar('#progreso .familia', 'Espacio');
+    await pulsar('#quitar-filtro');
+    assert.equal(await n.enPagina(() => document.querySelector('#filtros [name=estado]:checked').value), 'utiles');
   });
 
   test('el buscador no mira las tildes, e Intro elige el primero', async () => {
