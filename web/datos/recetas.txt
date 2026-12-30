@@ -184,7 +184,7 @@ astronomia.svg Astronomía = Humano + Cielo
 
 # Plantas y hongos
 🌱 Planta = Alga + Tierra
-🌿 Hierba = Planta + Tierra
+hierba.svg Hierba = Planta + Tierra
 🌳 Árbol = Planta + Planta | Planta + Tiempo
 🌲 Bosque = Árbol + Árbol
 🍂 Hoja = Árbol + Viento
