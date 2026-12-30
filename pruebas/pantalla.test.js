@@ -232,6 +232,32 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await cuantos('#lista [data-nombre]'), todo.length);
   });
 
+  test('si se publica otra versión se recarga solo, pero sin interrumpir', async () => {
+    /** Abre el juego, publica otra versión, hace esto y dice si se ha recargado. */
+    const seRecarga = async (hacer, avisar = () => dispatchEvent(new Event('online'))) => {
+      await jugar();
+      await n.enPagina(() => {
+        window.vieja = true;
+        const { fetch } = window;
+        window.fetch = async (...a) => (a[0] === 'version.txt' ? new Response('otra') : fetch(...a));
+      });
+      await hacer?.();
+      await n.enPagina(avisar);
+      return n.enPagina(() => new Promise((sigue) => { setTimeout(() => sigue(!window.vieja), 300); })).catch(() => true);
+    };
+    const { identifier } = await n.pedir('Page.addScriptToEvaluateOnNewDocument', {
+      source: 'const intervalo = setInterval; window.setInterval = (f, ms) => intervalo(f, ms === 60000 ? 100 : ms);',
+    });
+    assert.ok(await seRecarga(null, () => {})); // sin salir del juego
+    await n.pedir('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+
+    assert.ok(await seRecarga(null, () => document.dispatchEvent(new Event('visibilitychange'))));
+    assert.ok(await seRecarga());
+    assert.ok(!await seRecarga(() => n.tocar('#marcador')));
+    assert.ok(!await seRecarga(() => mezclar('Agua')));
+    assert.ok(!await seRecarga(() => pulsar('#abrir-ajustes')));
+  });
+
   test('las familias se eligen en su ventana o tocando su título', async () => {
     await jugar({ tengo: deFamilia('Cielo y espacio') });
     await pulsar('#abrir-familias');
