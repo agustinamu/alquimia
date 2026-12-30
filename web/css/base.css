@@ -16,6 +16,11 @@
    en el que cada familia tiene su color. */
 :root {
   color-scheme: light dark;
+  /* Siluetas: se adivina la forma, apenas el dibujo. No es un color liso para que los iconos cuadrados
+     (noche, río...) no queden todos iguales. */
+  --silueta-clara: grayscale(1) contrast(0.3) brightness(0.4);
+  --silueta-oscura: grayscale(1) contrast(0.16) brightness(0.8);
+  --silueta: var(--silueta-clara);
   --fondo: light-dark(#eef0f4, #12161d);
   --ficha: light-dark(#ffffff, #283140);
   --tinta: light-dark(#1b2330, #e8ebf1);
@@ -31,6 +36,10 @@
   --letra-titulo: "Titulos", "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", serif;
   accent-color: var(--cobre);
 }
+@media (prefers-color-scheme: dark) { :root { --silueta: var(--silueta-oscura); } }
+/* El tema elegido en los ajustes manda sobre el del dispositivo (preferencias.js). */
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; --silueta: var(--silueta-clara); }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; --silueta: var(--silueta-oscura); }
 @media (pointer: coarse) { :root { --toque: 44px; } }
 /* Quien lleva `--tono` (aspecto.js) se tiñe del color de su familia. */
 [style*="--tono"] {
@@ -38,7 +47,7 @@
   --tinte: light-dark(oklch(92.5% 0.028 var(--tono)), oklch(31% 0.04 var(--tono)));
 }
 /* La mesa y la pista elegida son de pizarra en los dos temas: dentro, todo toma sus colores oscuros. */
-.pizarra { color-scheme: dark; background: var(--mesa); color: var(--tinta); }
+.pizarra { color-scheme: dark; --silueta: var(--silueta-oscura); background: var(--mesa); color: var(--tinta); }
 
 * { box-sizing: border-box; }
 body {

@@ -5,9 +5,17 @@ import { familiaDe, icono, tonoDe } from './aspecto.js';
 import { pintarListaSinMover } from './lista.js';
 import { pintarSaldo } from './marcador.js';
 import { ponerEnMesa } from './mesa.js';
+import { preguntar } from './preferencias.js';
 import { fichaSilueta, siluetas } from './siluetas.js';
 
 let objetivo = null; // la silueta elegida, si hay alguna
+let porConfirmar = null; // la pista que se ha pedido y espera un sí: 'ingrediente' o 'nombre'
+
+function elegirSilueta(nombre) {
+  objetivo = nombre;
+  porConfirmar = null;
+  pintarPistas();
+}
 
 function pintarPistas() {
   const { partida } = estado;
@@ -30,24 +38,28 @@ function pintarPistas() {
 
 function detalle(s) {
   const { partida } = estado;
-  const comprar = (que, texto) => {
-    const b = crear('button', {
-      type: 'button', className: 'boton', textContent: texto, disabled: partida.pistas < 1, aria: { label: `${texto}, cuesta 1 pista` },
-    });
-    b.addEventListener('click', () => {
-      partida.comprar(s.resultado, que);
-      guardar();
-      pintarPistas();
-      pintarListaSinMover();
-      $('detalle').querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
-    });
+  const boton = (textContent, alPulsar, props = {}) => {
+    const b = crear('button', { type: 'button', className: 'boton', textContent, ...props });
+    b.addEventListener('click', alPulsar);
     return b;
   };
-  const probar = crear('button', { type: 'button', className: 'boton principal', textContent: 'Probar' });
-  probar.addEventListener('click', () => {
+  const confirmar = (que) => {
+    porConfirmar = que;
+    pintarPistas();
+    $('detalle').querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+  };
+  const gastar = (que) => {
+    partida.comprar(s.resultado, que);
+    guardar();
+    pintarListaSinMover();
+    confirmar(null);
+  };
+  const comprar = (que, texto) => boton(texto, () => (preguntar() ? confirmar(que) : gastar(que)),
+    { disabled: partida.pistas < 1, aria: { label: `${texto}, cuesta 1 pista` } });
+  const probar = () => {
     $('pistas').close();
     ponerEnMesa(s.con.slice(0, s.vistos));
-  });
+  };
 
   return [
     crear('div', { className: 'huecos' },
@@ -56,17 +68,23 @@ function detalle(s) {
         : crear('span', { className: 'hueco vacio', textContent: '?' }))),
       crear('span', { className: 'signo', textContent: '=' }),
       crear('span', { className: 'hueco salida' }, icono(s.resultado, 'silueta'), s.nombre ? s.resultado : '¿?')),
-    crear('p', { textContent: `Familia: ${familiaDe(s.resultado)}` }),
-    crear('div', { className: 'acciones' },
-      ...(s.vistos < s.con.length ? [comprar('ingrediente', 'Ingrediente')] : []),
-      ...(s.nombre ? [] : [comprar('nombre', 'Nombre')]),
-      ...(s.vistos ? [probar] : [])),
+    crear('p', {
+      textContent: porConfirmar
+        ? `¿Gastar 1 pista en ver ${porConfirmar === 'nombre' ? 'el nombre' : 'un ingrediente'}?`
+        : `Familia: ${familiaDe(s.resultado)}`,
+    }),
+    crear('div', { className: 'acciones' }, ...(porConfirmar
+      ? [boton('No', () => confirmar(null)), boton('Sí, gastarla', () => gastar(porConfirmar), { className: 'boton principal' })]
+      : [
+        ...(s.vistos < s.con.length ? [comprar('ingrediente', 'Ingrediente')] : []),
+        ...(s.nombre ? [] : [comprar('nombre', 'Nombre')]),
+        ...(s.vistos ? [boton('Probar', probar, { className: 'boton principal' })] : []),
+      ])),
   ];
 }
 
 function abrirPistas(silueta) {
-  objetivo = silueta;
-  pintarPistas();
+  elegirSilueta(silueta);
   $('pistas').showModal();
 }
 
@@ -78,7 +96,6 @@ $('lista').addEventListener('click', ({ target }) => {
 $('siluetas').addEventListener('click', ({ target }) => {
   const ficha = target.closest('[data-silueta]');
   if (!ficha) return;
-  objetivo = ficha.dataset.silueta;
-  pintarPistas();
+  elegirSilueta(ficha.dataset.silueta);
   $('siluetas').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
 });

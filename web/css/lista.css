@@ -64,11 +64,7 @@ main { padding-block-end: 1.5rem; }
 #lista .ficha { scroll-margin-block: 5rem 10rem; }
 .emoji { font-family: "Iconos", sans-serif; font-size: 1.9rem; line-height: 1.25; }
 img.emoji { inline-size: 1.15em; block-size: 1.15em; margin-block: 0.05em; object-fit: contain; }
-/* Se adivina la forma, apenas el dibujo. No es un color liso para que los iconos cuadrados (noche, río...)
-   no queden todos iguales. */
-.silueta { filter: grayscale(1) contrast(0.3) brightness(0.4); }
-.pizarra .silueta { filter: grayscale(1) contrast(0.16) brightness(0.8); }
-@media (prefers-color-scheme: dark) { .silueta { filter: grayscale(1) contrast(0.16) brightness(0.8); } }
+.silueta { filter: var(--silueta); }
 .nada, .error { padding-block: 2rem; color: var(--suave); }
 .nada .boton { margin-block-start: 0.8rem; color: var(--tinta); }
 .error { white-space: pre-wrap; color: var(--peligro); }

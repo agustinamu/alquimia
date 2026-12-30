@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <script>document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('alquimia:tema') ?? 'light dark';</script>
   <meta name="theme-color" content="#eef0f4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)">
   <title>Alquimia</title>
@@ -106,8 +107,21 @@
         <form method="dialog"><button class="boton">Cerrar</button></form>
       </div>
     </div>
-    <fieldset id="dificultades" class="dificultades"><legend>Dificultad</legend></fieldset>
-    <button type="button" class="boton peligro" id="abrir-reinicio">Empezar de cero</button>
+    <fieldset id="dificultades" class="opciones"><legend>Dificultad</legend></fieldset>
+    <fieldset class="opciones">
+      <legend>Pistas</legend>
+      <label><input type="checkbox" id="preguntar"><span><strong>Preguntar antes de gastar</strong><small>Confirmas cada pista que compras.</small></span></label>
+    </fieldset>
+    <fieldset id="temas" class="opciones">
+      <legend>Aspecto</legend>
+      <label><input type="radio" name="tema" value="light dark"><span><strong>Automático</strong><small>Como lo tengas en el dispositivo.</small></span></label>
+      <label><input type="radio" name="tema" value="light"><span><strong>Claro</strong><small>Siempre con fondo claro.</small></span></label>
+      <label><input type="radio" name="tema" value="dark"><span><strong>Oscuro</strong><small>Siempre con fondo oscuro.</small></span></label>
+    </fieldset>
+    <fieldset class="opciones">
+      <legend>Juego</legend>
+      <button type="button" id="abrir-reinicio"><span><strong>Empezar de cero</strong><small>Borra tus descubrimientos y pistas.</small></span></button>
+    </fieldset>
   </dialog>
 
   <dialog id="reinicio" aria-labelledby="reinicio-titulo">

@@ -1,7 +1,8 @@
-// Los ajustes: la dificultad y empezar de cero.
+// Los ajustes: dificultad, pistas, aspecto y empezar de cero.
 import { $, crear, plural } from './dom.js';
 import { empezarDeCero, estado, guardar } from './estado.js';
 import { pintarMarcador } from './marcador.js';
+import { ponerPreguntar, ponerTema, preguntar, tema } from './preferencias.js';
 import { DIFICULTADES } from './reglas.js';
 
 function pintarAjustes() {
@@ -12,6 +13,8 @@ function pintarAjustes() {
       crear('span', {}, crear('strong', { textContent: d.nombre }),
         crear('small', { textContent: `Empiezas con ${d.inicio} y ganas ${ritmo}.` })));
   }));
+  $('preguntar').checked = preguntar();
+  $('temas').querySelector(`[value="${tema()}"]`).checked = true;
 }
 $('dificultades').addEventListener('change', ({ target }) => {
   const { partida } = estado;
@@ -23,6 +26,8 @@ $('dificultades').addEventListener('change', ({ target }) => {
   }
   pintarMarcador();
 });
+$('preguntar').addEventListener('change', ({ target }) => ponerPreguntar(target.checked));
+$('temas').addEventListener('change', ({ target }) => ponerTema(target.value));
 $('abrir-ajustes').addEventListener('click', () => { pintarAjustes(); $('ajustes').showModal(); });
 $('abrir-reinicio').addEventListener('click', () => { $('ajustes').close(); $('reinicio').showModal(); });
 $('reinicio').addEventListener('close', () => {

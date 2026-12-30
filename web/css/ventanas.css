@@ -118,9 +118,10 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
   #premio[open] .insignia { animation: aparecer 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
 }
 
-.dificultades { margin-block: 0.4rem 1.5rem; }
-.dificultades legend { padding: 0; margin-block-end: 0.5rem; font: 1.2rem var(--letra-titulo); }
-.dificultades label {
+.opciones { margin-block: 0.4rem 1.5rem; }
+.opciones:last-child { margin-block-end: 0.4rem; }
+.opciones legend { padding: 0; margin-block-end: 0.5rem; font: 1.2rem var(--letra-titulo); }
+.opciones > :is(label, button) {
   display: flex;
   align-items: center;
   gap: 0.8rem;
@@ -131,6 +132,8 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
   background: var(--ficha);
   cursor: pointer;
 }
-.dificultades label:has(:checked) { box-shadow: inset 0 0 0 2px var(--cobre); }
-.dificultades input { min-block-size: 0; inline-size: 1.2rem; block-size: 1.2rem; flex: none; }
-.dificultades small { display: block; font-size: 0.9rem; }
+#abrir-reinicio { inline-size: 100%; border: 0; text-align: start; }
+#abrir-reinicio strong { color: var(--peligro); }
+.opciones > label:has(:checked) { box-shadow: inset 0 0 0 2px var(--cobre); }
+.opciones > label input { min-block-size: 0; inline-size: 1.2rem; block-size: 1.2rem; flex: none; }
+.opciones small { display: block; font-size: 0.9rem; }

@@ -20,6 +20,7 @@ Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTP
 | Mezclar y ver el resultado | `web/js/mesa.js`, `web/css/mesa.css` |
 | Lista, buscador y filtros | `web/js/lista.js`, `web/css/lista.css`; los filtros se eligen en la ventana de familias |
 | Pistas, familias y ajustes | `web/js/pistas.js`, `familias.js` y `ajustes.js`, `web/css/ventanas.css` |
+| Tema claro u oscuro y preguntar antes de gastar pistas | `web/js/preferencias.js` |
 | Siluetas de lo que falta (lista y pistas) | `web/js/siluetas.js` |
 | Insignias | `web/js/insignias.js`; las pistas que dan, en `reglas.js` |
 | Color y emblema de cada familia, e iconos | `web/js/aspecto.js` |
