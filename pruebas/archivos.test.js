@@ -24,6 +24,7 @@ test('lo que enlazan la página, los estilos y el manifiesto existe', () => {
     ...todos.filter((f) => f.endsWith('.css')).flatMap((css) =>
       [...leer(css).matchAll(/url\("([^"]+)"\)/g)].map(([, f]) => new URL(f, new URL(css, WEB)))),
   ];
-  assert.ok(enlaces.length > 10);
-  assert.deepEqual(enlaces.filter((u) => !existsSync(u)).map(String), []);
+  const propios = enlaces.filter((u) => u.protocol === 'file:'); // los https:// llevan al portal
+  assert.ok(propios.length > 10);
+  assert.deepEqual(propios.filter((u) => !existsSync(u)).map(String), []);
 });

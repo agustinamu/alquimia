@@ -1,6 +1,7 @@
 # Alquimia
 
 Juego familiar de combinar elementos para descubrir otros: 395 elementos y mezclas de 2 o 3.
+Se juega en https://ekain.amutxastegi.com/alquimia/ y desde ahí se puede instalar en el móvil.
 Es una web sin dependencias ni compilación. Funciona sin conexión y cada dispositivo guarda su partida.
 
     npm start     # http://localhost:8080 (y en la wifi, con la IP de este ordenador)
@@ -9,7 +10,9 @@ Es una web sin dependencias ni compilación. Funciona sin conexión y cada dispo
 Con `npm start`, las páginas abiertas se recargan solas al cambiar algo en `web/`, también en los móviles.
 Hace falta Node 20 o posterior.
 
-Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTPS. Se publica solo `web/`.
+Para instalarlo y usarlo sin conexión hace falta HTTPS, así que se instala desde la dirección publicada.
+Cada subida a `main` pasa las pruebas y, si van bien, publica `web/` (`.github/workflows/deploy.yml`).
+Dependabot vigila cada semana las acciones y los paquetes; hoy no hay ningún paquete.
 
 ## Dónde está cada cosa
 

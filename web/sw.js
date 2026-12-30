@@ -38,7 +38,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const copia = await caches.open(COPIA);
     try {
-      const respuesta = await fetch(e.request);
+      const respuesta = await fetch(e.request, { cache: 'no-cache' }); // pregunta siempre, para no mezclar versiones
       if (respuesta.ok) e.waitUntil(guardar(copia, e.request, respuesta.clone()));
       return respuesta;
     } catch (error) {
