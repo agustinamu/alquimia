@@ -2,6 +2,7 @@
 const TEMA = 'alquimia:tema';
 const PREGUNTAR = 'alquimia:preguntar';
 const ORDEN = 'alquimia:orden';
+const INVITADO = 'alquimia:invitado';
 
 /** 'light', 'dark' o 'light dark', que es el que tenga el dispositivo. */
 export const tema = () => localStorage.getItem(TEMA) ?? 'light dark';
@@ -26,6 +27,10 @@ addEventListener('storage', aplicarTema); // cambiado en otra pestaña
 /** Si hay que preguntar antes de gastar una pista. */
 export const preguntar = () => localStorage.getItem(PREGUNTAR) === 'si';
 export const ponerPreguntar = (si) => localStorage.setItem(PREGUNTAR, si ? 'si' : 'no');
+
+/** Si ya contestó a la invitación a instalar el juego. */
+export const invitado = () => localStorage.getItem(INVITADO) === 'si';
+export const ponerInvitado = () => localStorage.setItem(INVITADO, 'si');
 
 /** Cómo se ordena la lista: 'familia', 'nombre' o 'recientes'. */
 export const orden = () => localStorage.getItem(ORDEN) ?? 'familia';

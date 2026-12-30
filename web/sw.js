@@ -4,7 +4,7 @@ const COPIA = 'alquimia';
 const ARCHIVOS = [
   './', 'manifest.webmanifest', 'version.txt', 'datos/recetas.txt',
   'css/base.css', 'css/lista.css', 'css/mesa.css', 'css/ventanas.css', 'css/disposicion.css',
-  'js/app.js', 'js/ajustes.js', 'js/aspecto.js', 'js/dom.js', 'js/elemento.js', 'js/estado.js', 'js/familias.js', 'js/insignias.js',
+  'js/app.js', 'js/ajustes.js', 'js/aspecto.js', 'js/dom.js', 'js/elemento.js', 'js/estado.js', 'js/familias.js', 'js/insignias.js', 'js/instalar.js',
   'js/lista.js', 'js/marcador.js', 'js/mesa.js', 'js/pistas.js', 'js/preferencias.js', 'js/reglas.js', 'js/secciones.js', 'js/siluetas.js', 'js/version.js',
   'fuentes/emojis.woff2', 'fuentes/titulos.woff2',
   'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png',

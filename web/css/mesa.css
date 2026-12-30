@@ -19,7 +19,9 @@
 .mezcla.grande { background: radial-gradient(120% 90% at 50% 0, color-mix(in srgb, var(--oro) 28%, transparent), transparent 70%) var(--mesa); }
 .mezcla.grande #aviso { font: 1.1rem var(--letra-titulo); }
 
-#novedad:not(:empty) { margin-block-end: 0.6rem; text-align: center; }
+/* La invitación a instalar el juego. */
+#novedad:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem 0.6rem; margin-block-end: 0.5rem; }
+#novedad .boton { min-block-size: 44px; }
 
 /* Familias recién abiertas: carteles que asoman por encima de la mesa. */
 #abiertas { position: absolute; inset: auto 0 calc(100% + 0.6rem); display: grid; justify-items: center; gap: 0.4rem; pointer-events: none; }

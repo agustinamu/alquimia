@@ -167,11 +167,18 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
   cursor: pointer;
 }
 .opciones > button { inline-size: 100%; border: 0; text-align: start; }
+.opciones > [hidden] { display: none; }
 #abrir-reinicio strong { color: var(--peligro); }
 .opciones > label:has(:checked) { box-shadow: inset 0 0 0 2px var(--cobre); }
 .opciones > label input { min-block-size: 0; inline-size: 1.2rem; block-size: 1.2rem; flex: none; }
 .opciones small { display: block; font-size: 0.9rem; }
 #ajustes .nota a { display: inline-block; padding-block: 0.7rem; color: inherit; } /* alto cómodo para el dedo */
+/* Guía para instalar: pasos numerados, con el dibujo del botón que hay que tocar. */
+.pasos { display: grid; gap: 0.7rem; padding: 0; margin-block: 0.4rem 1rem; list-style: none; counter-reset: paso; }
+.pasos[hidden] { display: none; }
+.pasos li { display: grid; grid-template-columns: 2rem 1fr 2.75rem; align-items: center; gap: 0.8rem; padding: 0.7rem 0.9rem; border-radius: 0.9rem; background: var(--ficha); counter-increment: paso; }
+.pasos li::before { content: counter(paso); font: 1.6rem var(--letra-titulo); color: var(--cobre); text-align: center; }
+.pasos .trazo { inline-size: 2rem; block-size: 2rem; justify-self: center; }
 #casillas { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.5rem; margin-block: 1rem 0; }
 #casillas label { position: relative; flex-direction: column; gap: 0.1rem; margin: 0; padding: 0.7rem 0.3rem 0.5rem; font-size: 0.95rem; }
 #casillas input { position: absolute; inset: 0.5rem auto auto 0.5rem; margin: 0; }

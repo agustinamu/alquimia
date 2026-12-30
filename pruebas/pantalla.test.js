@@ -304,17 +304,49 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     }
   });
 
-  test('al volver al juego se avisa si hay una versión nueva', async () => {
+  test('al volver al juego se actualiza solo si hay una versión nueva', async () => {
     await jugar({ tengo: ['Vapor'] });
-    const volver = () => n.enPagina(() => { document.dispatchEvent(new Event('visibilitychange')); return new Promise((r) => { setTimeout(r, 200); }); });
+    const volver = () => n.enPagina(() => { document.dispatchEvent(new Event('visibilitychange')); return new Promise((r) => { setTimeout(r, 200); }); }).catch(() => {});
+    const sigue = () => n.enPagina(() => window.marca === 1);
+    await n.enPagina(() => { window.marca = 1; });
     await volver();
-    assert.equal(await cuantos('#novedad button'), 0); // es la misma
+    assert.ok(await sigue()); // es la misma versión
     await n.enPagina(() => { window.fetch = async () => new Response('otra'); });
+    await mezclar('Agua');
     await volver();
+    assert.ok(await sigue()); // hay una mezcla a medias
+    await pulsar('#vaciar');
     await volver();
-    assert.equal(await cuantos('#novedad button'), 1);
-    await pulsar('#novedad button');
-    await n.hasta(() => !document.querySelector('#novedad button') && document.querySelector('#lista [data-nombre="Vapor"]')); // recargado, con la partida
+    await n.hasta(() => !window.marca && document.querySelector('#lista [data-nombre="Vapor"]')); // recargado, con la partida
+  });
+
+  test('en el móvil se invita una vez a instalarlo, con la ventana del navegador o con la guía', async () => {
+    const movil = (userAgent) => n.pedir('Emulation.setUserAgentOverride', { userAgent });
+    // Chrome ofrece de verdad su ventana de instalar: se aparta, para elegir aquí cuándo la hay.
+    const { identifier } = await n.pedir('Page.addScriptToEvaluateOnNewDocument', { source: "addEventListener('beforeinstallprompt', (e) => e.isTrusted && e.stopImmediatePropagation(), true)" });
+    const cinco = ['Vapor', 'Nube', 'Cielo', 'Lago', 'Barro'];
+    await movil('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1');
+    await jugar({ tengo: cinco.slice(1) });
+    assert.equal(await cuantos('#novedad button'), 0); // aún son pocos
+    await jugar({ tengo: cinco });
+    await pulsar('#novedad button', 'Instalar');
+    assert.deepEqual(await abiertas(), ['instalacion']);
+    assert.match(await n.enPagina(() => document.querySelector('#instalacion').innerText), /Safari/);
+    assert.doesNotMatch(await n.enPagina(() => document.querySelector('#instalacion').innerText), /Chrome/);
+    await n.recargar();
+    assert.equal(await cuantos('#novedad button'), 0); // ya contestó, pero sigue en Ajustes
+    assert.equal(await cuantos('#instalar:not([hidden])'), 1);
+
+    await movil('Mozilla/5.0 (Linux; Android 16) Chrome/140 Mobile');
+    await jugar({ tengo: cinco });
+    await n.enPagina(() => dispatchEvent(Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { window.ofrecida = true; } })));
+    await pulsar('#novedad button', 'Instalar');
+    assert.ok(await n.enPagina(() => window.ofrecida));
+    assert.deepEqual(await abiertas(), []);
+    await n.enPagina(() => dispatchEvent(new Event('appinstalled')));
+    assert.equal(await cuantos('#instalar:not([hidden])'), 0);
+    await movil('');
+    await n.pedir('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   });
 
   test('funciona sin conexión', async () => { // la última: apaga el servidor

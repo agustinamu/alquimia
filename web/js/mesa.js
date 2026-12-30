@@ -3,6 +3,7 @@ import { $, crear } from './dom.js';
 import { estado, guardar } from './estado.js';
 import { familiaDe, pieza, tono } from './aspecto.js';
 import { entregar, insignia } from './insignias.js';
+import { invitar } from './instalar.js';
 import { filtros, marcarFichas, pintarListaSinMover, quitarBusqueda, verFamilia } from './lista.js';
 import { pintarMarcador } from './marcador.js';
 
@@ -39,6 +40,7 @@ function celebrar() {
   if (estado.partida.completa) filtros.estado.value = 'todos';
   pintarMarcador();
   pintarListaSinMover();
+  invitar();
   if (final.insignia) entregar(final.insignia);
   if (final.trae.length) presentar(final.resultado, final.trae);
 }
