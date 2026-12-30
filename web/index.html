@@ -30,6 +30,10 @@
         <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.5V19l-3.6-2v-4.5z"/></svg>
         <span id="marcador"></span> <span class="oculto">descubiertos, familias y filtros</span>
       </button>
+      <button type="button" id="abrir-pistas" class="boton">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+        <span id="saldo"></span> <span class="oculto">pistas</span>
+      </button>
       <button type="button" id="abrir-ajustes" class="boton" aria-label="Ajustes">
         <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 5.5v-3M12 21.5v-3M5.5 12h-3M21.5 12h-3M7.4 7.4 5.3 5.3M18.7 18.7l-2.1-2.1M7.4 16.6l-2.1 2.1M18.7 5.3l-2.1 2.1"/></svg>
       </button>
@@ -42,15 +46,9 @@
     <p id="aviso" role="status"></p>
     <div class="fila">
       <div class="huecos" id="huecos"></div>
-      <div class="mandos">
-        <button type="button" id="vaciar" aria-label="Vaciar la mezcla">
-          <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>
-        </button>
-        <button type="button" id="abrir-pistas">
-          <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
-          <span id="saldo"></span> <span class="oculto">pistas</span>
-        </button>
-      </div>
+      <button type="button" id="vaciar" aria-label="Vaciar la mezcla">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>
+      </button>
     </div>
   </section>
 

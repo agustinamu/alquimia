@@ -62,7 +62,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
 small { font-size: 0.85em; color: var(--suave); }
 .oculto { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .trazo { inline-size: 1.25rem; block-size: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#marcador, .fraccion, h2 small, .estados small { font-variant-numeric: tabular-nums; }
+#marcador, #saldo, .fraccion, h2 small, .estados small { font-variant-numeric: tabular-nums; }
 
 .boton {
   display: inline-flex;
@@ -105,3 +105,4 @@ main {
 }
 .barra .boton { min-block-size: 44px; padding-inline: 0.4rem; border-color: transparent; }
 #marcador { font: 1.25rem var(--letra-titulo); }
+#abrir-pistas { gap: 0.15rem; color: light-dark(#85600a, var(--oro)); }
