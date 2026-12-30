@@ -58,7 +58,7 @@ test('una familia opcional se puede quitar, y vuelve con lo que se tenía', () =
 # Básicos
 💧 Agua
 🔥 Fuego
-# Comida (opcional, abierta)
+# Comida (opcional)
 🍲 Sopa = Agua + Fuego
 # Lugares
 🏠 Casa = Agua + Agua
@@ -66,8 +66,6 @@ test('una familia opcional se puede quitar, y vuelve con lo que se tenía', () =
 `);
   const p = new Partida(datos);
   assert.equal(p.sin, null);
-  assert.ok(p.abierta('Comida'));
-  assert.ok(!p.abierta('Lugares'));
   p.combinar(['Agua', 'Fuego']);
   const sin = new Partida(datos, { ...p.exportar(), sin: ['Comida'] });
   assert.deepEqual([...sin.datos.elementos.keys()], ['Agua', 'Fuego', 'Casa']); // sin Sopa no hay Bar
@@ -120,7 +118,7 @@ test('un elemento puede traer otros, que no dan pistas ni son siluetas', () => {
   assert.ok(new Partida(datos, { hallados: [{ nombre: 'Metal' }] }).hallados.has('Oro'));
 });
 
-test('una familia se abre con su primer elemento, y sus siluetas esperan mientras haya otras', () => {
+test('una familia se abre con su primer elemento, pero sus siluetas salen desde antes', () => {
   const p = new Partida(leerRecetas(`
 # Básicos
 💧 Agua
@@ -133,9 +131,9 @@ test('una familia se abre con su primer elemento, y sus siluetas esperan mientra
 🌳 Árbol = Planta + Agua
 `));
   const siluetas = () => p.siluetas().map((s) => s.resultado);
-  assert.deepEqual(siluetas(), ['Vapor']); // Clima está sin abrir, pero no hay otra cosa
+  assert.deepEqual(siluetas(), ['Vapor']);
   assert.equal(p.combinar(['Agua', 'Fuego']).abre, 'Clima');
-  assert.deepEqual(siluetas(), ['Nube']); // la planta ya se puede hacer, pero espera
+  assert.deepEqual(siluetas(), ['Nube', 'Planta']); // Plantas está sin abrir
   assert.equal(p.combinar(['Vapor', 'Agua']).abre, null);
   assert.deepEqual(siluetas(), ['Planta']);
   assert.equal(p.combinar(['Vapor', 'Fuego']).abre, 'Plantas');

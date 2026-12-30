@@ -40,9 +40,16 @@ test('quitando cualquier grupo de secciones se puede completar el juego', () => 
   }
 });
 
-test('siguiendo las siluetas se completa el juego', () => {
-  const p = new Partida(reales());
-  while (!p.completa) assert.ok(p.combinar(p.siluetas()[0].con).nuevo);
+test('las siluetas son todo lo que se puede crear, y siguiéndolas se completa el juego', () => {
+  const datos = reales();
+  const p = new Partida(datos);
+  while (!p.completa) {
+    const siluetas = p.siluetas();
+    const posibles = [...datos.porMezcla.values()].filter((r) =>
+      !p.hallados.has(r.resultado) && !p.esSecreto(r.resultado) && r.con.every((x) => p.hallados.has(x)));
+    assert.deepEqual(new Set(siluetas.map((s) => s.resultado)), new Set(posibles.map((r) => r.resultado))); // salen todas
+    assert.ok(p.combinar(siluetas[0].con).nuevo);
+  }
   assert.deepEqual(p.siluetas(), []);
   assert.equal(p.utiles.size, 0);
 });

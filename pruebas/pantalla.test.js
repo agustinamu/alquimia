@@ -67,7 +67,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
 
   test('al abrir una familia sale su cartel, que la enseña', async () => {
     await jugar({ tengo: ['Hoja', 'Nube'] });
-    assert.equal(await cuantos('#lista [data-silueta="Té"]'), 0); // Comida está sin abrir
+    assert.equal(await cuantos('#lista [data-silueta="Té"]'), 1); // sale aunque Comida esté sin abrir
     await mezclar('Hoja', 'Agua', 'Fuego');
     assert.match((await textos('#abiertas button')).join(), /Comida/);
     await pulsar('#abiertas button', 'Comida');

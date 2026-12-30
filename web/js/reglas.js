@@ -29,7 +29,7 @@ export function alcanzables(recetas, iniciales) {
 export function leerRecetas(texto) {
   const elementos = new Map(); // nombre -> { nombre, emoji, familia }
   const familias = [];
-  const notas = { opcional: [], abierta: [] }; // las familias que llevan cada nota
+  const opcionales = []; // las familias con las que se puede jugar o no
   const todas = []; // { con: [ingredientes], resultado, linea }
   const errores = [];
   let familia = null;
@@ -38,12 +38,10 @@ export function leerRecetas(texto) {
     const linea = cruda.trim();
     if (!linea || linea.startsWith('//')) return;
     if (linea.startsWith('#')) {
-      const [, nombre, entre = ''] = linea.match(/^#\s*(.*?)\s*(?:\((.*)\))?$/);
+      const [, nombre, nota] = linea.match(/^#\s*(.*?)\s*(?:\((.*)\))?$/);
       familia = nombre;
-      for (const nota of entre.split(',').map((s) => s.trim()).filter(Boolean)) {
-        if (notas[nota]) notas[nota].push(familia);
-        else errores.push(`Línea ${i + 1}: no se entiende la nota «${nota}»`);
-      }
+      if (nota === 'opcional') opcionales.push(familia);
+      else if (nota !== undefined) errores.push(`Línea ${i + 1}: no se entiende la nota «${nota}»`);
       if (familia !== SECRETOS && !familias.includes(familia)) familias.push(familia);
       return;
     }
@@ -84,7 +82,7 @@ export function leerRecetas(texto) {
   }
 
   if (errores.length) throw new Error(errores.join('\n'));
-  return { elementos, familias, recetas, porMezcla, iniciales, opcionales: notas.opcional, abiertas: notas.abierta };
+  return { elementos, familias, recetas, porMezcla, iniciales, opcionales };
 }
 
 /** Los mismos datos sin unas familias ni lo que, sin ellas, sea imposible de conseguir. */
@@ -183,8 +181,8 @@ export class Partida {
     return { hallados: this.hallados.size - this.secretos.length, total: this.datos.elementos.size - secretos };
   }
 
-  /** Una familia se abre al descubrir su primer elemento, salvo las que lo están desde el principio. */
-  abierta(familia) { return this.datos.abiertas.includes(familia) || this.avance(familia).hallados > 0; }
+  /** Una familia se abre al descubrir su primer elemento. */
+  abierta(familia) { return this.avance(familia).hallados > 0; }
 
   /** Los que aún pueden dar algo nuevo. Los demás están agotados: todo lo que sale de ellos ya se tiene. */
   get utiles() {
@@ -247,10 +245,7 @@ export class Partida {
     return trae;
   }
 
-  /**
-   * Lo que se puede descubrir ya con lo que se tiene: [{ resultado, con, vistos, nombre }].
-   * Lo de familias sin abrir se guarda hasta que no quede otra cosa, para que siempre haya por dónde seguir.
-   */
+  /** Todo lo que se puede descubrir ya con lo que se tiene, menos los secretos: [{ resultado, con, vistos, nombre }]. */
   siluetas() {
     const salida = new Map();
     for (const r of this.datos.recetas) {
@@ -261,9 +256,7 @@ export class Partida {
         ...(comprada ?? { con: r.con, vistos: 0, nombre: false }),
       });
     }
-    const todas = [...salida.values()];
-    const abiertas = todas.filter((s) => this.abierta(this.datos.elementos.get(s.resultado).familia));
-    return abiertas.length ? abiertas : todas;
+    return [...salida.values()];
   }
 
   /** Gasta una pista en una silueta. `que` es 'ingrediente' o 'nombre'. */

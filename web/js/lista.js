@@ -70,7 +70,7 @@ function porDescubrir(familia) {
   if (hallados === total) return [];
   const falta = hallados
     ? `Quedan ${total - hallados} en esta familia, pero aún te falta algún ingrediente.`
-    : 'Se desbloquea al descubrir su primer elemento.';
+    : 'Para empezar esta familia aún te falta algún ingrediente.';
   const lista = siluetas().filter((s) => !familia || familiaDe(s.resultado) === familia);
   return [crear('section', {},
     crear('h2', {}, 'Por descubrir ', crear('small', { textContent: lista.length })),
