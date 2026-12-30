@@ -113,6 +113,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await cuantos('#casillas input:not(:checked)'), 2);
     await elegir('Monstruos', 'Espacio');
     assert.equal(await texto('#marcador'), `6/${TOTAL}`);
+    await pulsar('#filtros [value="todos"]');
     assert.equal(await cuantos('#lista [data-nombre="Dragón"]'), 1);
   });
 
@@ -130,6 +131,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await pulsar('#abrir-familias');
     const habia = await cuadros();
     await pulsar('#familias .cerrar');
+    await pulsar('#filtros [value="todos"]');
     await mezclar(...con);
     assert.equal(await texto('#aviso'), `¡Has encontrado un secreto! ${resultado}`);
     assert.equal(await texto('#marcador'), antes);
@@ -137,6 +139,10 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal((await textos('#lista h2')).filter((t) => /^Secretos\s+1$/.test(t)).length, 1);
     await pulsar('#abrir-familias');
     assert.equal(await cuadros(), habia + 1);
+    await pulsar('#familias .cerrar');
+    await pulsar('#filtros [value="utiles"]');
+    assert.doesNotMatch(await texto('#lista'), /Secretos/);
+    await pulsar('#abrir-familias'); // su sección los enseña aunque se vean solo los pendientes
     await pulsar('#progreso .familia', 'Secretos');
     assert.deepEqual(await textos('#lista .ficha'), [resultado]);
     assert.equal(await cuantos('#lista section'), 1);
@@ -199,16 +205,19 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
   test('los filtros eligen qué se ve, y el orden se recuerda', async () => {
     await jugar({ tengo: deFamilia('Espacio') });
     const fichas = () => cuantos('#lista [data-nombre]');
-    const todas = await fichas();
+    const pendientes = await fichas(); // se empieza en «Pendientes»
+    assert.equal(pendientes, Number(await texto('#cuenta-utiles')));
+    assert.equal(await cuantos('#abrir-filtros.activo'), 0);
     await pulsar('#abrir-filtros');
     await pulsar('#filtros [value="agotados"]');
     assert.equal(await fichas(), Number(await texto('#cuenta-agotados')));
     assert.equal(await cuantos('#abrir-filtros.activo'), 1);
-    await pulsar('#filtros [value="utiles"]');
-    assert.equal(await fichas(), todas - Number(await texto('#cuenta-agotados')));
+    await pulsar('#filtros [value="todos"]');
+    assert.equal(await fichas(), pendientes + Number(await texto('#cuenta-agotados')));
+    assert.equal(await cuantos('#abrir-filtros.activo'), 1);
     await pulsar('#filtros [value="nombre"]');
     await n.recargar();
-    assert.equal(await fichas(), todas); // se vuelve a «Todos»...
+    assert.equal(await fichas(), pendientes); // se vuelve a «Pendientes»...
     assert.equal(await cuantos('#abrir-filtros.activo'), 0);
     assert.deepEqual(await textos('#lista h2 button'), []); // ...pero sigue sin familias
   });

@@ -43,8 +43,8 @@ export function pintarLista() {
   };
 
   const foco = document.activeElement?.dataset.nombre;
-  if (!nombres.length && !texto && filtros.familia.value && cuales === 'todos') {
-    // Una familia sin abrir: aún no se tiene nada.
+  if (!nombres.length && !texto && filtros.familia.value && cuales !== 'agotados') {
+    // Una familia sin abrir, o sin nada pendiente.
     $('lista').replaceChildren(crear('section', {}, titulo(filtros.familia.value)));
   } else if (!nombres.length) {
     const todos = crear('button', { type: 'button', className: 'boton', textContent: 'Ver todos', onclick: () => filtrar('', 'todos') });
@@ -52,7 +52,7 @@ export function pintarLista() {
       crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no tienes ningún elemento.' }), todos));
   } else if (enOrden === 'familia') {
     const grupos = Map.groupBy(nombres, familiaDe);
-    const seVe = !texto && !filtros.familia.value && cuales === 'todos'; // las abiertas, aunque estén vacías
+    const seVe = !texto && !filtros.familia.value && cuales !== 'agotados'; // las abiertas, aunque estén vacías
     $('lista').replaceChildren(...[...datos.familias, SECRETOS].filter((f) => grupos.has(f) || (seVe && datos.abiertas.includes(f))).map((f) =>
       crear('section', {}, titulo(f), rejilla(grupos.get(f) ?? []))));
   } else {
@@ -93,7 +93,8 @@ export function pintarListaSinMover() {
   if (ancla) scrollBy(0, alto(sigue.get(ancla)) - antes.get(ancla));
 }
 
-const NOMBRES = { utiles: 'Pendientes', agotados: 'Agotados' };
+// El embudo se colorea si no se ven los pendientes, que es como empieza el juego.
+const NOMBRES = { todos: 'Todos', agotados: 'Agotados' };
 
 /** Pone al día las cuentas del filtro (las de la familia elegida), el color del embudo y la etiqueta de la familia. */
 function pintarFiltro() {
@@ -129,9 +130,11 @@ export function quitarBusqueda() {
   pintarLista();
 }
 
-/** Enseña solo una familia, desde arriba. */
+/** Enseña solo una familia, desde arriba; entera si en ella no queda nada pendiente. */
 export function verFamilia(familia) {
-  filtrar(familia);
+  const { hallados, utiles } = estado.partida;
+  const suyos = [...hallados.keys()].filter((n) => familiaDe(n) === familia);
+  filtrar(familia, suyos.length && !suyos.some((n) => utiles.has(n)) ? 'todos' : undefined);
   scrollTo(0, 0);
 }
 

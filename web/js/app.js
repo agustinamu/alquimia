@@ -14,7 +14,7 @@ try {
   await cargar();
   pintarMesa();
   pintarMarcador();
-  filtrar('', 'todos');
+  filtrar('', 'utiles');
   if (!estado.partida.sin) abrirSecciones(); // partida nueva
 } catch (error) {
   $('lista').replaceChildren(crear('pre', { className: 'error', textContent: error.message }));
