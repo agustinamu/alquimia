@@ -20,8 +20,8 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 @media (min-width: 46rem) and (min-height: 30rem) {
   dialog { margin: auto; border-radius: 1.2rem; max-block-size: calc(100dvh - 2rem); }
 }
-#reinicio, #premio, #llegada, #elemento { inline-size: calc(100% - 2rem); max-inline-size: 24rem; margin: auto; padding: 1.2rem; border-radius: 1.2rem; }
-#reinicio h1, #premio h1, #llegada h1 { margin-block-end: 0.5rem; }
+#reinicio, #premio, #llegada, #elemento, #secciones { inline-size: calc(100% - 2rem); max-inline-size: 24rem; margin: auto; padding: 1.2rem; border-radius: 1.2rem; }
+#reinicio h1, #premio h1, #llegada h1, #secciones h1 { margin-block-end: 0.5rem; }
 .fijo { position: sticky; inset-block-start: 0; z-index: 1; padding-block: 0.8rem 0.6rem; background: var(--fondo); }
 .cabecera { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; min-block-size: 44px; padding-inline-end: 3.25rem; }
 .cabecera form { position: absolute; inset: 0 0 auto auto; }
@@ -166,8 +166,12 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
   background: var(--ficha);
   cursor: pointer;
 }
-#abrir-reinicio { inline-size: 100%; border: 0; text-align: start; }
+.opciones > button { inline-size: 100%; border: 0; text-align: start; }
 #abrir-reinicio strong { color: var(--peligro); }
 .opciones > label:has(:checked) { box-shadow: inset 0 0 0 2px var(--cobre); }
 .opciones > label input { min-block-size: 0; inline-size: 1.2rem; block-size: 1.2rem; flex: none; }
 .opciones small { display: block; font-size: 0.9rem; }
+#casillas { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.5rem; margin-block: 1rem 0; }
+#casillas label { position: relative; flex-direction: column; gap: 0.1rem; margin: 0; padding: 0.7rem 0.3rem 0.5rem; font-size: 0.95rem; }
+#casillas input { position: absolute; inset: 0.5rem auto auto 0.5rem; margin: 0; }
+#casillas .emoji { font-size: 2rem; }

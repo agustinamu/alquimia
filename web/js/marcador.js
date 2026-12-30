@@ -4,8 +4,9 @@ import { estado } from './estado.js';
 
 export function pintarMarcador() {
   const { partida } = estado;
-  $('marcador').textContent = `${partida.hallados.size}/${partida.total}`;
-  $('barra').style.setProperty('--hecho', partida.hallados.size / partida.total);
+  const { hallados, total } = partida.avance('');
+  $('marcador').textContent = `${hallados}/${total}`;
+  $('barra').style.setProperty('--hecho', hallados / total);
 
   const { pistas } = partida;
   const antes = $('saldo').textContent;

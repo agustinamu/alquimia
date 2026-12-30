@@ -81,8 +81,11 @@ export function pintarMesa() {
 
   let aviso = '';
   let premio = '';
-  if (partida.completa && (final?.nuevo || !mezcla.length)) {
-    aviso = `¡Enhorabuena! Has descubierto los ${partida.total} elementos.`;
+  if (final?.nuevo && partida.esSecreto(final.resultado)) {
+    aviso = `¡Has encontrado un secreto! ${final.resultado}`;
+    premio = 'grande';
+  } else if (partida.completa && (final?.nuevo || !mezcla.length)) {
+    aviso = `¡Enhorabuena! Has descubierto los ${partida.avance('').total} elementos.`;
     premio = 'grande';
   } else if (final?.nuevo) {
     const familia = familiaDe(final.resultado);

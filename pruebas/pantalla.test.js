@@ -2,10 +2,11 @@
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { leerRecetas } from '../web/js/reglas.js';
+import { leerRecetas, Partida } from '../web/js/reglas.js';
 import { abrirNavegador, CHROME } from './navegador.js';
 
 const datos = leerRecetas(readFileSync(new URL('../web/datos/recetas.txt', import.meta.url), 'utf8'));
+const TOTAL = new Partida(datos).avance('').total;
 const deFamilia = (f) => [...datos.elementos.values()].filter((e) => e.familia === f).map((e) => e.nombre);
 
 describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
@@ -21,7 +22,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await n.enPagina((guardar) => {
       localStorage.clear();
       for (const [k, v] of Object.entries(guardar)) localStorage.setItem(`alquimia:${k}`, v);
-    }, { ...preferencias, partida: JSON.stringify({ hallados: tengo.map((nombre) => ({ nombre })), ...partida }) });
+    }, { ...preferencias, partida: JSON.stringify({ sin: [], hallados: tengo.map((nombre) => ({ nombre })), ...partida }) });
     await n.recargar();
   };
   const pulsar = (selector, texto = '') => n.enPagina((s, t) => {
@@ -39,7 +40,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await jugar();
     await mezclar('Agua', 'Fuego');
     assert.equal(await texto('#aviso'), `¡Nuevo! Vapor · Clima y cielo 1/${deFamilia('Clima y cielo').length}`);
-    assert.equal(await texto('#marcador'), `5/${datos.elementos.size}`);
+    assert.equal(await texto('#marcador'), `5/${TOTAL}`);
     assert.equal(await texto('#saldo'), '1');
     assert.equal(await cuantos('#lista [data-nombre="Vapor"].reciente'), 1);
     assert.equal(await cuantos('#lista .en-mesa'), 2);
@@ -53,7 +54,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.deepEqual(await textos('#huecos [data-quitar] '), [await texto('#lista [data-nombre="Agua"]')]);
 
     await n.recargar(); // la partida se guarda sola
-    assert.equal(await texto('#marcador'), `5/${datos.elementos.size}`);
+    assert.equal(await texto('#marcador'), `5/${TOTAL}`);
   });
 
   test('el resultado se puede usar en otra mezcla', async () => {
@@ -91,9 +92,59 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await cuantos('#lista .reciente'), metales.length + 1);
   });
 
+  test('al empezar se eligen las secciones, y en Ajustes se cambian sin perder nada', async () => {
+    await jugar({ sin: null, tengo: ['Dragón', 'Vapor'] });
+    assert.deepEqual(await abiertas(), ['secciones']);
+    assert.deepEqual(await textos('#casillas strong'), datos.opcionales);
+    const elegir = async (...cuales) => {
+      for (const f of cuales) await pulsar(`#casillas input[value="${f}"]`);
+      await n.enPagina(() => { window.vieja = true; });
+      await pulsar('#secciones button');
+      await n.hasta(() => !window.vieja && document.querySelector('.ficha'));
+    };
+    await elegir('Monstruos', 'Espacio');
+    assert.deepEqual(await abiertas(), []);
+    const quedan = new Partida(datos, { sin: ['Monstruos', 'Espacio'] }).avance('').total;
+    assert.ok(quedan < TOTAL);
+    assert.equal(await texto('#marcador'), `5/${quedan}`);
+    assert.doesNotMatch(await texto('#lista'), /Monstruos/);
+    await pulsar('#abrir-ajustes');
+    await pulsar('#abrir-secciones');
+    assert.equal(await cuantos('#casillas input:not(:checked)'), 2);
+    await elegir('Monstruos', 'Espacio');
+    assert.equal(await texto('#marcador'), `6/${TOTAL}`);
+    assert.equal(await cuantos('#lista [data-nombre="Dragón"]'), 1);
+  });
+
+  test('Monstruos está abierta desde el principio', async () => {
+    await jugar();
+    assert.ok((await textos('#lista h2')).some((t) => t.startsWith('Monstruos') && t.includes(`0/${deFamilia('Monstruos').length}`)));
+  });
+
+  test('un secreto no se anuncia hasta que se encuentra', async () => {
+    const [{ con, resultado }] = [...datos.porMezcla.values()].filter((r) => datos.elementos.get(r.resultado).familia === 'Secretos');
+    await jugar({ tengo: con });
+    const antes = await texto('#marcador');
+    const cuadros = () => cuantos('#progreso .familia');
+    assert.doesNotMatch(await texto('body'), new RegExp(`Secretos|${resultado}`));
+    await pulsar('#abrir-familias');
+    const habia = await cuadros();
+    await pulsar('#familias .cerrar');
+    await mezclar(...con);
+    assert.equal(await texto('#aviso'), `¡Has encontrado un secreto! ${resultado}`);
+    assert.equal(await texto('#marcador'), antes);
+    assert.equal(await cuantos('#abiertas button'), 0);
+    assert.equal((await textos('#lista h2')).filter((t) => /^Secretos\s+1$/.test(t)).length, 1);
+    await pulsar('#abrir-familias');
+    assert.equal(await cuadros(), habia + 1);
+    await pulsar('#progreso .familia', 'Secretos');
+    assert.deepEqual(await textos('#lista .ficha'), [resultado]);
+    assert.equal(await cuantos('#lista section'), 1);
+  });
+
   test('completar una familia da su insignia y 10 pistas', async () => {
-    await jugar({ tengo: deFamilia('Espacio').filter((x) => x !== 'Galaxia') });
-    await mezclar('Estrella', 'Estrella');
+    await jugar({ tengo: [...deFamilia('Espacio').filter((x) => x !== 'Big Bang'), 'Tiempo'] });
+    await mezclar('Universo', 'Tiempo');
     assert.deepEqual(await abiertas(), ['premio']);
     assert.equal(await texto('#premio-titulo'), '¡Insignia de Espacio!');
     assert.equal(await texto('#saldo'), '11');
@@ -218,7 +269,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await n.enPagina(() => { window.vieja = true; });
     await pulsar('#reinicio button[value="si"]');
     await n.hasta(() => !window.vieja && document.querySelector('.ficha'));
-    assert.equal(await texto('#marcador'), `4/${datos.elementos.size}`);
+    assert.equal(await texto('#marcador'), `4/${TOTAL}`);
     assert.equal(await texto('#saldo'), '0');
     assert.ok(await cuantos('#lista .incognita') > 0); // la dificultad tampoco cambia
     assert.deepEqual([await fondo(), await barra()], oscuro);

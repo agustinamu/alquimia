@@ -158,8 +158,18 @@
     </fieldset>
     <fieldset class="opciones">
       <legend>Juego</legend>
+      <button type="button" id="abrir-secciones"><span><strong>Elegir secciones</strong><small>Añade o quita secciones sin perder lo que tienes.</small></span></button>
       <button type="button" id="abrir-reinicio"><span><strong>Empezar de cero</strong><small>Borra tus descubrimientos y pistas.</small></span></button>
     </fieldset>
+  </dialog>
+
+  <dialog id="secciones" aria-labelledby="secciones-titulo" aria-describedby="secciones-texto">
+    <h1 id="secciones-titulo">¿Con qué quieres jugar?</h1>
+    <p id="secciones-texto">Desmarca lo que no te interese. Puedes cambiarlo en Ajustes.</p>
+    <form method="dialog">
+      <div id="casillas" class="opciones"></div>
+      <div class="acciones"><button class="boton principal" value="si" autofocus>Jugar</button></div>
+    </form>
   </dialog>
 
   <dialog id="reinicio" aria-labelledby="reinicio-titulo">

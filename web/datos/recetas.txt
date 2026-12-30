@@ -1,6 +1,8 @@
 // RECETAS DEL JUEGO. Se puede editar a mano.
 //
 //   # Familia                          empieza una familia nueva
+//   # Espacio (opcional)               se puede jugar sin ella; se va también lo que sea imposible sin ella
+//   # Monstruos (opcional, abierta)    abierta: se ve desde el principio, sin descubrir antes uno suyo
 //   💧 Agua                            elemento inicial (sin receta)
 //   ☁️ Nube = Vapor + Aire             elemento con una receta
 //   🌧️ Lluvia = Nube + Agua | A + B    varias recetas separadas con |
@@ -9,6 +11,9 @@
 //
 // En lugar del emoji se puede poner una imagen de iconos/propios/:  lava.svg Lava = Tierra + Fuego
 // (vale también una foto .jpg, .png o .webp, sin espacios en el nombre)
+//
+// Lo que va en «# Secretos» se puede crear, pero el juego no dice que existe hasta que se encuentra: no cuenta para
+// el total ni para las insignias, y no sale en siluetas ni pistas. Solo un secreto puede llevar otro secreto.
 //
 // El orden de los ingredientes da igual. Una misma mezcla solo puede dar un resultado.
 // Al terminar de editar:  node --test   (avisa de erratas y de elementos imposibles)
@@ -35,13 +40,13 @@ niebla.svg Niebla = Agua + Aire
 🧊 Hielo = Agua + Frío
 dia.svg Día = Sol + Cielo
 noche.svg Noche = Luna + Cielo
-
-# Espacio
 ☀️ Sol = Cielo + Fuego
 🌙 Luna = Cielo + Piedra
 🌕 Luna llena = Luna + Noche
 🌘 Eclipse = Sol + Luna
 ⭐ Estrella = Noche + Fuego
+
+# Espacio (opcional)
 estrella-fugaz.svg Estrella fugaz = Meteorito + Aire | Meteorito + Cielo
 supernova.svg Supernova = Estrella + Energía
 🕳️ Agujero negro = Estrella + Presión
@@ -223,7 +228,6 @@ astronomo.svg Astrónomo = Humano + Astronomía
 🧑‍⚕️ Médico = Humano + Medicina
 🧑‍🎨 Artista = Humano + Pintura
 ✍️ Escritor = Humano + Lápiz
-julio-verne.svg Julio Verne = Submarino + Escritor
 🧑‍✈️ Piloto = Humano + Avión
 🧑‍🚀 Astronauta = Humano + Cohete | Humano + Espacio
 🧑‍💻 Programador = Humano + Ordenador
@@ -231,7 +235,7 @@ julio-verne.svg Julio Verne = Submarino + Escritor
 caballero.svg Caballero = Jinete + Escudo
 🏴‍☠️ Pirata = Barco + Cuchillo
 
-# Comida
+# Comida (opcional)
 🥕 Verdura = Campo + Planta | Agricultor + Planta
 🥔 Patata = Verdura + Tierra
 patata-cocida.svg Patata cocida = Patata + Fuego + Agua
@@ -332,7 +336,7 @@ piramide.svg Pirámide = Desierto + Piedra + Humano
 🛣️ Carretera = Petróleo + Piedra
 🏕️ Acampada = Bosque + Noche + Humano
 
-# Transporte
+# Transporte (opcional)
 ⛵ Barco = Madera + Mar | Madera + Río
 carro.svg Carro = Rueda + Madera | Rueda + Caballo
 🚲 Bicicleta = Rueda + Rueda
@@ -351,7 +355,7 @@ submarino.svg Submarino = Barco + Presión
 🚜 Tractor = Coche + Campo | Coche + Agricultor
 🛷 Trineo = Carro + Nieve | Perro + Nieve
 
-# Tecnología
+# Tecnología (opcional)
 🔌 Electricidad = Metal + Rayo | Metal + Energía
 cable.svg Cable = Cobre + Electricidad
 💡 Bombilla = Electricidad + Vidrio
@@ -373,7 +377,7 @@ camara.svg Cámara = Vidrio + Cuadro
 pelicula.svg Película = Cámara + Tiempo + Música
 🛰️ Satélite = Espacio + Metal | Espacio + Televisión
 
-# Mitos
+# Mitos (opcional)
 🏔️ Olimpo = Montaña + Cielo
 🌩️ Zeus = Olimpo + Rayo | Olimpo + Tormenta
 🔱 Poseidón = Olimpo + Mar
@@ -386,14 +390,30 @@ cerbero.svg Cerbero = Perro + Perro + Perro
 🪽 Ícaro = Humano + Pájaro + Sol
 🎠 Caballo de Troya = Caballo + Madera
 atlantida.svg Atlántida = Ciudad + Mar
-🐙 Kraken = Animal + Mar + Barco
 ⚒️ Thor = Rayo + Herramienta
-👣 Yeti = Mono + Nieve
 🧝 Elfo = Humano + Bosque
-🧌 Trol = Humano + Cueva
-🐉 Dragón = Reptil + Fuego | Dinosaurio + Fuego
 🐦‍🔥 Fénix = Pájaro + Fuego
 🦄 Unicornio = Caballo + Arcoíris
 🧜 Sirena = Humano + Mar
-🦕 Monstruo del lago Ness = Dinosaurio + Agua + Niebla
+
+# Monstruos (opcional, abierta)
+🐉 Dragón = Reptil + Fuego | Dinosaurio + Fuego
+🐙 Kraken = Animal + Mar + Barco
+👣 Yeti = Mono + Nieve
+🧌 Trol = Humano + Cueva
 🗿 Gólem = Vida + Piedra
+🦕 Monstruo del lago Ness = Dinosaurio + Agua + Niebla
+🧛 Vampiro = Humano + Murciélago
+hombre-lobo.svg Hombre lobo = Humano + Luna llena
+👻 Fantasma = Castillo + Noche
+💀 Esqueleto = Humano + Tiempo
+🧟 Zombi = Esqueleto + Vida
+momia.svg Momia = Humano + Pirámide | Esqueleto + Pirámide
+frankenstein.svg Frankenstein = Científico + Rayo
+
+# Secretos
+julio-verne.svg Julio Verne = Submarino + Escritor
+moby-dick.svg Moby Dick = Escritor + Ballena
+don-quijote.svg Don Quijote = Caballero + Libro
+van-gogh.svg Van Gogh = Artista + Girasol
+tolkien.svg Tolkien = Escritor + Anillo

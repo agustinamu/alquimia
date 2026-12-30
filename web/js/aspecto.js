@@ -18,7 +18,9 @@ export const FAMILIAS = {
   'Lugares': { tono: 100, emblema: 'Castillo' },
   'Transporte': { tono: 215, emblema: 'Cohete' },
   'Tecnología': { tono: 170, emblema: 'Robot' },
-  'Mitos': { tono: 122, emblema: 'Dragón' },
+  'Mitos': { tono: 122, emblema: 'Fénix' },
+  'Monstruos': { tono: 15, emblema: 'Dragón' },
+  'Secretos': { tono: 300 },
 };
 
 export const familiaDe = (nombre) => estado.datos.elementos.get(nombre).familia;

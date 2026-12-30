@@ -53,6 +53,51 @@ test('de cada elemento se sabe cómo se creó y cuánto puede dar aún', () => {
   assert.deepEqual(p.porSalir('Agua'), { ya: 0, luego: 0 });
 });
 
+test('una familia opcional se puede quitar, y vuelve con lo que se tenía', () => {
+  const datos = leerRecetas(`
+# Básicos
+💧 Agua
+🔥 Fuego
+# Comida (opcional, abierta)
+🍲 Sopa = Agua + Fuego
+# Lugares
+🏠 Casa = Agua + Agua
+🍽️ Bar = Casa + Sopa
+`);
+  const p = new Partida(datos);
+  assert.equal(p.sin, null);
+  assert.ok(p.abierta('Comida'));
+  assert.ok(!p.abierta('Lugares'));
+  p.combinar(['Agua', 'Fuego']);
+  const sin = new Partida(datos, { ...p.exportar(), sin: ['Comida'] });
+  assert.deepEqual([...sin.datos.elementos.keys()], ['Agua', 'Fuego', 'Casa']); // sin Sopa no hay Bar
+  assert.equal(sin.combinar(['Agua', 'Fuego']).resultado, null);
+  assert.equal(sin.combinar(['Agua', 'Agua']).insignia, 'Lugares');
+  const con = new Partida(datos, { ...sin.exportar(), sin: [] });
+  assert.ok(con.hallados.has('Sopa') && con.hallados.has('Casa'));
+  assert.deepEqual([...con.insignias].sort(), ['Comida', 'Lugares']);
+  assert.throws(() => leerRecetas('# A (rara)\n🅰️ A'), /no se entiende la nota «rara»/);
+});
+
+test('un secreto se puede crear, pero ni cuenta ni se deja ver', () => {
+  const base = '# Básicos\n💧 Agua\n🔥 Fuego\n# Clima\n♨️ Vapor = Agua + Fuego\n';
+  const datos = leerRecetas(`${base}# Secretos\n🎩 Mago = Agua + Agua\n🐇 Conejo = Mago + Vapor\n`);
+  const p = new Partida(datos);
+  assert.deepEqual(datos.familias, ['Básicos', 'Clima']);
+  assert.deepEqual(p.avance(''), { hallados: 2, total: 3 });
+  assert.deepEqual(p.siluetas().map((s) => s.resultado), ['Vapor']);
+  assert.deepEqual(p.porSalir('Agua'), { ya: 1, luego: 0 });
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']).insignia, 'Clima');
+  assert.ok(p.completa);
+  assert.equal(p.utiles.size, 0);
+  assert.deepEqual(p.combinar(['Agua', 'Agua']), { resultado: 'Mago', nuevo: true, repetida: false, trae: [], insignia: null, abre: null });
+  assert.deepEqual(p.avance(''), { hallados: 3, total: 3 });
+  assert.deepEqual(new Partida(datos, p.exportar()).secretos, ['Mago']);
+  assert.ok(p.combinar(['Mago', 'Vapor']).nuevo);
+  // Lo demás no puede depender de un secreto.
+  assert.throws(() => leerRecetas(`${base}🌧️ Lluvia = Mago + Agua\n# Secretos\n🎩 Mago = Agua + Agua\n`), /«Lluvia» es imposible/);
+});
+
 test('un elemento puede traer otros, que no dan pistas ni son siluetas', () => {
   const datos = leerRecetas(`
 # Básicos

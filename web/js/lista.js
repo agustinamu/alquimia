@@ -2,6 +2,7 @@
 import { $, crear } from './dom.js';
 import { estado } from './estado.js';
 import { familiaDe, pieza, tono } from './aspecto.js';
+import { SECRETOS } from './reglas.js';
 import { orden, ponerOrden } from './preferencias.js';
 import { fichaSilueta, siluetas } from './siluetas.js';
 
@@ -15,8 +16,8 @@ const sinTildes = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /** Pinta la lista y lo que depende de ella: las cuentas de los filtros y las marcas de las fichas. */
 export function pintarLista() {
-  const { datos, partida } = estado;
-  const { utiles } = partida;
+  const { partida } = estado;
+  const { datos, utiles } = partida;
   const texto = sinTildes(filtros.texto.value.trim());
   const cuales = filtros.estado.value;
   const enOrden = filtros.orden.value;
@@ -34,10 +35,11 @@ export function pintarLista() {
 
   const progreso = partida.progreso();
   const titulo = (f) => {
-    const { hallados, total } = progreso.get(f);
+    // De los secretos no se dice cuántos hay.
+    const { hallados, total } = progreso.get(f) ?? { hallados: partida.secretos.length };
     const nombre = f === filtros.familia.value ? f
       : crear('button', { type: 'button', textContent: f, datos: { familia: f }, aria: { label: `Ver solo ${f}` } });
-    return crear('h2', { style: `${tono(f)}; --hecho: ${hallados / total}` }, nombre, ' ', crear('small', { textContent: `${hallados}/${total}` }));
+    return crear('h2', { style: `${tono(f)}; --hecho: ${total ? hallados / total : 1}` }, nombre, ' ', crear('small', { textContent: total ? `${hallados}/${total}` : hallados }));
   };
 
   const foco = document.activeElement?.dataset.nombre;
@@ -50,8 +52,9 @@ export function pintarLista() {
       crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no tienes ningún elemento.' }), todos));
   } else if (enOrden === 'familia') {
     const grupos = Map.groupBy(nombres, familiaDe);
-    $('lista').replaceChildren(...datos.familias.filter((f) => grupos.has(f)).map((f) =>
-      crear('section', {}, titulo(f), rejilla(grupos.get(f)))));
+    const seVe = !texto && !filtros.familia.value && cuales === 'todos'; // las abiertas, aunque estén vacías
+    $('lista').replaceChildren(...[...datos.familias, SECRETOS].filter((f) => grupos.has(f) || (seVe && datos.abiertas.includes(f))).map((f) =>
+      crear('section', {}, titulo(f), rejilla(grupos.get(f) ?? []))));
   } else {
     $('lista').replaceChildren(rejilla(nombres));
   }
@@ -63,6 +66,7 @@ export function pintarLista() {
 
 /** Al final de la lista, las siluetas de lo que ya se puede descubrir (de una familia, o de todas). */
 function porDescubrir(familia) {
+  if (familia === SECRETOS) return [];
   const { hallados, total } = estado.partida.avance(familia);
   if (hallados === total) return [];
   const falta = hallados
