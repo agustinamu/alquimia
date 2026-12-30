@@ -33,8 +33,10 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 #detalle { margin-block-start: 0.7rem; color: var(--suave); }
 #detalle.pizarra { padding: 0.9rem 0.6rem; border-radius: 1.2rem; color: var(--tinta); text-align: center; }
 #detalle p { margin-block-start: 0.6rem; }
+#detalle .acciones { gap: 0.4rem; }
+#detalle .acciones .boton { padding-inline: 0.75rem; }
 .siluetas .ficha { gap: 0.15rem; }
-.aros { display: flex; gap: 0.25rem; margin-block: 0.1rem 0.2rem; }
+.aros { display: flex; align-items: center; gap: 0.2rem; margin-block: 0.1rem 0.2rem; color: var(--suave); font-size: 0.8rem; line-height: 1; }
 .aros i { inline-size: 0.6rem; block-size: 0.6rem; border: 1.5px solid var(--suave); border-radius: 50%; }
 .aros .visto { border-color: var(--cobre); background: var(--cobre); }
 

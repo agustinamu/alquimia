@@ -24,7 +24,8 @@ export function fichaSilueta(s, i) {
     aria: { label: `${s.nombre ? s.resultado : `Silueta ${i + 1}`}, ${nota}` },
   },
   icono(s.resultado, 'silueta'),
-  // Un aro por ingrediente; relleno si ya se ha comprado.
-  crear('span', { className: 'aros', aria: { hidden: true } }, ...s.con.map((_, j) => crear('i', { className: j < s.vistos ? 'visto' : '' }))),
+  // Un aro por ingrediente, unidos con «+»; relleno si ya se ha comprado.
+  crear('span', { className: 'aros', aria: { hidden: true } }, ...s.con.flatMap((_, j) => [
+    ...(j ? ['+'] : []), crear('i', { className: j < s.vistos ? 'visto' : '' })])),
   ...(s.nombre ? [s.resultado] : []));
 }

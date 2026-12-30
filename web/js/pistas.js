@@ -31,7 +31,9 @@ function pintarPistas() {
 function detalle(s) {
   const { partida } = estado;
   const comprar = (que, texto) => {
-    const b = crear('button', { type: 'button', className: 'boton', textContent: `${texto} · 1 pista`, disabled: partida.pistas < 1 });
+    const b = crear('button', {
+      type: 'button', className: 'boton', textContent: texto, disabled: partida.pistas < 1, aria: { label: `${texto}, cuesta 1 pista` },
+    });
     b.addEventListener('click', () => {
       partida.comprar(s.resultado, que);
       guardar();
@@ -56,8 +58,8 @@ function detalle(s) {
       crear('span', { className: 'hueco salida' }, icono(s.resultado, 'silueta'), s.nombre ? s.resultado : '¿?')),
     crear('p', { textContent: `Familia: ${familiaDe(s.resultado)}` }),
     crear('div', { className: 'acciones' },
-      ...(s.vistos < s.con.length ? [comprar('ingrediente', 'Ver un ingrediente')] : []),
-      ...(s.nombre ? [] : [comprar('nombre', 'Ver el nombre')]),
+      ...(s.vistos < s.con.length ? [comprar('ingrediente', 'Ingrediente')] : []),
+      ...(s.nombre ? [] : [comprar('nombre', 'Nombre')]),
       ...(s.vistos ? [probar] : [])),
   ];
 }

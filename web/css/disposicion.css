@@ -7,8 +7,11 @@
   .mezcla .signo { display: none; }
 }
 
-/* En los más estrechos, letra menor para que los nombres quepan con cuatro por fila. */
-@media (max-width: 21.5rem) { .ficha { font-size: 0.68rem; } }
+/* En los más estrechos: que quepan los nombres con cuatro por fila, y los botones de pista en una. */
+@media (max-width: 21.5rem) {
+  .ficha { font-size: 0.68rem; }
+  #detalle .acciones .boton { padding-inline: 0.5rem; }
+}
 
 /* Con anchura (ordenador, tableta, móvil tumbado) la mesa pasa a un lado y la lista gana toda la altura. */
 @media (min-width: 60rem), (max-height: 30rem) and (min-width: 36rem) {
