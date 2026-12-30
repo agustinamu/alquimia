@@ -23,6 +23,16 @@ const nuevos = new Set(); // descubiertos en esta sesión que aún no se han usa
 let objetivo = null; // silueta elegida en el diálogo de pistas
 
 const filtros = $('filtros').elements;
+// El color de cada familia (tono de oklch, de 0 a 360).
+const TONOS = {
+  'Básicos': 45, 'Clima y cielo': 240, 'Espacio': 280, 'Tierra y mar': 185, 'Materiales': 75, 'Ideas': 320,
+  'Plantas': 145, 'Animales': 60, 'Personas': 350, 'Comida': 28, 'Objetos': 255, 'Lugares': 100,
+  'Transporte': 215, 'Tecnología': 170, 'Fantasía': 300, 'Fiestas': 5,
+};
+// A una familia nueva sin color se le da uno según su posición; el ángulo áureo los separa entre sí.
+const tono = (familia) =>
+  `--tono: ${TONOS[familia] ?? Math.round(datos.familias.indexOf(familia) * 137.5) % 360}`;
+const tonoDe = (nombre) => tono(datos.elementos.get(nombre).familia);
 const emoji = (nombre) => datos.elementos.get(nombre).emoji;
 const icono = (nombre, clase = '') => {
   const e = emoji(nombre);
@@ -52,7 +62,10 @@ function mezclar() {
   if (mezcla.length < 2 || partida.conocida(mezcla)) return;
   final = partida.combinar(mezcla);
   guardar();
-  if (final.nuevo) nuevos.add(final.resultado);
+  if (final.nuevo) {
+    nuevos.add(final.resultado);
+    navigator.vibrate?.([25, 60, 25]);
+  }
   pintarMezcla();
   if (!final.nuevo) return;
   if (partida.completa) filtros.estado.value = 'todos';
@@ -64,24 +77,26 @@ function pintarMezcla() {
   const sabido = final ?? (mezcla.length >= 2 ? partida.conocida(mezcla) : null);
   const piezas = [];
   for (let i = 0; i < HUECOS; i++) {
-    if (i) piezas.push(crear('span', { className: 'signo', textContent: '+' }));
     const nombre = mezcla[i];
     piezas.push(nombre
-      ? crear('button', { type: 'button', className: 'hueco', datos: { quitar: i }, aria: { label: `Quitar ${nombre}` } }, icono(nombre), nombre)
+      ? crear('button', { type: 'button', className: 'hueco', style: tonoDe(nombre), datos: { quitar: i }, aria: { label: `Quitar ${nombre}` } }, icono(nombre), nombre)
       : crear('span', { className: 'hueco vacio' }));
   }
   piezas.push(crear('span', { className: 'signo', textContent: '=' }));
   if (sabido?.resultado) {
     piezas.push(crear('button', {
       type: 'button',
-      className: `hueco resultado${final?.nuevo ? ' nuevo' : ''}`,
+      className: `hueco salida${final?.nuevo ? ' nuevo' : ''}`,
+      style: tonoDe(sabido.resultado),
       datos: { usar: sabido.resultado },
       aria: { label: `Usar ${sabido.resultado} en otra mezcla` },
     }, icono(sabido.resultado), sabido.resultado));
   } else {
-    piezas.push(crear('span', { className: 'hueco vacio', textContent: sabido ? '✕' : '?' }));
+    // «fallo» solo al pulsar Mezclar: si la mezcla ya se conocía, la ✕ sale sin sacudida.
+    piezas.push(crear('span', { className: `hueco salida vacio${final ? ' fallo' : ''}`, textContent: sabido ? '✕' : '?' }));
   }
   $('huecos').replaceChildren(...piezas);
+  for (const f of $('lista').querySelectorAll('.ficha')) f.classList.toggle('en-mesa', mezcla.includes(f.dataset.nombre));
   // aria-disabled y no disabled, para no perder el foco del teclado al pulsar.
   $('mezclar').setAttribute('aria-disabled', mezcla.length < 2 || !!sabido);
 
@@ -143,14 +158,15 @@ function pintarLista() {
   const rejilla = (lista) => crear('div', { className: 'rejilla' }, ...lista.map((n) =>
     crear('button', {
       type: 'button',
-      className: `ficha${partida.agotado(n) ? ' agotada' : ''}${nuevos.has(n) ? ' reciente' : ''}`,
+      className: `ficha${partida.agotado(n) ? ' agotada' : ''}${nuevos.has(n) ? ' reciente' : ''}${mezcla.includes(n) ? ' en-mesa' : ''}`,
+      style: tonoDe(n),
       datos: { nombre: n },
     }, icono(n), n)));
 
   const progreso = partida.progreso();
   const titulo = (f) => {
     const { hallados, total } = progreso.get(f);
-    return crear('h2', {}, `${f} `, crear('small', { textContent: `${hallados}/${total}` }));
+    return crear('h2', { style: `${tono(f)}; --hecho: ${hallados / total}` }, `${f} `, crear('small', { textContent: `${hallados}/${total}` }));
   };
 
   const foco = document.activeElement?.dataset.nombre;
@@ -158,9 +174,8 @@ function pintarLista() {
     const todos = crear('button', { type: 'button', className: 'boton', textContent: 'Ver todos' });
     todos.addEventListener('click', () => {
       filtros.texto.value = '';
-      filtros.familia.value = '';
       filtros.estado.value = 'todos';
-      pintarLista();
+      elegirFamilia('');
     });
     $('lista').replaceChildren(crear('div', { className: 'nada' },
       crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no hay ningún elemento.' }), todos));
@@ -186,13 +201,38 @@ function sinMoverLaLista(repintar) {
 
 function pintarMarcador() {
   $('marcador').textContent = `${partida.hallados.size}/${partida.total}`;
+  $('barra').style.setProperty('--hecho', partida.hallados.size / partida.total);
+  pintarSaldo();
+  pintarFamiliaElegida();
+}
+
+function pintarSaldo() {
+  const antes = $('saldo').textContent;
   $('saldo').textContent = partida.pistas;
-  const actual = filtros.familia.value;
-  filtros.familia.replaceChildren(
-    new Option('Familias', ''),
-    ...[...partida.progreso()].map(([f, c]) => new Option(`${f} ${c.hallados}/${c.total}`, f)),
-  );
-  filtros.familia.value = actual;
+  // Un pequeño salto cuando se gana una pista.
+  if (antes && partida.pistas > Number(antes) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $('saldo').animate({ scale: [1.7, 1] }, 350);
+  }
+}
+
+function pintarFamiliaElegida() {
+  const f = filtros.familia.value;
+  const c = partida.progreso().get(f);
+  $('elegir-familia').style = f ? tono(f) : '';
+  $('elegir-familia').replaceChildren(f || 'Todas las familias', ...(f ? [' ', crear('small', { textContent: `${c.hallados}/${c.total}` })] : []));
+  // Las cuentas de las pestañas son las de la familia elegida.
+  const suyos = [...partida.hallados.keys()].filter((n) => !f || datos.elementos.get(n).familia === f);
+  const agotados = suyos.filter((n) => partida.agotado(n)).length;
+  $('cuenta-utiles').textContent = suyos.length - agotados;
+  $('cuenta-agotados').textContent = agotados;
+  $('cuenta-todos').textContent = suyos.length;
+}
+
+/** Filtra la lista por una familia ('' para todas). */
+function elegirFamilia(f) {
+  filtros.familia.value = f;
+  pintarFamiliaElegida();
+  pintarLista();
 }
 
 $('lista').addEventListener('click', ({ target }) => {
@@ -209,27 +249,33 @@ $('filtros').addEventListener('submit', (e) => { // Intro en el buscador elige e
 
 // --- Familias -------------------------------------------------------------
 
-$('abrir-familias').addEventListener('click', () => {
-  $('progreso').replaceChildren(...[...partida.progreso()].map(([f, { hallados, total }]) => {
-    const fila = crear('button', {
+function abrirFamilias() {
+  const fila = (f, { hallados, total }) => {
+    const boton = crear('button', {
       type: 'button',
       className: `familia${hallados === total ? ' completa' : ''}`,
-      aria: { label: `${f}: ${hallados} de ${total} descubiertos. Ver` },
+      style: `${f ? `${tono(f)}; ` : ''}--hecho: ${hallados / total}`,
+      aria: { label: `${f || 'Todas las familias'}: ${hallados} de ${total} descubiertos. Ver`, current: f === filtros.familia.value },
     },
-    crear('span', { textContent: f }),
-    crear('span', { className: 'fraccion', textContent: `${hallados}/${total}${hallados === total ? ' ✓' : ''}` }),
-    crear('progress', { max: total, value: hallados }));
-    fila.addEventListener('click', () => {
+    crear('span', { textContent: f || 'Todas las familias' }),
+    crear('span', { className: 'fraccion', textContent: `${hallados}/${total}${hallados === total ? ' ✓' : ''}` }));
+    boton.addEventListener('click', () => {
       filtros.texto.value = '';
-      filtros.estado.value = 'todos';
-      filtros.familia.value = f;
+      // Si lo que hay de esa familia no entra en el filtro actual, se enseña todo.
+      const visible = (n) => filtros.estado.value === 'todos' || partida.agotado(n) === (filtros.estado.value === 'agotados');
+      if (![...partida.hallados.keys()].some((n) => (!f || datos.elementos.get(n).familia === f) && visible(n))) filtros.estado.value = 'todos';
       $('familias').close();
-      pintarLista();
+      elegirFamilia(f);
     });
-    return fila;
-  }));
+    return boton;
+  };
+  $('progreso').replaceChildren(
+    fila('', { hallados: partida.hallados.size, total: partida.total }),
+    ...[...partida.progreso()].map(([f, c]) => fila(f, c)));
   $('familias').showModal();
-});
+}
+$('abrir-familias').addEventListener('click', abrirFamilias);
+$('elegir-familia').addEventListener('click', abrirFamilias);
 
 // --- Pistas ---------------------------------------------------------------
 
@@ -240,11 +286,10 @@ function pintarPistas() {
   const tienePistas = (s) => s.vistos > 0 || s.nombre;
   const lista = partida.siluetas().sort((a, b) =>
     tienePistas(b) - tienePistas(a) || (alReves(a) < alReves(b) ? -1 : 1));
-  $('saldo').textContent = partida.pistas;
+  pintarSaldo();
   $('saldo-dialogo').textContent = plural(partida.pistas);
 
   $('siluetas').replaceChildren(...lista.map((s, i) => {
-    const rotulo = s.nombre ? s.resultado : '¿?';
     const nota = `Mezcla de ${s.con.length}${s.vistos ? ` · ${s.vistos} visto${s.vistos > 1 ? 's' : ''}` : ''}`;
     const boton = crear('button', {
       type: 'button',
@@ -253,7 +298,12 @@ function pintarPistas() {
         pressed: s.resultado === objetivo,
         label: `${s.nombre ? s.resultado : `Silueta ${i + 1}`}, ${nota}`,
       },
-    }, icono(s.resultado, 'silueta'), rotulo, crear('small', { textContent: nota }));
+    },
+    icono(s.resultado, 'silueta'),
+    // Un aro por ingrediente; relleno si ya se ha comprado.
+    crear('span', { className: 'aros', aria: { hidden: true } }, ...s.con.map((_, j) => crear('i', { className: j < s.vistos ? 'visto' : '' }))),
+    ...(s.nombre ? [s.resultado] : []),
+    crear('small', { textContent: nota }));
     boton.addEventListener('click', () => {
       objetivo = s.resultado;
       pintarPistas();
@@ -263,9 +313,10 @@ function pintarPistas() {
   }));
 
   const s = lista.find((x) => x.resultado === objetivo);
+  $('detalle').className = s ? 'pizarra' : '';
   $('detalle').replaceChildren(...(s ? detalle(s) : [crear('p', {
     textContent: lista.length
-      ? 'Todo esto lo puedes hacer ya con lo que tienes. Elige una silueta para comprar pistas sobre ella.'
+      ? `Con lo que tienes ya puedes hacer ${lista.length === 1 ? 'este elemento' : `estos ${lista.length} elementos`}. Elige una silueta para comprar pistas sobre ella.`
       : 'No queda nada por descubrir.',
   })]));
 }
@@ -273,7 +324,7 @@ function pintarPistas() {
 function detalle(s) {
   const familia = partida.reglas.familiaVisible ? datos.elementos.get(s.resultado).familia : null;
   const comprar = (que, texto) => {
-    const b = crear('button', { type: 'button', className: 'boton', textContent: `${texto} (1 💡)`, disabled: partida.pistas < 1 });
+    const b = crear('button', { type: 'button', className: 'boton', textContent: `${texto} · 1 pista`, disabled: partida.pistas < 1 });
     b.addEventListener('click', () => {
       partida.comprar(s.resultado, que);
       guardar();
@@ -292,14 +343,11 @@ function detalle(s) {
 
   return [
     crear('div', { className: 'huecos' },
-      ...s.con.flatMap((n, i) => [
-        ...(i ? [crear('span', { className: 'signo', textContent: '+' })] : []),
-        i < s.vistos
-          ? crear('span', { className: 'hueco' }, icono(n), n)
-          : crear('span', { className: 'hueco vacio', textContent: '?' }),
-      ]),
+      ...s.con.map((n, i) => (i < s.vistos
+        ? crear('span', { className: 'hueco', style: tonoDe(n) }, icono(n), n)
+        : crear('span', { className: 'hueco vacio', textContent: '?' }))),
       crear('span', { className: 'signo', textContent: '=' }),
-      crear('span', { className: 'hueco' }, icono(s.resultado, 'silueta'), s.nombre ? s.resultado : '¿?')),
+      crear('span', { className: 'hueco salida' }, icono(s.resultado, 'silueta'), s.nombre ? s.resultado : '¿?')),
     ...(familia ? [crear('p', { textContent: `Familia: ${familia}` })] : []),
     crear('div', { className: 'acciones' },
       ...(s.vistos < s.con.length ? [comprar('ingrediente', 'Ver un ingrediente')] : []),

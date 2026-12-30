@@ -1,7 +1,7 @@
 // Primero la red, para que los cambios en las recetas lleguen; sin conexión, la última copia.
-const COPIA = 'alquimia-2';
+const COPIA = 'alquimia-3';
 const ARCHIVOS = ['./', 'estilos.css', 'app.js', 'juego.js', 'recetas.txt', 'manifest.webmanifest',
-  'iconos/emojis.woff2', 'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png'];
+  'iconos/emojis.woff2', 'iconos/titulos.woff2', 'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

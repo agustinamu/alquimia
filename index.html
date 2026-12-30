@@ -4,74 +4,93 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#e6ece6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f1f1b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef0f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)">
   <title>Alquimia</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <link rel="preload" href="iconos/titulos.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="estilos.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="barra">
+  <header class="barra" id="barra">
     <h1>Alquimia</h1>
     <button type="button" id="abrir-familias" class="boton"><span id="marcador"></span> <span class="oculto">descubiertos, ver familias</span></button>
-    <button type="button" id="abrir-pistas" class="boton">💡 <span id="saldo"></span> <span class="oculto">pistas</span></button>
-    <button type="button" id="abrir-ajustes" class="boton" aria-label="Ajustes"><span aria-hidden="true">⚙︎</span></button>
+    <button type="button" id="abrir-ajustes" class="boton" aria-label="Ajustes">
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>
+    </button>
   </header>
 
   <main>
     <div class="buscador">
+      <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
       <input type="search" name="texto" form="filtros" placeholder="Buscar entre lo descubierto" aria-label="Buscar elemento" autocomplete="off" enterkeyhint="go">
     </div>
     <form class="filtros" id="filtros">
-      <select name="estado" aria-label="Qué elementos mostrar">
-        <option value="utiles">Pendientes</option>
-        <option value="agotados">Agotados</option>
-        <option value="todos">Todos</option>
-      </select>
-      <select name="familia" aria-label="Familia"></select>
-      <select name="orden" aria-label="Orden">
-        <option value="familia">Por familia</option>
-        <option value="nombre">A-Z</option>
-        <option value="recientes">Recientes</option>
-      </select>
+      <fieldset class="estados">
+        <legend class="oculto">Qué elementos mostrar</legend>
+        <label><input type="radio" name="estado" value="utiles" checked>Pendientes <small id="cuenta-utiles"></small></label>
+        <label><input type="radio" name="estado" value="agotados">Agotados <small id="cuenta-agotados"></small></label>
+        <label><input type="radio" name="estado" value="todos">Todos <small id="cuenta-todos"></small></label>
+      </fieldset>
+      <div class="criterios">
+        <input type="hidden" name="familia">
+        <button type="button" id="elegir-familia" class="familia-elegida"></button>
+        <label class="orden"><span class="oculto">Orden</span>
+          <select name="orden">
+            <option value="familia">Por familia</option>
+            <option value="nombre">A-Z</option>
+            <option value="recientes">Recientes</option>
+          </select>
+        </label>
+      </div>
     </form>
     <div id="lista"></div>
   </main>
 
-  <section class="mezcla" id="mesa" aria-label="Mezcla">
+  <section class="mezcla pizarra" id="mesa" aria-label="Mezcla">
     <p id="aviso" role="status"></p>
     <div class="huecos" id="huecos"></div>
     <div class="mandos">
       <button type="button" class="boton" id="vaciar">Vaciar</button>
       <button type="button" class="boton principal" id="mezclar">Mezclar</button>
+      <button type="button" class="boton" id="abrir-pistas">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+        <span id="saldo"></span> <span class="oculto">pistas</span>
+      </button>
     </div>
   </section>
 
   <dialog id="pistas" closedby="any" aria-labelledby="pistas-titulo">
-    <div class="cabecera">
-      <h1 id="pistas-titulo">Por descubrir</h1>
-      <p>Te quedan <strong id="saldo-dialogo"></strong></p>
-      <form method="dialog"><button class="boton">Cerrar</button></form>
+    <div class="fijo">
+      <div class="cabecera">
+        <h1 id="pistas-titulo">Por descubrir</h1>
+        <p>Te quedan <strong id="saldo-dialogo"></strong></p>
+        <form method="dialog"><button class="boton">Cerrar</button></form>
+      </div>
+      <div id="detalle" aria-live="polite"></div>
     </div>
-    <div id="detalle" aria-live="polite"></div>
     <div id="siluetas" class="rejilla"></div>
   </dialog>
 
   <dialog id="familias" closedby="any" aria-labelledby="familias-titulo">
-    <div class="cabecera">
-      <h1 id="familias-titulo">Familias</h1>
-      <form method="dialog"><button class="boton">Cerrar</button></form>
+    <div class="fijo">
+      <div class="cabecera">
+        <h1 id="familias-titulo">Familias</h1>
+        <form method="dialog"><button class="boton">Cerrar</button></form>
+      </div>
     </div>
     <div id="progreso"></div>
   </dialog>
 
   <dialog id="ajustes" closedby="any" aria-labelledby="ajustes-titulo">
-    <div class="cabecera">
-      <h1 id="ajustes-titulo">Ajustes</h1>
-      <form method="dialog"><button class="boton">Cerrar</button></form>
+    <div class="fijo">
+      <div class="cabecera">
+        <h1 id="ajustes-titulo">Ajustes</h1>
+        <form method="dialog"><button class="boton">Cerrar</button></form>
+      </div>
     </div>
     <fieldset id="dificultades" class="dificultades"><legend>Dificultad</legend></fieldset>
     <button type="button" class="boton peligro" id="abrir-reinicio">Empezar de cero</button>
