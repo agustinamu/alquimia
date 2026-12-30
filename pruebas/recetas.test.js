@@ -40,6 +40,12 @@ test('quitando cualquier grupo de secciones se puede completar el juego', () => 
   }
 });
 
+test('cada secreto lleva una frase corta que lo explica', () => {
+  for (const { nombre, familia, frase } of reales().elementos.values()) {
+    if (familia === SECRETOS) assert.match(frase, /^.{10,100}\.$/, nombre);
+  }
+});
+
 test('las siluetas son todo lo que se puede crear, y siguiéndolas se completa el juego', () => {
   const datos = reales();
   const p = new Partida(datos);

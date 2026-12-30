@@ -2,7 +2,7 @@
 import { $, crear } from './dom.js';
 import { estado, guardar } from './estado.js';
 import { familiaDe, pieza, tono } from './aspecto.js';
-import { entregar, insignia } from './insignias.js';
+import { entregar, insignia, revelar } from './insignias.js';
 import { invitar } from './instalar.js';
 import { filtros, marcarFichas, pintarListaSinMover, quitarBusqueda, verFamilia } from './lista.js';
 import { pintarMarcador } from './marcador.js';
@@ -57,6 +57,7 @@ function celebrar() {
   pintarListaSinMover();
   invitar();
   if (final.insignia) entregar(final.insignia);
+  if (estado.partida.esSecreto(final.resultado)) revelar(final.resultado);
   if (final.trae.length) presentar(final.resultado, final.trae);
 }
 
@@ -99,7 +100,7 @@ export function pintarMesa() {
   let aviso = '';
   let premio = '';
   if (final?.nuevo && partida.esSecreto(final.resultado)) {
-    aviso = `¡Has encontrado un secreto! ${final.resultado}`;
+    aviso = `¡Has descubierto un secreto! ${final.resultado}`;
     premio = 'grande';
   } else if (partida.completa && (final?.nuevo || !mezcla.length)) {
     aviso = `¡Enhorabuena! Has descubierto los ${partida.avance('').total} elementos.`;

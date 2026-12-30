@@ -27,7 +27,7 @@ export function alcanzables(recetas, iniciales) {
 
 /** Lee recetas.txt. Si hay erratas, lanza un único error con todas ellas. */
 export function leerRecetas(texto) {
-  const elementos = new Map(); // nombre -> { nombre, emoji, familia }
+  const elementos = new Map(); // nombre -> { nombre, emoji, familia, frase }
   const familias = [];
   const opcionales = []; // las familias con las que se puede jugar o no
   const todas = []; // { con: [ingredientes], resultado, linea }
@@ -45,11 +45,12 @@ export function leerRecetas(texto) {
       if (familia !== SECRETOS && !familias.includes(familia)) familias.push(familia);
       return;
     }
-    const [cabeza, cola] = linea.split('=').map((s) => s.trim());
+    const [receta, frase = ''] = linea.split(' // ').map((s) => s.trim());
+    const [cabeza, cola] = receta.split('=').map((s) => s.trim());
     const [, emoji, nombre] = cabeza.match(/^(\S+)\s+(.+)$/) ?? [];
     if (!nombre || !familia) return errores.push(`Línea ${i + 1}: no se entiende «${linea}»`);
     if (elementos.has(nombre)) return errores.push(`Línea ${i + 1}: «${nombre}» está repetido`);
-    elementos.set(nombre, { nombre, emoji, familia });
+    elementos.set(nombre, { nombre, emoji, familia, frase });
     if (cola === undefined) return;
     for (const mezcla of cola.split('|')) {
       const con = mezcla.split('+').map((s) => s.trim());
@@ -197,6 +198,12 @@ export class Partida {
     const { con } = this.hallados.get(nombre);
     if (con?.length === 1) return this.datos.elementos.has(con[0]) ? con : null; // apareció con ese
     return con && this.datos.porMezcla.get(clave(con))?.resultado === nombre ? con : null;
+  }
+
+  /** Una receta suya que ya se podría hacer: [ingredientes], o null. */
+  recetaPosible(nombre) {
+    return [...this.datos.porMezcla.values()]
+      .find((r) => r.resultado === nombre && r.con.every((x) => this.hallados.has(x)))?.con ?? null;
   }
 
   /** Cuántos elementos nuevos puede dar aún: `ya` con lo que se tiene, `luego` cuando haya algo más. */

@@ -119,6 +119,11 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 }
 #premio-insignia::before { translate: -1.5rem; rotate: 14deg; }
 #premio-insignia::after { translate: 1.5rem; rotate: -14deg; }
+/* Un secreto no es una insignia: va sin cintas y con su nombre en grande. */
+#premio.secreto #premio-insignia { padding-block-end: 1.4rem; }
+#premio.secreto #premio-insignia::before, #premio.secreto #premio-insignia::after { content: none; }
+#premio-texto strong { display: block; font-size: 1.3rem; }
+#premio:not(.secreto) #ver-secretos { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   #premio[open] .insignia { animation: aparecer 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
   #llegada[open] .ficha { animation: aparecer 0.4s calc(0.2s + var(--turno) * 60ms) cubic-bezier(0.2, 1.6, 0.4, 1) backwards; }
@@ -135,7 +140,9 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 #elemento-dibujo { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; margin: 0 auto 0.5rem; border-radius: 1.2rem; background: var(--tinte); }
 #elemento-dibujo .emoji { font-size: 3.6rem; }
 #elemento-familia { color: var(--suave); }
-#elemento-origen { display: flex; justify-content: center; align-items: center; gap: 0.4rem; }
+#elemento-frase:not(:empty) { margin-block-start: 0.5rem; }
+#elemento-origen { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; }
+#elemento-origen p { flex-basis: 100%; }
 #elemento-origen .ficha { inline-size: 5.2rem; }
 /* Una interrogación por cada elemento que falta; de puntos, si aún no se puede hacer. */
 #elemento-incognitas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }

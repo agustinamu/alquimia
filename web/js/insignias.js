@@ -1,8 +1,9 @@
-// Las insignias: una por familia completa, con el dibujo de un elemento suyo.
+// Las insignias, una por familia completa, y la ventana que celebra una insignia o un secreto.
 import { $, crear, plural } from './dom.js';
 import { estado } from './estado.js';
-import { emblema, icono, tono } from './aspecto.js';
-import { PISTAS_POR_INSIGNIA } from './reglas.js';
+import { emblema, icono, tono, tonoDe } from './aspecto.js';
+import { verFamilia } from './lista.js';
+import { PISTAS_POR_INSIGNIA, SECRETOS } from './reglas.js';
 
 /** La medalla de una familia; si aún no se ha ganado, solo su hueco. */
 export function insignia(familia) {
@@ -18,5 +19,18 @@ export function entregar(familia) {
   $('premio-insignia').replaceChildren(insignia(familia));
   $('premio-titulo').textContent = `¡Insignia de ${familia}!`;
   $('premio-texto').textContent = `Familia completa: ${hallados} de ${total}. Ganas ${plural(PISTAS_POR_INSIGNIA)}.`;
+  $('premio').classList.remove('secreto');
   $('premio').showModal();
 }
+
+/** Celebra un secreto recién encontrado. */
+export function revelar(nombre) {
+  $('premio-insignia').style = tonoDe(nombre);
+  $('premio-insignia').replaceChildren(crear('span', { className: 'insignia', aria: { hidden: true } }, icono(nombre)));
+  $('premio-titulo').textContent = '¡Sorpresa! Has descubierto un secreto';
+  $('premio-texto').replaceChildren(crear('strong', { textContent: nombre }), estado.datos.elementos.get(nombre).frase);
+  $('premio').classList.add('secreto');
+  $('premio').showModal();
+}
+
+$('ver-secretos').addEventListener('click', () => verFamilia(SECRETOS));

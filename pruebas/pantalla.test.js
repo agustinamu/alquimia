@@ -137,7 +137,14 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await pulsar('#familias .cerrar');
     await pulsar('#filtros [value="todos"]');
     await mezclar(...con);
-    assert.equal(await texto('#aviso'), `¡Has encontrado un secreto! ${resultado}`);
+    assert.deepEqual(await abiertas(), ['premio']);
+    assert.equal(await texto('#premio-titulo'), '¡Sorpresa! Has descubierto un secreto');
+    assert.equal(await texto('#premio-texto'), resultado + datos.elementos.get(resultado).frase);
+    await pulsar('#premio button', 'Ver mis secretos');
+    assert.deepEqual(await abiertas(), []);
+    assert.deepEqual(await textos('#lista .ficha'), [resultado]);
+    await pulsar('#quitar-filtro');
+    assert.equal(await texto('#aviso'), `¡Has descubierto un secreto! ${resultado}`);
     assert.equal(await texto('#marcador'), antes);
     assert.equal(await cuantos('#abiertas button'), 0);
     assert.equal((await textos('#lista h2')).filter((t) => /^Secretos\s+1$/.test(t)).length, 1);
@@ -230,6 +237,19 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     const todo = [...datos.elementos.keys()].filter((x) => datos.elementos.get(x).familia !== 'Secretos');
     await jugar({ tengo: todo });
     assert.equal(await cuantos('#lista [data-nombre]'), todo.length);
+  });
+
+  test('si la receta de un elemento ha cambiado, se dice cómo se crea ahora', async () => {
+    const origen = async (partida) => {
+      await jugar(partida);
+      await pulsar('#filtros [value="todos"]');
+      await n.enPagina(() => document.querySelector('#lista [data-nombre="Rayo"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
+      return texto('#elemento-origen');
+    };
+    const rayo = { nombre: 'Rayo', con: ['Tormenta', 'Hielo'] };
+    const con = (...mas) => ({ hallados: [rayo, ...mas.map((nombre) => ({ nombre }))] });
+    assert.match(await origen(con('Tormenta', 'Energía')), /Ahora se crea con:.*Tormenta.*\+.*Energía/);
+    assert.equal(await origen(con('Tormenta')), 'Con una mezcla que ya no existe.'); // Energía aún no se conoce
   });
 
   describe('si se publica otra versión', () => {

@@ -4,9 +4,20 @@ import { $, crear } from './dom.js';
 import { estado } from './estado.js';
 import { familiaDe, icono, pieza, tonoDe } from './aspecto.js';
 
+/** Cómo se creó; si esa receta ya no existe, cómo se crea ahora, salvo que lleve algo aún sin descubrir. */
+function origen(nombre) {
+  const { datos, partida } = estado;
+  const piezas = (con) => con.flatMap((n, i) => [...(i ? ['+'] : []), pieza('span', n, { className: 'ficha' })]);
+  const frase = (textContent) => crear('p', { textContent });
+  if (datos.iniciales.includes(nombre)) return [frase('Lo tienes desde el principio.')];
+  const con = partida.origen(nombre);
+  if (con) return [...(con.length === 1 ? ['Apareció con'] : []), ...piezas(con)];
+  const ahora = partida.recetaPosible(nombre);
+  return ahora ? [frase('Con una mezcla que ha cambiado. Ahora se crea con:'), ...piezas(ahora)] : [frase('Con una mezcla que ya no existe.')];
+}
+
 function abrirElemento(nombre) {
   const { partida } = estado;
-  const con = partida.origen(nombre);
   const { ya, luego } = partida.porSalir(nombre);
   const incognitas = (cuantas, className) => Array.from({ length: cuantas }, () => crear('i', { className, textContent: '?' }));
 
@@ -14,9 +25,8 @@ function abrirElemento(nombre) {
   $('elemento-dibujo').style = tonoDe(nombre);
   $('elemento-dibujo').replaceChildren(icono(nombre));
   $('elemento-familia').textContent = familiaDe(nombre);
-  $('elemento-origen').replaceChildren(...(con
-    ? [...(con.length === 1 ? ['Apareció con'] : []), ...con.flatMap((n, i) => [...(i ? ['+'] : []), pieza('span', n, { className: 'ficha' })])]
-    : [crear('p', { textContent: estado.datos.iniciales.includes(nombre) ? 'Lo tienes desde el principio.' : 'Con una mezcla que ya no existe.' })]));
+  $('elemento-frase').textContent = estado.datos.elementos.get(nombre).frase;
+  $('elemento-origen').replaceChildren(...origen(nombre));
   $('elemento-cuantos').textContent = ya + luego ? `Puede dar ${ya + luego} ${ya + luego === 1 ? 'nuevo' : 'nuevos'}` : 'Ya no da nada nuevo';
   $('elemento-incognitas').replaceChildren(...incognitas(ya, ''), ...incognitas(luego, 'luego'));
   $('elemento-nota').textContent = !luego ? '' : `${ya ? 'Los de puntos necesitan' : 'Necesitan'} algo que aún no tienes.`;
