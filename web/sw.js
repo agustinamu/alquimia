@@ -1,5 +1,5 @@
 // Primero la red, para que los cambios en las recetas lleguen; sin conexión, la última copia.
-const COPIA = 'alquimia-42';
+const COPIA = 'alquimia-43';
 // Todo lo que hay en web/, salvo iconos/propios/, que sale de recetas.txt. Lo vigila pruebas/archivos.test.js.
 const ARCHIVOS = [
   './', 'manifest.webmanifest', 'datos/recetas.txt',
