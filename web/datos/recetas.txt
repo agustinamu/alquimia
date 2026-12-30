@@ -83,8 +83,7 @@ carbon.svg Carbón = Madera + Fuego
 # Ideas
 ⚛️ Energía = Fuego + Fuego | Fuego + Aire
 🗜️ Presión = Montaña + Montaña | Montaña + Piedra
-🐣 Vida = Mar + Energía | Mar + Rayo
-🧬 Evolución = Vida + Tiempo
+🧬 Vida = Mar + Energía | Mar + Rayo
 ⌛ Tiempo = Arena + Vidrio | Día + Noche
 ❤️ Amor = Humano + Humano
 🎵 Música = Guitarra + Humano
@@ -92,7 +91,7 @@ carbon.svg Carbón = Madera + Fuego
 😴 Sueño = Noche + Casa
 
 # Plantas
-🌱 Planta = Alga + Tierra | Alga + Evolución
+🌱 Planta = Alga + Tierra | Alga + Vida
 🌿 Hierba = Planta + Tierra
 🌳 Árbol = Planta + Planta | Planta + Tiempo
 🌲 Bosque = Árbol + Árbol
@@ -109,12 +108,12 @@ carbon.svg Carbón = Madera + Fuego
 
 # Animales
 🦠 Bacteria = Vida + Agua | Vida + Mar
-🐾 Animal = Bacteria + Evolución
+🐾 Animal = Bacteria + Vida
 🐟 Pez = Animal + Agua | Animal + Río | Animal + Mar
 🐿️ Mamífero = Dinosaurio + Meteorito | Lagarto + Frío
 🐋 Ballena = Mamífero + Mar
-🦈 Tiburón = Pez + Evolución
-🐦 Pájaro = Dinosaurio + Aire | Dinosaurio + Cielo | Dinosaurio + Evolución
+🦈 Tiburón = Pez + Vida
+🐦 Pájaro = Dinosaurio + Aire | Dinosaurio + Cielo | Dinosaurio + Vida
 🥚 Huevo = Pájaro + Pájaro
 🦅 Águila = Pájaro + Montaña
 🦉 Búho = Pájaro + Noche
@@ -127,13 +126,13 @@ carbon.svg Carbón = Madera + Fuego
 🦋 Mariposa = Insecto + Aire | Insecto + Arcoíris
 🐜 Hormiga = Insecto + Tierra
 🕷️ Araña = Insecto + Casa | Insecto + Hilo
-🦎 Lagarto = Rana + Evolución | Rana + Sol
+🦎 Lagarto = Rana + Vida | Rana + Sol
 🐍 Serpiente = Lagarto + Desierto | Lagarto + Arena
 🐢 Tortuga = Lagarto + Playa | Lagarto + Mar
 🐸 Rana = Pez + Tierra
-🦖 Dinosaurio = Lagarto + Evolución | Lagarto + Tiempo
+🦖 Dinosaurio = Lagarto + Vida | Lagarto + Tiempo
 🐒 Mono = Mamífero + Árbol
-🦧 Homínido = Mono + Evolución
+🦧 Homínido = Mono + Vida
 🐺 Lobo = Mamífero + Luna
 🐕 Perro = Lobo + Humano | Lobo + Casa
 🐈 Gato = Mamífero + Casa | Mamífero + Leche
@@ -149,7 +148,7 @@ carbon.svg Carbón = Madera + Fuego
 🐪 Camello = Caballo + Desierto
 
 # Personas
-🧑 Humano = Homínido + Evolución | Homínido + Fuego
+🧑 Humano = Homínido + Vida | Homínido + Fuego
 👶 Bebé = Humano + Amor
 👪 Familia = Humano + Humano + Bebé
 🧓 Abuelos = Humano + Tiempo
