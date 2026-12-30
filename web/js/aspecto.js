@@ -5,8 +5,8 @@ import { estado } from './estado.js';
 // De cada familia, su color (tono de oklch, de 0 a 360) y el elemento que sale en su insignia.
 export const FAMILIAS = {
   'Básicos': { tono: 45, emblema: 'Fuego' },
-  'Clima y cielo': { tono: 240, emblema: 'Arcoíris' },
-  'Espacio': { tono: 280, emblema: 'Saturno' },
+  'Clima': { tono: 240, emblema: 'Arcoíris' },
+  'Cielo y espacio': { tono: 280, emblema: 'Saturno' },
   'Tierra y mar': { tono: 185, emblema: 'Volcán' },
   'Materiales': { tono: 75, emblema: 'Diamante' },
   'Ideas': { tono: 320, emblema: 'Amor' },

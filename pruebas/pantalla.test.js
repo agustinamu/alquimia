@@ -40,7 +40,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
   test('dos elementos se mezclan solos, y el tercero prueba los tres', async () => {
     await jugar();
     await mezclar('Agua', 'Fuego');
-    assert.equal(await texto('#aviso'), `¡Nuevo! Vapor · Clima y cielo 1/${deFamilia('Clima y cielo').length}`);
+    assert.equal(await texto('#aviso'), `¡Nuevo! Vapor · Clima 1/${deFamilia('Clima').length}`);
     assert.equal(await texto('#marcador'), `5/${TOTAL}`);
     assert.equal(await texto('#saldo'), '1');
     assert.equal(await cuantos('#lista [data-nombre="Vapor"].reciente'), 1);
@@ -103,16 +103,16 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
       await pulsar('#secciones button');
       await n.hasta(() => !window.vieja && document.querySelector('.ficha'));
     };
-    await elegir('Monstruos', 'Espacio');
+    await elegir('Monstruos', 'Comida');
     assert.deepEqual(await abiertas(), []);
-    const quedan = new Partida(datos, { sin: ['Monstruos', 'Espacio'] }).avance('').total;
+    const quedan = new Partida(datos, { sin: ['Monstruos', 'Comida'] }).avance('').total;
     assert.ok(quedan < TOTAL);
     assert.equal(await texto('#marcador'), `5/${quedan}`);
     assert.doesNotMatch(await texto('#lista'), /Monstruos/);
     await pulsar('#abrir-ajustes');
     await pulsar('#abrir-secciones');
     assert.equal(await cuantos('#casillas input:not(:checked)'), 2);
-    await elegir('Monstruos', 'Espacio');
+    await elegir('Monstruos', 'Comida');
     assert.equal(await texto('#marcador'), `6/${TOTAL}`);
     await pulsar('#filtros [value="todos"]');
     assert.equal(await cuantos('#lista [data-nombre="Dragón"]'), 1);
@@ -153,10 +153,10 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
   });
 
   test('completar una familia da su insignia y 10 pistas', async () => {
-    await jugar({ tengo: [...deFamilia('Espacio').filter((x) => x !== 'Big Bang'), 'Tiempo'] });
+    await jugar({ tengo: [...deFamilia('Cielo y espacio').filter((x) => x !== 'Big Bang'), 'Tiempo'] });
     await mezclar('Universo', 'Tiempo');
     assert.deepEqual(await abiertas(), ['premio']);
-    assert.equal(await texto('#premio-titulo'), '¡Insignia de Espacio!');
+    assert.equal(await texto('#premio-titulo'), '¡Insignia de Cielo y espacio!');
     assert.equal(await texto('#saldo'), '11');
   });
 
@@ -207,7 +207,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
   });
 
   test('los filtros eligen qué se ve, y se recuerdan', async () => {
-    await jugar({ tengo: deFamilia('Espacio') });
+    await jugar({ tengo: deFamilia('Cielo y espacio') });
     const fichas = () => cuantos('#lista [data-nombre]');
     const pendientes = await fichas(); // se empieza en «Pendientes»
     assert.equal(pendientes, Number(await texto('#cuenta-utiles')));
@@ -233,13 +233,13 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
   });
 
   test('las familias se eligen en su ventana o tocando su título', async () => {
-    await jugar({ tengo: deFamilia('Espacio') });
+    await jugar({ tengo: deFamilia('Cielo y espacio') });
     await pulsar('#abrir-familias');
     assert.equal(await cuantos('#progreso .familia'), datos.familias.length + 1);
     assert.equal(await texto('#cuenta-insignias'), `1 de ${datos.familias.length - 1}`);
-    await pulsar('#progreso .familia', 'Espacio');
+    await pulsar('#progreso .familia', 'Cielo y espacio');
     assert.deepEqual(await abiertas(), []);
-    assert.deepEqual(await textos('#lista h2'), [`Espacio ${deFamilia('Espacio').length}/${deFamilia('Espacio').length}`]);
+    assert.deepEqual(await textos('#lista h2'), [`Cielo y espacio ${deFamilia('Cielo y espacio').length}/${deFamilia('Cielo y espacio').length}`]);
     await pulsar('#quitar-filtro');
     await pulsar('#lista h2 button', 'Básicos');
     assert.equal(await texto('#quitar-filtro'), 'Básicos ✕');
@@ -248,7 +248,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     // Una familia agotada se ve entera, pero no cambia el filtro elegido.
     await pulsar('#quitar-filtro');
     await pulsar('#abrir-familias');
-    await pulsar('#progreso .familia', 'Espacio');
+    await pulsar('#progreso .familia', 'Cielo y espacio');
     await pulsar('#quitar-filtro');
     assert.equal(await n.enPagina(() => document.querySelector('#filtros [name=estado]:checked').value), 'utiles');
   });

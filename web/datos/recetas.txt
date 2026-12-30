@@ -1,7 +1,7 @@
 // RECETAS DEL JUEGO. Se puede editar a mano.
 //
 //   # Familia                          empieza una familia nueva
-//   # Espacio (opcional)               se puede jugar sin ella; se va también lo que sea imposible sin ella
+//   # Comida (opcional)                se puede jugar sin ella; se va también lo que sea imposible sin ella
 //   💧 Agua                            elemento inicial (sin receta)
 //   ☁️ Nube = Vapor + Aire             elemento con una receta
 //   🌧️ Lluvia = Nube + Agua | A + B    varias recetas separadas con |
@@ -23,19 +23,14 @@
 tierra.svg Tierra
 💨 Aire
 
-# Clima y cielo
+# Clima
 ♨️ Vapor = Agua + Fuego
 ☁️ Nube = Vapor + Aire | Vapor + Polvo
-🌤️ Cielo = Nube + Aire
-espacio.svg Espacio = Cielo + Cielo
-nebulosa.svg Nebulosa = Espacio + Polvo
-⭐ Estrella = Nebulosa + Gravedad
-☀️ Sol = Estrella + Cielo
 🌧️ Lluvia = Nube + Agua | Nube + Gravedad
 granizo.svg Granizo = Lluvia + Hielo | Tormenta + Hielo
 🌬️ Viento = Aire + Aire | Aire + Presión
 🌪️ Tornado = Viento + Viento | Viento + Tormenta
-🌀 Huracán = Tormenta + Mar
+huracan.svg Huracán = Tormenta + Mar
 ⛈️ Tormenta = Nube + Nube
 ⚡ Rayo = Tormenta + Energía
 trueno.svg Trueno = Rayo + Aire
@@ -46,11 +41,16 @@ efecto-invernadero.svg Efecto invernadero = Dióxido de carbono + Sol | Metano +
 ❄️ Nieve = Nube + Frío | Lluvia + Frío
 🧊 Hielo = Agua + Frío
 glaciacion.svg Glaciación = Planeta + Hielo
-dia.svg Día = Sol + Cielo
-noche.svg Noche = Sol + Tierra
 
-# Espacio (opcional)
+# Cielo y espacio
+🌤️ Cielo = Nube + Aire
+⭐ Estrella = Nebulosa + Gravedad | Cielo + Gravedad
+☀️ Sol = Estrella + Cielo
+dia.svg Día = Sol + Cielo
 🌙 Luna = Cielo + Piedra | Tierra + Planeta
+noche.svg Noche = Cielo + Luna
+espacio.svg Espacio = Cielo + Cielo
+nebulosa.svg Nebulosa = Espacio + Polvo
 🌘 Eclipse = Sol + Luna
 gigante-roja.svg Gigante roja = Estrella + Tiempo | Sol + Tiempo
 enana-blanca.svg Enana blanca = Gigante roja + Tiempo
@@ -92,6 +92,7 @@ marea.svg Marea = Mar + Luna | Mar + Gravedad
 🌋 Volcán = Lava + Montaña
 rio.svg Río = Montaña + Agua | Montaña + Lluvia
 glaciar.svg Glaciar = Montaña + Nieve | Montaña + Hielo
+iceberg.svg Iceberg = Glaciar + Mar | Mar + Hielo
 🏝️ Isla = Mar + Tierra | Mar + Volcán
 arena.svg Arena = Piedra + Viento | Piedra + Mar
 🏖️ Playa = Mar + Arena
