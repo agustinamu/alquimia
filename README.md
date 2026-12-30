@@ -18,10 +18,11 @@ Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTP
 | Elementos, recetas y familias | `web/datos/recetas.txt` (el formato se explica dentro) |
 | Reglas, dificultad y reparto de pistas | `web/js/reglas.js` |
 | Mezclar y ver el resultado | `web/js/mesa.js`, `web/css/mesa.css` |
-| Lista, buscador y filtros | `web/js/lista.js`, `web/css/lista.css`; los filtros se eligen en la ventana de familias |
+| Lista, buscador y filtros | `web/js/lista.js`, `web/css/lista.css`; los filtros se eligen en su ventana |
 | Pistas, familias y ajustes | `web/js/pistas.js`, `familias.js` y `ajustes.js`, `web/css/ventanas.css` |
-| Tema claro u oscuro y preguntar antes de gastar pistas | `web/js/preferencias.js` |
+| Lo que recuerda cada dispositivo: tema, orden de la lista y preguntar antes de gastar pistas | `web/js/preferencias.js` |
 | Siluetas de lo que falta (lista y pistas) | `web/js/siluetas.js` |
+| Ventanita de un elemento (pulsación larga) | `web/js/elemento.js`, `web/css/ventanas.css` |
 | Insignias | `web/js/insignias.js`; las pistas que dan, en `reglas.js` |
 | Color y emblema de cada familia, e iconos | `web/js/aspecto.js` |
 | Colores generales y letra | `web/css/base.css` |
@@ -43,4 +44,4 @@ Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTP
 
 ## Licencias
 
-Las fuentes Noto Color Emoji y Marcellus son SIL OFL 1.1; el texto está junto a cada una en `web/fuentes/`.
+Las fuentes Noto Color Emoji y Philosopher son SIL OFL 1.1; el texto está junto a cada una en `web/fuentes/`.

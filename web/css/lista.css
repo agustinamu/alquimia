@@ -26,6 +26,12 @@ main { padding-block-end: 1.5rem; }
   font-size: 1.2rem;
 }
 #lista section:first-child h2 { margin-block-start: 0.4rem; }
+/* El nombre de la familia es un botón: se puede tocar en toda la línea. */
+#lista h2:has(button) { position: relative; }
+#lista h2 button { min-block-size: 0; padding: 0; border: 0; background: none; font: inherit; text-align: start; }
+#lista h2 button::before { content: ""; position: absolute; inset: -0.6rem 0 -0.3rem; }
+#lista h2 button::after { content: " ›"; color: var(--suave); }
+#lista h2 { scroll-margin-block-start: 5rem; }
 #lista h2 small { font: 0.85rem system-ui, sans-serif; }
 #lista > .rejilla { margin-block-start: 0.6rem; }
 /* Cuatro por fila como mínimo, también en los móviles más estrechos. */

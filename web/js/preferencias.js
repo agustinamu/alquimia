@@ -1,6 +1,7 @@
 // Lo que cada uno elige para su dispositivo. No es parte de la partida: empezar de cero no lo cambia.
 const TEMA = 'alquimia:tema';
 const PREGUNTAR = 'alquimia:preguntar';
+const ORDEN = 'alquimia:orden';
 export const AUTOMATICO = 'light dark'; // el tema que tenga el dispositivo
 const FONDO = { light: '#eef0f4', dark: '#12161d' }; // --fondo, para la barra del navegador
 
@@ -25,3 +26,7 @@ addEventListener('storage', aplicarTema); // cambiado en otra pestaña
 /** Si hay que preguntar antes de gastar una pista. */
 export const preguntar = () => localStorage.getItem(PREGUNTAR) === 'si';
 export const ponerPreguntar = (si) => localStorage.setItem(PREGUNTAR, si ? 'si' : 'no');
+
+/** Cómo se ordena la lista: 'familia', 'nombre' o 'recientes'. */
+export const orden = () => localStorage.getItem(ORDEN) ?? 'familia';
+export const ponerOrden = (nuevo) => localStorage.setItem(ORDEN, nuevo);

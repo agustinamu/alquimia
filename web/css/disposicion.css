@@ -3,7 +3,7 @@
 @media (max-width: 22.5rem) {
   .hueco { font-size: 0.68rem; }
   .huecos { gap: 0.25rem; }
-  .estados label { font-size: 0.92rem; }
+  .trio label { font-size: 0.92rem; }
   .mezcla .signo { display: none; }
 }
 
@@ -18,6 +18,7 @@
 /* En los más estrechos: que quepan los nombres con cuatro por fila, y los botones de pista en una. */
 @media (max-width: 21.5rem) {
   .ficha { font-size: 0.68rem; }
+  #abrir-familias svg { display: none; }
   #detalle .acciones .boton { padding-inline: 0.5rem; }
 }
 

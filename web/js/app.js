@@ -6,6 +6,7 @@ import { pintarMarcador } from './marcador.js';
 import { pintarMesa } from './mesa.js';
 import './familias.js';
 import './pistas.js';
+import './elemento.js';
 import './ajustes.js';
 
 try {

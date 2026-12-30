@@ -51,3 +51,10 @@ test('la vida sigue el orden de la evolución: sin cada paso no se llega a Human
     assert.equal(seLlega(paso), false, `se llega a Humano sin pasar por ${paso}`);
   }
 });
+
+test('Vida no se mezcla con nada que ya esté vivo', () => {
+  const { recetas, elementos } = reales();
+  const vivos = ['Plantas', 'Animales', 'Personas'];
+  const malas = recetas.filter((r) => r.con.includes('Vida') && r.con.some((n) => vivos.includes(elementos.get(n).familia)));
+  assert.deepEqual(malas.map((r) => `${r.con.join(' + ')} = ${r.resultado}`), []);
+});

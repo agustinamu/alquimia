@@ -1,4 +1,4 @@
-/* Ventanas de pistas, familias y ajustes: en el móvil suben desde abajo; con sitio, van centradas. */
+/* Ventanas de pistas, filtros, familias y ajustes: en el móvil suben desde abajo; con sitio, van centradas. */
 
 dialog {
   inline-size: 100%;
@@ -20,11 +20,12 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 @media (min-width: 46rem) and (min-height: 30rem) {
   dialog { margin: auto; border-radius: 1.2rem; max-block-size: calc(100dvh - 2rem); }
 }
-#reinicio, #premio { inline-size: calc(100% - 2rem); max-inline-size: 24rem; margin: auto; padding: 1.2rem; border-radius: 1.2rem; }
+#reinicio, #premio, #elemento { inline-size: calc(100% - 2rem); max-inline-size: 24rem; margin: auto; padding: 1.2rem; border-radius: 1.2rem; }
 #reinicio h1, #premio h1 { margin-block-end: 0.5rem; }
 .fijo { position: sticky; inset-block-start: 0; z-index: 1; padding-block: 0.8rem 0.6rem; background: var(--fondo); }
-.cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; }
-.cabecera form { margin-inline-start: auto; }
+.cabecera { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; min-block-size: 44px; padding-inline-end: 3.25rem; }
+.cabecera form { position: absolute; inset: 0 0 auto auto; }
+.cerrar { display: grid; place-content: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ficha); }
 .cabecera p { color: var(--suave); }
 .cabecera strong { color: var(--tinta); }
 .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-block-start: 0.9rem; }
@@ -40,42 +41,46 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 .aros i { inline-size: 0.6rem; block-size: 0.6rem; border: 1.5px solid var(--suave); border-radius: 50%; }
 .aros .visto { border-color: var(--cobre); background: var(--cobre); }
 
-/* Qué se ve en la lista: va en la ventana de familias. */
-.filtros { margin-block-end: 0.8rem; }
-.estados { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; border-block-end: 1px solid var(--linea); }
-.estados label {
+/* Tres opciones en una fila, con la elegida rellena. */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.trio label {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  min-block-size: 44px;
-  padding-inline: 0.15rem;
-  border-block-end: 2px solid transparent;
-  margin-block-end: -1px;
-  color: var(--suave);
+  justify-content: center;
+  min-block-size: 48px;
+  padding: 0.35rem 0.2rem;
+  border-radius: 0.9rem;
+  background: var(--ficha);
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
 }
-.estados input { position: absolute; opacity: 0; pointer-events: none; }
-.estados label:has(:checked) { border-color: var(--cobre); color: var(--tinta); font-weight: 650; }
-.estados label:has(:focus-visible) { outline: 3px solid var(--cobre); outline-offset: -3px; }
-.estados small { font-weight: 400; }
-.orden { display: flex; align-items: center; justify-content: space-between; min-block-size: 44px; color: var(--suave); }
-.orden select { padding-inline: 0.6rem; border: 1px solid var(--linea); border-radius: 99rem; background: var(--ficha); color: var(--tinta); }
+.trio input { position: absolute; opacity: 0; pointer-events: none; }
+.trio label:has(:checked) { background: var(--cobre); color: var(--sobre-cobre); font-weight: 650; }
+.trio label:has(:checked) small { color: inherit; }
+.trio label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.trio small { font-weight: 400; }
+.nota { margin-block: 0.5rem 0; color: var(--suave); font-size: 0.9rem; }
 
-#progreso { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 0 1.5rem; }
+/* Las familias, en cuadros que se llenan de su color según se descubren. */
+#progreso { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7rem, (100% - 1rem) / 3), 1fr)); gap: 0.5rem; margin-block-start: 0.7rem; }
 .familia {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  min-block-size: 3rem;
-  padding: 0;
+  padding: 0.7rem 0.25rem 0.5rem;
   border: 0;
-  background-color: transparent;
-  text-align: start;
+  border-radius: 0.9rem;
+  background: linear-gradient(var(--tinte, color-mix(in oklab, var(--cobre) 18%, var(--ficha))) 0 0) bottom / 100% calc(var(--hecho) * 100%) no-repeat var(--ficha);
+  font-size: 0.88rem;
+  line-height: 1.2;
 }
-.nota { margin-block-end: 0.4rem; color: var(--suave); font-size: 0.9rem; }
-.familia .fraccion { margin-inline-start: auto; color: var(--suave); }
-.familia[aria-current="true"] { font-weight: 650; }
-.familia.completa .fraccion { color: var(--color-familia); }
+.familia .insignia { inline-size: 3rem; block-size: 3rem; margin-block-end: 0.4rem; }
+.familia .insignia .emoji { font-size: 1.7rem; }
+.familia .fraccion { margin-block-start: auto; padding-block-start: 0.15rem; color: var(--suave); }
+.familia[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--cobre); }
+.familia.completa .fraccion { color: var(--color-familia); font-weight: 650; }
 
 /* La insignia: el dibujo de la familia sobre su color, con canto de oro. */
 .insignia {
@@ -89,6 +94,7 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
   background: var(--tinte);
 }
 .insignia .emoji { font-size: 1.15rem; }
+.insignia.sin-premio { border-color: transparent; background: none; color: var(--cobre); font-size: 2rem; line-height: 1; }
 .insignia.por-ganar { border: 2px dashed var(--color-familia); background: none; opacity: 0.6; }
 #premio { text-align: center; }
 #premio-insignia { display: grid; place-items: center; isolation: isolate; padding-block: 0.6rem 2.6rem; }
@@ -117,6 +123,31 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 @media (prefers-reduced-motion: no-preference) {
   #premio[open] .insignia { animation: aparecer 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
 }
+
+/* La ventanita de un elemento, al mantenerlo pulsado. */
+#elemento { text-align: center; }
+#elemento form { position: absolute; inset: 0.6rem 0.6rem auto auto; }
+#elemento h2 { margin-block: 1.2rem 0.5rem; font-size: 1.2rem; }
+#elemento-dibujo { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; margin: 0 auto 0.5rem; border-radius: 1.2rem; background: var(--tinte); }
+#elemento-dibujo .emoji { font-size: 3.6rem; }
+#elemento-familia { color: var(--suave); }
+#elemento-origen { display: flex; justify-content: center; align-items: center; gap: 0.4rem; }
+#elemento-origen .ficha { inline-size: 5.2rem; }
+/* Una interrogación por cada elemento que falta; de puntos, si aún no se puede hacer. */
+#elemento-incognitas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
+#elemento-incognitas i {
+  display: grid;
+  place-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  border: 1.5px solid var(--cobre);
+  border-radius: 0.55rem;
+  background: var(--ficha);
+  color: var(--cobre);
+  font-style: normal;
+  font-weight: 650;
+}
+#elemento-incognitas .luego { border: 1.5px dashed var(--suave); background: none; color: var(--suave); }
 
 .opciones { margin-block: 0.4rem 1.5rem; }
 .opciones:last-child { margin-block-end: 0.4rem; }

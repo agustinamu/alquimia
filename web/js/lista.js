@@ -2,9 +2,11 @@
 import { $, crear } from './dom.js';
 import { estado } from './estado.js';
 import { familiaDe, icono, tono, tonoDe } from './aspecto.js';
+import { orden, ponerOrden } from './preferencias.js';
 import { fichaSilueta, siluetas } from './siluetas.js';
 
 export const filtros = $('filtros').elements;
+filtros.orden.value = orden();
 
 /** La ficha de un elemento en la lista, si se está viendo. */
 const ficha = (nombre) => $('lista').querySelector(`[data-nombre="${CSS.escape(nombre)}"]`);
@@ -15,14 +17,14 @@ export function pintarLista() {
   const { datos, partida, mezcla, nuevos } = estado;
   const texto = sinTildes(filtros.texto.value.trim());
   const cuales = filtros.estado.value;
-  const orden = filtros.orden.value;
+  const enOrden = filtros.orden.value;
 
   let nombres = [...partida.hallados.keys()].filter((n) => {
     if (texto) return sinTildes(n).includes(texto); // buscar mira en todo, también en lo agotado
     if (filtros.familia.value && familiaDe(n) !== filtros.familia.value) return false;
     return cuales === 'todos' || partida.agotado(n) === (cuales === 'agotados');
   });
-  if (orden === 'recientes') nombres.reverse();
+  if (enOrden === 'recientes') nombres.reverse();
   else nombres.sort((a, b) => a.localeCompare(b, 'es'));
 
   const rejilla = (lista) => crear('div', { className: 'rejilla' }, ...lista.map((n) =>
@@ -36,7 +38,9 @@ export function pintarLista() {
   const progreso = partida.progreso();
   const titulo = (f) => {
     const { hallados, total } = progreso.get(f);
-    return crear('h2', { style: `${tono(f)}; --hecho: ${hallados / total}` }, `${f} `, crear('small', { textContent: `${hallados}/${total}` }));
+    const nombre = f === filtros.familia.value ? f
+      : crear('button', { type: 'button', textContent: f, datos: { familia: f }, aria: { label: `Ver solo ${f}` } });
+    return crear('h2', { style: `${tono(f)}; --hecho: ${hallados / total}` }, nombre, ' ', crear('small', { textContent: `${hallados}/${total}` }));
   };
 
   const foco = document.activeElement?.dataset.nombre;
@@ -45,7 +49,7 @@ export function pintarLista() {
     todos.addEventListener('click', () => filtrar('', 'todos'));
     $('lista').replaceChildren(crear('div', { className: 'nada' },
       crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no tienes ningún elemento.' }), todos));
-  } else if (orden === 'familia') {
+  } else if (enOrden === 'familia') {
     const grupos = Map.groupBy(nombres, familiaDe);
     $('lista').replaceChildren(...datos.familias.filter((f) => grupos.has(f)).map((f) =>
       crear('section', {}, titulo(f), rejilla(grupos.get(f)))));
@@ -99,6 +103,8 @@ export function pintarFiltro() {
   // De una familia se enseña todo, así que solo se dice si se ha elegido otra cosa.
   const activo = [f, cuales !== (f ? 'todos' : sinFiltro()) && NOMBRES[cuales]].filter(Boolean).join(' · ');
   $('quitar-filtro').hidden = !activo;
+  $('abrir-filtros').classList.toggle('activo', Boolean(activo));
+  $('abrir-filtros').setAttribute('aria-label', activo ? `Filtros, activo: ${activo}` : 'Filtros');
   $('quitar-filtro').style = f ? tono(f) : '';
   $('quitar-filtro').textContent = `${activo} ✕`;
   $('quitar-filtro').setAttribute('aria-label', `Quitar el filtro: ${activo}`);
@@ -113,6 +119,12 @@ export function filtrar(familia, cuales = familia ? 'todos' : sinFiltro()) {
   pintarLista();
 }
 
+/** Enseña solo una familia: todo lo que se tiene de ella, salvo que se hayan pedido los agotados. */
+export function verFamilia(familia) {
+  filtrar(familia, filtros.estado.value === 'agotados' ? 'agotados' : undefined);
+  scrollTo(0, 0);
+}
+
 /** Marca en la lista lo que hay sobre la mesa y quita el «nuevo» de lo que ya se ha usado. */
 export function marcarFichas() {
   for (const f of $('lista').querySelectorAll('.ficha')) {
@@ -121,6 +133,18 @@ export function marcarFichas() {
   }
 }
 
-$('filtros').addEventListener('input', () => { pintarFiltro(); pintarLista(); });
+$('abrir-filtros').addEventListener('click', () => $('ventana-filtros').showModal());
+$('filtros').addEventListener('input', () => { ponerOrden(filtros.orden.value); pintarFiltro(); pintarLista(); });
 filtros.texto.addEventListener('input', pintarLista);
-$('quitar-filtro').addEventListener('click', () => filtrar(''));
+$('lista').addEventListener('click', ({ target }) => {
+  const titulo = target.closest('[data-familia]');
+  if (!titulo) return;
+  verFamilia(titulo.dataset.familia);
+  $('quitar-filtro').focus({ preventScroll: true });
+});
+$('quitar-filtro').addEventListener('click', () => {
+  const familia = filtros.familia.value;
+  filtrar('');
+  // Se vuelve a la altura de la familia que se estaba viendo.
+  $('lista').querySelector(`[data-familia="${CSS.escape(familia)}"]`)?.closest('h2').scrollIntoView();
+});

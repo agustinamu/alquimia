@@ -38,6 +38,7 @@ function pintarPistas() {
 
 function detalle(s) {
   const { partida } = estado;
+  const resuelta = s.vistos === s.con.length; // ya se saben todos los ingredientes
   const boton = (textContent, alPulsar, props = {}) => {
     const b = crear('button', { type: 'button', className: 'boton', textContent, ...props });
     b.addEventListener('click', alPulsar);
@@ -76,9 +77,9 @@ function detalle(s) {
     crear('div', { className: 'acciones' }, ...(porConfirmar
       ? [boton('No', () => confirmar(null)), boton('Sí, gastarla', () => gastar(porConfirmar), { className: 'boton principal' })]
       : [
-        ...(s.vistos < s.con.length ? [comprar('ingrediente', 'Ingrediente')] : []),
-        ...(s.nombre ? [] : [comprar('nombre', 'Nombre')]),
-        ...(s.vistos ? [boton('Probar', probar, { className: 'boton principal' })] : []),
+        ...(resuelta ? [] : [comprar('ingrediente', 'Ingrediente')]),
+        ...(resuelta || s.nombre ? [] : [comprar('nombre', 'Nombre')]),
+        ...(s.vistos ? [boton(resuelta ? 'Resolver' : 'Probar', probar, { className: 'boton principal' })] : []),
       ])),
   ];
 }

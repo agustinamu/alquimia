@@ -28,12 +28,15 @@
         <input type="search" name="texto" form="filtros" placeholder="Buscar" aria-label="Buscar entre lo descubierto" autocomplete="off" enterkeyhint="go">
       </div>
       <button type="button" id="abrir-familias" class="boton">
-        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.5V19l-3.6-2v-4.5z"/></svg>
-        <span id="marcador"></span> <span class="oculto">descubiertos, familias y filtros</span>
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21.5l5-2.8 5 2.8-1.5-7.5"/></svg>
+        <span id="marcador"></span> <span class="oculto">descubiertos, familias e insignias</span>
       </button>
       <button type="button" id="abrir-pistas" class="boton">
         <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
         <span id="saldo"></span> <span class="oculto">pistas</span>
+      </button>
+      <button type="button" id="abrir-filtros" class="boton" aria-label="Filtros">
+        <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.5V19l-3.6-2v-4.5z"/></svg>
       </button>
       <button type="button" id="abrir-ajustes" class="boton" aria-label="Ajustes">
         <svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 5.5v-3M12 21.5v-3M5.5 12h-3M21.5 12h-3M7.4 7.4 5.3 5.3M18.7 18.7l-2.1-2.1M7.4 16.6l-2.1 2.1M18.7 5.3l-2.1 2.1"/></svg>
@@ -58,11 +61,40 @@
       <div class="cabecera">
         <h1 id="pistas-titulo">Por descubrir</h1>
         <p>Te quedan <strong id="saldo-dialogo"></strong></p>
-        <form method="dialog"><button class="boton">Cerrar</button></form>
+        <form method="dialog"><button class="cerrar" aria-label="Cerrar"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
       </div>
       <div id="detalle" aria-live="polite"></div>
     </div>
     <div id="siluetas" class="rejilla siluetas"></div>
+  </dialog>
+
+  <dialog id="ventana-filtros" closedby="any" aria-labelledby="filtros-titulo">
+    <div class="fijo">
+      <div class="cabecera">
+        <h1 id="filtros-titulo">Filtros</h1>
+        <form method="dialog"><button class="cerrar" aria-label="Cerrar"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+      </div>
+    </div>
+    <form id="filtros">
+      <input type="hidden" name="familia">
+      <fieldset class="opciones">
+        <legend>Mostrar</legend>
+        <div class="trio">
+          <label><input type="radio" name="estado" value="utiles" checked>Pendientes <small id="cuenta-utiles"></small></label>
+          <label><input type="radio" name="estado" value="agotados">Agotados <small id="cuenta-agotados"></small></label>
+          <label><input type="radio" name="estado" value="todos">Todos <small id="cuenta-todos"></small></label>
+        </div>
+        <p class="nota">Agotados son los que ya no dan nada nuevo.</p>
+      </fieldset>
+      <fieldset class="opciones">
+        <legend>Orden</legend>
+        <div class="trio">
+          <label><input type="radio" name="orden" value="familia" checked>Por familias</label>
+          <label><input type="radio" name="orden" value="nombre">A-Z</label>
+          <label><input type="radio" name="orden" value="recientes">Recientes</label>
+        </div>
+      </fieldset>
+    </form>
   </dialog>
 
   <dialog id="familias" closedby="any" aria-labelledby="familias-titulo">
@@ -70,27 +102,23 @@
       <div class="cabecera">
         <h1 id="familias-titulo">Familias</h1>
         <p>Insignias: <strong id="cuenta-insignias"></strong></p>
-        <form method="dialog"><button class="boton">Cerrar</button></form>
+        <form method="dialog"><button class="cerrar" aria-label="Cerrar"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
       </div>
     </div>
-    <form class="filtros" id="filtros">
-      <input type="hidden" name="familia">
-      <fieldset class="estados">
-        <legend class="oculto">Qué elementos mostrar</legend>
-        <label><input type="radio" name="estado" value="utiles" checked>Pendientes <small id="cuenta-utiles"></small></label>
-        <label><input type="radio" name="estado" value="agotados">Agotados <small id="cuenta-agotados"></small></label>
-        <label><input type="radio" name="estado" value="todos">Todos <small id="cuenta-todos"></small></label>
-      </fieldset>
-      <label class="orden">Orden
-        <select name="orden">
-          <option value="familia">Por familia</option>
-          <option value="nombre">A-Z</option>
-          <option value="recientes">Recientes</option>
-        </select>
-      </label>
-    </form>
     <p class="nota">Completa una familia y ganas su insignia y 10 pistas.</p>
     <div id="progreso"></div>
+  </dialog>
+
+  <dialog id="elemento" closedby="any" aria-labelledby="elemento-nombre">
+    <form method="dialog"><button class="cerrar" aria-label="Cerrar"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+    <div id="elemento-dibujo"></div>
+    <h1 id="elemento-nombre"></h1>
+    <p id="elemento-familia"></p>
+    <h2>Cómo lo creaste</h2>
+    <div id="elemento-origen"></div>
+    <h2 id="elemento-cuantos"></h2>
+    <div id="elemento-incognitas" aria-hidden="true"></div>
+    <p id="elemento-nota" class="nota"></p>
   </dialog>
 
   <dialog id="premio" aria-labelledby="premio-titulo" aria-describedby="premio-texto">
@@ -104,7 +132,7 @@
     <div class="fijo">
       <div class="cabecera">
         <h1 id="ajustes-titulo">Ajustes</h1>
-        <form method="dialog"><button class="boton">Cerrar</button></form>
+        <form method="dialog"><button class="cerrar" aria-label="Cerrar"><svg class="trazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
       </div>
     </div>
     <fieldset id="dificultades" class="opciones"><legend>Dificultad</legend></fieldset>

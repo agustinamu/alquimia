@@ -56,7 +56,7 @@ export function pintarMesa() {
   for (let i = 0; i < HUECOS; i++) {
     const nombre = mezcla[i];
     piezas.push(nombre
-      ? crear('button', { type: 'button', className: 'hueco', style: tonoDe(nombre), datos: { quitar: i }, aria: { label: `Quitar ${nombre}` } }, icono(nombre), nombre)
+      ? crear('button', { type: 'button', className: 'hueco', style: tonoDe(nombre), datos: { quitar: i, nombre }, aria: { label: `Quitar ${nombre}` } }, icono(nombre), nombre)
       : crear('span', { className: 'hueco vacio' }));
   }
   piezas.push(crear('span', { className: 'signo', textContent: '=' }));
@@ -65,7 +65,7 @@ export function pintarMesa() {
       type: 'button',
       className: `hueco salida${final.nuevo ? ' nuevo' : ''}`,
       style: tonoDe(final.resultado),
-      datos: { usar: final.resultado },
+      datos: { usar: final.resultado, nombre: final.resultado },
       aria: { label: `Usar ${final.resultado} en otra mezcla` },
     }, icono(final.resultado), final.resultado));
   } else {

@@ -1,33 +1,35 @@
-// La ventana de familias: cuánto se lleva descubierto de cada una, y elegir qué se ve en la lista.
+// La ventana de familias: la colección de insignias y cuánto se lleva de cada una. Al tocar una, se ve sola en la lista.
 import { $, crear } from './dom.js';
 import { estado } from './estado.js';
-import { tono } from './aspecto.js';
+import { emblema, icono, tono } from './aspecto.js';
 import { insignia } from './insignias.js';
-import { filtrar, filtros } from './lista.js';
+import { filtros, verFamilia } from './lista.js';
 
 function abrirFamilias() {
   const { partida } = estado;
   const { premiables } = partida;
-  const fila = (f, { hallados, total }) => {
+  // Básicos no tiene insignia, porque ya viene completa: lleva solo su dibujo.
+  const dibujo = (f) => (premiables.includes(f) ? insignia(f)
+    : crear('span', { className: 'insignia sin-premio', aria: { hidden: true } }, f ? icono(emblema(f)) : '✦'));
+  const cuadro = (f, { hallados, total }) => {
     const boton = crear('button', {
       type: 'button',
       className: `familia${hallados === total ? ' completa' : ''}`,
       style: `${f ? `${tono(f)}; ` : ''}--hecho: ${hallados / total}`,
       aria: { label: `${f || 'Todas las familias'}: ${hallados} de ${total} descubiertos${partida.insignias.has(f) ? ', insignia ganada' : ''}. Ver`, current: f === filtros.familia.value },
     },
-    ...(premiables.includes(f) ? [insignia(f)] : []),
-    crear('span', { textContent: f || 'Todas las familias' }),
+    dibujo(f),
+    crear('span', { textContent: f || 'Todas' }),
     crear('span', { className: 'fraccion', textContent: `${hallados}/${total}${hallados === total ? ' ✓' : ''}` }));
     boton.addEventListener('click', () => {
       $('familias').close();
-      // De una familia se enseña todo lo que se tiene, salvo que se hayan pedido los agotados.
-      filtrar(f, filtros.estado.value === 'agotados' ? 'agotados' : undefined);
+      verFamilia(f);
     });
     return boton;
   };
   $('progreso').replaceChildren(
-    fila('', { hallados: partida.hallados.size, total: partida.total }),
-    ...[...partida.progreso()].map(([f, c]) => fila(f, c)));
+    cuadro('', { hallados: partida.hallados.size, total: partida.total }),
+    ...[...partida.progreso()].map(([f, c]) => cuadro(f, c)));
   $('cuenta-insignias').textContent = `${partida.insignias.size} de ${premiables.length}`;
   $('familias').showModal();
 }

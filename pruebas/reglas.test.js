@@ -42,6 +42,17 @@ test('agotado cuando ya no queda nada por hacer con él', () => {
   assert.equal(p.agotado('Fuego'), false);
 });
 
+test('de cada elemento se sabe cómo se creó y cuánto puede dar aún', () => {
+  const p = new Partida(mini);
+  assert.equal(p.origen('Agua'), null);
+  assert.deepEqual(p.porSalir('Agua'), { ya: 1, luego: 1 }); // el vapor ya; la nube, cuando haya vapor
+  p.combinar(['Agua', 'Fuego']);
+  assert.deepEqual(p.origen('Vapor'), ['Agua', 'Fuego']);
+  assert.deepEqual(p.porSalir('Vapor'), { ya: 1, luego: 0 }); // la nube sale de dos formas, pero cuenta una vez
+  p.combinar(['Vapor', 'Agua']);
+  assert.deepEqual(p.porSalir('Agua'), { ya: 0, luego: 0 });
+});
+
 test('las pistas se compran sobre una silueta y nunca se cobran de más', () => {
   const p = new Partida(mini);
   assert.deepEqual(p.siluetas().map((s) => s.resultado), ['Vapor']);

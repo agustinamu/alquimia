@@ -135,6 +135,24 @@ export class Partida {
     );
   }
 
+  /** Con qué se descubrió: [ingredientes], o null si es inicial o la receta ya no existe. */
+  origen(nombre) {
+    const { con } = this.hallados.get(nombre);
+    return con?.every((x) => this.datos.elementos.has(x)) ? con : null;
+  }
+
+  /** Cuántos elementos nuevos puede dar aún: `ya` con lo que se tiene, `luego` cuando haya algo más. */
+  porSalir(nombre) {
+    const ya = new Set();
+    const todos = new Set();
+    for (const r of this.datos.recetas) {
+      if (!r.con.includes(nombre) || this.hallados.has(r.resultado)) continue;
+      todos.add(r.resultado);
+      if (this.#posible(r)) ya.add(r.resultado);
+    }
+    return { ya: ya.size, luego: todos.size - ya.size };
+  }
+
   /** Lo que ya se sabe de una mezcla: null si no se ha probado, o { resultado } (null si no da nada). */
   conocida(ingredientes) {
     const k = clave(ingredientes);
