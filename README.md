@@ -1,6 +1,6 @@
 # Alquimia
 
-Juego familiar de combinar elementos para descubrir otros: 361 elementos y mezclas de 2 o 3.
+Juego familiar de combinar elementos para descubrir otros: 365 elementos y mezclas de 2 o 3.
 Es una web sin dependencias ni compilación. Funciona sin conexión y cada dispositivo guarda su partida.
 
     npm start     # http://localhost:8080 (y en la wifi, con la IP de este ordenador)
