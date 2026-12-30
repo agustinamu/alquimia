@@ -117,9 +117,12 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await cuantos('#lista [data-nombre="Dragón"]'), 1);
   });
 
-  test('Monstruos está abierta desde el principio', async () => {
+  test('la lista no enseña secciones vacías', async () => {
     await jugar();
-    assert.ok((await textos('#lista h2')).some((t) => t.startsWith('Monstruos') && t.includes(`0/${deFamilia('Monstruos').length}`)));
+    assert.deepEqual((await textos('#lista h2')).filter((t) => t.includes('/')).map((t) => t.split(' ')[0]), ['Básicos']);
+    await jugar({ tengo: ['Dragón'] });
+    await pulsar('#filtros [value="todos"]'); // Dragón no da nada más: no sale en «Pendientes»
+    assert.match((await textos('#lista h2')).join(), /Monstruos/);
   });
 
   test('un secreto no se anuncia hasta que se encuentra', async () => {
@@ -299,6 +302,19 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
         }), true, `${ventana} a ${ancho}`);
       }
     }
+  });
+
+  test('al volver al juego se avisa si hay una versión nueva', async () => {
+    await jugar({ tengo: ['Vapor'] });
+    const volver = () => n.enPagina(() => { document.dispatchEvent(new Event('visibilitychange')); return new Promise((r) => { setTimeout(r, 200); }); });
+    await volver();
+    assert.equal(await cuantos('#novedad button'), 0); // es la misma
+    await n.enPagina(() => { window.fetch = async () => new Response('otra'); });
+    await volver();
+    await volver();
+    assert.equal(await cuantos('#novedad button'), 1);
+    await pulsar('#novedad button');
+    await n.hasta(() => !document.querySelector('#novedad button') && document.querySelector('#lista [data-nombre="Vapor"]')); // recargado, con la partida
   });
 
   test('funciona sin conexión', async () => { // la última: apaga el servidor

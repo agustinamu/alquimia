@@ -32,6 +32,7 @@ Dependabot vigila cada semana las acciones y los paquetes; hoy no hay ningún pa
 | Pantallas anchas o móvil tumbado | `web/css/disposicion.css` |
 | La partida guardada | `web/js/estado.js` |
 | Uso sin conexión | `web/sw.js` |
+| Aviso de versión nueva | `web/js/version.js`; el número lo pone cada publicación en `web/version.txt` |
 | Pruebas | `pruebas/`; las que juegan en un navegador, en `pantalla.test.js` |
 
 ## Recetas para cambios habituales

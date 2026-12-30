@@ -2,7 +2,7 @@
 //
 //   # Familia                          empieza una familia nueva
 //   # Espacio (opcional)               se puede jugar sin ella; se va también lo que sea imposible sin ella
-//   # Monstruos (opcional, abierta)    abierta: se ve desde el principio, sin descubrir antes uno suyo
+//   # Monstruos (opcional, abierta)    abierta: sus siluetas salen desde el principio, sin descubrir antes uno suyo
 //   💧 Agua                            elemento inicial (sin receta)
 //   ☁️ Nube = Vapor + Aire             elemento con una receta
 //   🌧️ Lluvia = Nube + Agua | A + B    varias recetas separadas con |

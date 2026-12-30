@@ -9,6 +9,7 @@ import './familias.js';
 import './pistas.js';
 import './elemento.js';
 import './ajustes.js';
+import './version.js';
 
 try {
   await cargar();

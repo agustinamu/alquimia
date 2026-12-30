@@ -52,9 +52,8 @@ export function pintarLista() {
       crear('p', { textContent: texto ? 'No tienes ningún elemento con ese nombre.' : 'Aquí no tienes ningún elemento.' }), todos));
   } else if (enOrden === 'familia') {
     const grupos = Map.groupBy(nombres, familiaDe);
-    const seVe = !texto && !filtros.familia.value && cuales !== 'agotados'; // las abiertas, aunque estén vacías
-    $('lista').replaceChildren(...[...datos.familias, SECRETOS].filter((f) => grupos.has(f) || (seVe && datos.abiertas.includes(f))).map((f) =>
-      crear('section', {}, titulo(f), rejilla(grupos.get(f) ?? []))));
+    $('lista').replaceChildren(...[...datos.familias, SECRETOS].filter((f) => grupos.has(f)).map((f) =>
+      crear('section', {}, titulo(f), rejilla(grupos.get(f)))));
   } else {
     $('lista').replaceChildren(rejilla(nombres));
   }

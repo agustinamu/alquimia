@@ -13,8 +13,8 @@ test('sw.js guarda para usar sin conexión todos los archivos, y solo los que ex
   const [, lista] = leer('sw.js').match(/const ARCHIVOS = \[([^\]]*)\]/);
   const guardados = [...lista.matchAll(/'([^']+)'/g)].map(([, f]) => f).filter((f) => f !== './');
   const deben = todos.filter((f) =>
-    !['index.html', 'sw.js'].includes(f) && !f.startsWith('iconos/propios/') && !f.endsWith('.txt'));
-  assert.deepEqual(guardados.sort(), [...deben, 'datos/recetas.txt'].sort());
+    !['index.html', 'sw.js'].includes(f) && !f.startsWith('iconos/propios/') && !f.endsWith('-OFL.txt'));
+  assert.deepEqual(guardados.sort(), deben.sort());
 });
 
 test('lo que enlazan la página, los estilos y el manifiesto existe', () => {
