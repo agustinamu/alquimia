@@ -9,6 +9,7 @@ export const FAMILIAS = {
   'Espacio': { tono: 280, emblema: 'Saturno' },
   'Tierra y mar': { tono: 185, emblema: 'Volcán' },
   'Materiales': { tono: 75, emblema: 'Diamante' },
+  'Química': { tono: 300, emblema: 'Ácido' },
   'Ideas': { tono: 320, emblema: 'Amor' },
   'Plantas': { tono: 145, emblema: 'Girasol' },
   'Animales': { tono: 60, emblema: 'León' },
