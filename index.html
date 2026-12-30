@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#e6ece6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1f1b" media="(prefers-color-scheme: dark)">
+  <title>Alquimia</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <link rel="stylesheet" href="estilos.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="barra">
+    <h1>Alquimia</h1>
+    <button type="button" id="abrir-familias" class="boton"><span id="marcador"></span> <span class="oculto">descubiertos, ver familias</span></button>
+    <button type="button" id="abrir-pistas" class="boton">💡 <span id="saldo"></span> <span class="oculto">pistas</span></button>
+    <button type="button" id="abrir-ajustes" class="boton" aria-label="Ajustes"><span aria-hidden="true">⚙︎</span></button>
+  </header>
+
+  <main>
+    <div class="buscador">
+      <input type="search" name="texto" form="filtros" placeholder="Buscar entre lo descubierto" aria-label="Buscar elemento" autocomplete="off" enterkeyhint="go">
+    </div>
+    <form class="filtros" id="filtros">
+      <select name="estado" aria-label="Qué elementos mostrar">
+        <option value="utiles">Pendientes</option>
+        <option value="agotados">Agotados</option>
+        <option value="todos">Todos</option>
+      </select>
+      <select name="familia" aria-label="Familia"></select>
+      <select name="orden" aria-label="Orden">
+        <option value="familia">Por familia</option>
+        <option value="nombre">A-Z</option>
+        <option value="recientes">Recientes</option>
+      </select>
+    </form>
+    <div id="lista"></div>
+  </main>
+
+  <section class="mezcla" id="mesa" aria-label="Mezcla">
+    <p id="aviso" role="status"></p>
+    <div class="huecos" id="huecos"></div>
+    <div class="mandos">
+      <button type="button" class="boton" id="vaciar">Vaciar</button>
+      <button type="button" class="boton principal" id="mezclar">Mezclar</button>
+    </div>
+  </section>
+
+  <dialog id="pistas" closedby="any" aria-labelledby="pistas-titulo">
+    <div class="cabecera">
+      <h1 id="pistas-titulo">Por descubrir</h1>
+      <p>Te quedan <strong id="saldo-dialogo"></strong></p>
+      <form method="dialog"><button class="boton">Cerrar</button></form>
+    </div>
+    <div id="detalle" aria-live="polite"></div>
+    <div id="siluetas" class="rejilla"></div>
+  </dialog>
+
+  <dialog id="familias" closedby="any" aria-labelledby="familias-titulo">
+    <div class="cabecera">
+      <h1 id="familias-titulo">Familias</h1>
+      <form method="dialog"><button class="boton">Cerrar</button></form>
+    </div>
+    <div id="progreso"></div>
+  </dialog>
+
+  <dialog id="ajustes" closedby="any" aria-labelledby="ajustes-titulo">
+    <div class="cabecera">
+      <h1 id="ajustes-titulo">Ajustes</h1>
+      <form method="dialog"><button class="boton">Cerrar</button></form>
+    </div>
+    <fieldset id="dificultades" class="dificultades"><legend>Dificultad</legend></fieldset>
+    <button type="button" class="boton peligro" id="abrir-reinicio">Empezar de cero</button>
+  </dialog>
+
+  <dialog id="reinicio" aria-labelledby="reinicio-titulo">
+    <h1 id="reinicio-titulo">¿Empezar de cero?</h1>
+    <p>Se borrarán todos tus descubrimientos y pistas en este dispositivo.</p>
+    <form method="dialog" class="acciones">
+      <button class="boton" value="no" autofocus>Seguir jugando</button>
+      <button class="boton peligro" value="si">Borrar partida</button>
+    </form>
+  </dialog>
+</body>
+</html>
