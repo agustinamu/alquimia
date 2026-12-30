@@ -14,10 +14,10 @@ const ARCHIVOS = [
 async function guardar(copia, peticion, respuesta) {
   const recetas = peticion.url.endsWith('/recetas.txt') ? await respuesta.clone().text() : '';
   await copia.put(peticion, respuesta);
-  for (const [, f] of recetas.matchAll(/^([^\s/#]\S*\.\w+) /gm)) {
+  await Promise.all([...recetas.matchAll(/^([^\s/#]\S*\.\w+) /gm)].map(async ([, f]) => {
     const dibujo = `iconos/propios/${f}`;
     if (!await copia.match(dibujo)) await copia.add(dibujo);
-  }
+  }));
 }
 
 self.addEventListener('install', (e) => {
