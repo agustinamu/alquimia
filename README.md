@@ -6,8 +6,8 @@ Es una web sin dependencias ni compilación. Funciona sin conexión y cada dispo
     npm start     # http://localhost:8080 (y en la wifi, con la IP de este ordenador)
     npm test      # después de cualquier cambio, también de recetas.txt
 
-`npm start` necesita Python 3.15 o posterior: su opción `-H` evita que los navegadores mezclen archivos
-viejos y nuevos después de un cambio.
+Con `npm start`, las páginas abiertas se recargan solas al cambiar algo en `web/`, también en los móviles.
+Hace falta Node 20 o posterior.
 
 Para instalarlo en el móvil y usarlo sin conexión hace falta servirlo por HTTPS. Se publica solo `web/`.
 
