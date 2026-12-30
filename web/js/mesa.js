@@ -1,13 +1,13 @@
 // La mesa: los tres huecos, que se mezclan solos, y el resultado.
 import { $, crear } from './dom.js';
 import { estado, guardar } from './estado.js';
-import { familiaDe, icono, tonoDe } from './aspecto.js';
-import { entregar } from './insignias.js';
-import { filtros, marcarFichas, pintarFiltro, pintarLista, pintarListaSinMover } from './lista.js';
+import { familiaDe, icono, tono, tonoDe } from './aspecto.js';
+import { entregar, insignia } from './insignias.js';
+import { filtros, marcarFichas, pintarFiltro, pintarLista, pintarListaSinMover, verFamilia } from './lista.js';
 import { pintarMarcador } from './marcador.js';
 
 const HUECOS = 3;
-let final = null; // lo que sale con lo que hay en la mesa: { resultado, nuevo, insignia, repetida }
+let final = null; // lo que sale con lo que hay en la mesa: { resultado, nuevo, insignia, abre, repetida }
 
 /**
  * Añade un elemento. Con dos ya se mezclan solos; el tercero prueba los tres juntos y,
@@ -92,6 +92,19 @@ export function pintarMesa() {
   else if (final) aviso = final.resultado ? `Sale ${final.resultado}, que ya lo tenías.` : 'Juntos no dan nada.';
   $('aviso').textContent = aviso;
   $('mesa').dataset.premio = premio;
+  $('abiertas').replaceChildren(...(final?.abre ?? []).map(cartel));
+}
+
+/** El cartel de una familia recién abierta: sigue ahí hasta la próxima mezcla y, al tocarlo, la enseña. */
+function cartel(familia) {
+  const boton = crear('button', { type: 'button', style: tono(familia) },
+    insignia(familia),
+    crear('span', {}, crear('small', { textContent: '¡Nueva familia desbloqueada!' }), crear('strong', { textContent: familia })));
+  boton.addEventListener('click', () => {
+    boton.remove();
+    verFamilia(familia);
+  });
+  return boton;
 }
 
 $('vaciar').addEventListener('click', () => ponerEnMesa([]));

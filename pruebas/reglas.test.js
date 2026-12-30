@@ -23,9 +23,9 @@ test('las erratas se explican', () => {
 
 test('combinar no depende del orden y solo premia lo nuevo', () => {
   const p = new Partida(mini);
-  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, insignia: null });
+  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, insignia: null, abre: [] });
   assert.equal(p.pistas, 4);
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, insignia: null });
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, insignia: null, abre: [] });
   assert.equal(p.pistas, 4);
   assert.equal(p.combinar(['Agua', 'Agua']).resultado, null);
   p.combinar(['Vapor', 'Agua']);
@@ -51,6 +51,24 @@ test('de cada elemento se sabe cómo se creó y cuánto puede dar aún', () => {
   assert.deepEqual(p.porSalir('Vapor'), { ya: 1, luego: 0 }); // la nube sale de dos formas, pero cuenta una vez
   p.combinar(['Vapor', 'Agua']);
   assert.deepEqual(p.porSalir('Agua'), { ya: 0, luego: 0 });
+});
+
+test('avisa una sola vez de las familias que se abren', () => {
+  const p = new Partida(leerRecetas(`
+# Básicos
+💧 Agua
+🔥 Fuego
+# Clima
+♨️ Vapor = Agua + Fuego
+☁️ Nube = Vapor + Agua
+# Plantas
+🌱 Planta = Nube + Agua
+🌳 Árbol = Planta + Agua
+`));
+  assert.deepEqual([...p.abiertas], ['Básicos', 'Clima']);
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']).abre, []);
+  assert.deepEqual(p.combinar(['Vapor', 'Agua']).abre, ['Plantas']); // ya se puede hacer la planta
+  assert.deepEqual(p.combinar(['Nube', 'Agua']).abre, []);
 });
 
 test('las pistas se compran sobre una silueta y nunca se cobran de más', () => {

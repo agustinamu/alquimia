@@ -44,7 +44,10 @@ export function pintarLista() {
   };
 
   const foco = document.activeElement?.dataset.nombre;
-  if (!nombres.length) {
+  if (!nombres.length && !texto && filtros.familia.value && cuales === 'todos') {
+    // Una familia recién abierta: aún no se tiene nada, pero debajo salen sus siluetas.
+    $('lista').replaceChildren(crear('section', {}, titulo(filtros.familia.value)));
+  } else if (!nombres.length) {
     const todos = crear('button', { type: 'button', className: 'boton', textContent: 'Ver todos' });
     todos.addEventListener('click', () => filtrar('', 'todos'));
     $('lista').replaceChildren(crear('div', { className: 'nada' },

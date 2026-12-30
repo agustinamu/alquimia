@@ -128,6 +128,12 @@ export class Partida {
     return cuenta;
   }
 
+  /** Familias abiertas: de las que ya se tiene o se puede descubrir algún elemento. */
+  get abiertas() {
+    const nombres = [...this.hallados.keys(), ...this.siluetas().map((s) => s.resultado)];
+    return new Set(nombres.map((n) => this.datos.elementos.get(n).familia));
+  }
+
   /** Agotado: todo lo que se puede hacer con él ya está descubierto. */
   agotado(nombre) {
     return !this.datos.recetas.some(
@@ -163,24 +169,27 @@ export class Partida {
   }
 
   /**
-   * Devuelve { resultado, nuevo, insignia }: resultado es null si la mezcla no da nada,
-   * e insignia es la familia que se acaba de completar, o null.
+   * Devuelve { resultado, nuevo, insignia, abre }: resultado es null si la mezcla no da nada,
+   * insignia es la familia que se acaba de completar, o null, y abre, las familias que se acaban de abrir.
    */
   combinar(ingredientes) {
     this.probadas.add(clave(ingredientes));
     const receta = this.datos.porMezcla.get(clave(ingredientes));
-    if (!receta) return { resultado: null, nuevo: false, insignia: null };
+    if (!receta) return { resultado: null, nuevo: false, insignia: null, abre: [] };
     const { resultado } = receta;
     const nuevo = !this.hallados.has(resultado);
     let insignia = null;
+    let abre = [];
     if (nuevo) {
+      const antes = this.abiertas;
       this.hallados.set(resultado, { nombre: resultado, con: ingredientes, cuando: Date.now() });
       this.compradas.delete(resultado);
       if (this.aciertos % this.reglas.cada === 0) this.pistas += this.reglas.gana;
       const { familia } = this.datos.elementos.get(resultado);
       if (this.#premiar(familia)) insignia = familia;
+      abre = [...this.abiertas].filter((f) => !antes.has(f));
     }
-    return { resultado, nuevo, insignia };
+    return { resultado, nuevo, insignia, abre };
   }
 
   /** Lo que se puede descubrir ya con lo que se tiene: [{ resultado, con, vistos, nombre }] */
