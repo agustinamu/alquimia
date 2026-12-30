@@ -221,3 +221,23 @@ test('guardar y cargar conserva la partida e ignora lo borrado de recetas.txt', 
   guardado.hallados.push({ nombre: 'Borrado' });
   assert.equal(new Partida(mini, guardado).hallados.has('Borrado'), false);
 });
+
+test('una partida empezada sigue valiendo si cambian las recetas', () => {
+  const con = (recetas) => leerRecetas(`# Básicos\n💧 Agua\n🔥 Fuego\n# Clima\n${recetas}`);
+  const p = new Partida(con('♨️ Vapor = Agua + Fuego\n☁️ Nube = Vapor + Agua\n🌫️ Niebla = Agua + Agua'));
+  p.combinar(['Agua', 'Fuego']);
+  p.combinar(['Agua', 'Agua']);
+  p.pistas = 5;
+  p.comprar('Nube', 'ingrediente');
+  p.comprar('Nube', 'nombre');
+  assert.equal(p.pistas, 3);
+
+  // Niebla se quita, la mezcla de Nube pasa a dar Lluvia y la de Vapor cambia.
+  const q = new Partida(con('♨️ Vapor = Fuego + Fuego\n☁️ Nube = Vapor + Vapor\n🌧️ Lluvia = Vapor + Agua'), p.exportar());
+  assert.deepEqual([...q.hallados.keys()], ['Agua', 'Fuego', 'Vapor']);
+  assert.equal(q.origen('Vapor'), null); // esa mezcla ya no lo da
+  assert.equal(q.pistas, 5); // se devuelven las gastadas en una receta que ya no es
+  assert.deepEqual(q.siluetas().map((s) => [s.resultado, s.con, s.vistos]), [['Nube', ['Vapor', 'Vapor'], 0], ['Lluvia', ['Vapor', 'Agua'], 0]]);
+  assert.equal(q.combinar(['Vapor', 'Agua']).resultado, 'Lluvia');
+  assert.equal(new Partida(q.datos, q.exportar()).pistas, q.pistas); // y solo una vez
+});

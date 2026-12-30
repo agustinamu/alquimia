@@ -122,9 +122,12 @@ export class Partida {
     }
     this.probadas = new Set(probadas); // mezclas ya intentadas, salieran o no
     // resultado -> { con: [ingredientes], vistos: cuántos se han comprado, nombre: si se compró }
-    this.compradas = new Map(
-      Object.entries(compradas).filter(([, c]) => this.#posible(datos.porMezcla.get(clave(c.con)))),
-    );
+    this.compradas = new Map();
+    for (const [nombre, c] of Object.entries(compradas)) {
+      const receta = datos.porMezcla.get(clave(c.con));
+      if (receta?.resultado === nombre && this.#posible(receta)) this.compradas.set(nombre, c);
+      else this.pistas += c.vistos + (c.nombre ? 1 : 0); // esa receta ha cambiado: se devuelven
+    }
     for (const n of [...this.hallados.keys()]) this.#traer(n);
     this.insignias = new Set(insignias.filter((f) => datos.familias.includes(f)));
     // Una familia también se completa si se borra de recetas.txt lo que faltaba.
@@ -192,7 +195,8 @@ export class Partida {
   /** Con qué se descubrió: [ingredientes], o null si es inicial o la receta ya no existe. */
   origen(nombre) {
     const { con } = this.hallados.get(nombre);
-    return con?.every((x) => this.datos.elementos.has(x)) ? con : null;
+    if (con?.length === 1) return this.datos.elementos.has(con[0]) ? con : null; // apareció con ese
+    return con && this.datos.porMezcla.get(clave(con))?.resultado === nombre ? con : null;
   }
 
   /** Cuántos elementos nuevos puede dar aún: `ya` con lo que se tiene, `luego` cuando haya algo más. */

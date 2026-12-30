@@ -50,7 +50,7 @@ dia.svg Día = Sol + Cielo
 noche.svg Noche = Sol + Tierra
 
 # Espacio (opcional)
-🌙 Luna = Tierra + Planeta
+🌙 Luna = Cielo + Piedra | Tierra + Planeta
 🌘 Eclipse = Sol + Luna
 gigante-roja.svg Gigante roja = Estrella + Tiempo | Sol + Tiempo
 enana-blanca.svg Enana blanca = Gigante roja + Tiempo
