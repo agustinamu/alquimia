@@ -15,7 +15,7 @@ function abrirElemento(nombre) {
   $('elemento-dibujo').replaceChildren(icono(nombre));
   $('elemento-familia').textContent = familiaDe(nombre);
   $('elemento-origen').replaceChildren(...(con
-    ? con.flatMap((n, i) => [...(i ? ['+'] : []), pieza('span', n, { className: 'ficha' })])
+    ? [...(con.length === 1 ? ['Apareció con'] : []), ...con.flatMap((n, i) => [...(i ? ['+'] : []), pieza('span', n, { className: 'ficha' })])]
     : [crear('p', { textContent: estado.datos.iniciales.includes(nombre) ? 'Lo tienes desde el principio.' : 'Con una mezcla que ya no existe.' })]));
   $('elemento-cuantos').textContent = ya + luego ? `Puede dar ${ya + luego} ${ya + luego === 1 ? 'nuevo' : 'nuevos'}` : 'Ya no da nada nuevo';
   $('elemento-incognitas').replaceChildren(...incognitas(ya, ''), ...incognitas(luego, 'luego'));

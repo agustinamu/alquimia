@@ -46,8 +46,8 @@ export function leerRecetas(texto) {
     if (cola === undefined) return;
     for (const mezcla of cola.split('|')) {
       const con = mezcla.split('+').map((s) => s.trim());
-      if (con.length < 2 || con.length > 3) {
-        errores.push(`Línea ${i + 1}: «${mezcla.trim()}» debe tener 2 o 3 ingredientes`);
+      if (con.length > 3) {
+        errores.push(`Línea ${i + 1}: «${mezcla.trim()}» tiene más de 3 ingredientes`);
       } else recetas.push({ con, resultado: nombre, linea: i + 1 });
     }
   });
@@ -57,6 +57,7 @@ export function leerRecetas(texto) {
     for (const x of new Set(r.con)) {
       if (!elementos.has(x)) errores.push(`Línea ${r.linea}: no existe el elemento «${x}»`);
     }
+    if (r.con.length === 1) continue; // no es una mezcla: aparece con ese
     const k = clave(r.con);
     if (porMezcla.has(k)) {
       errores.push(`Línea ${r.linea}: «${k}» ya da «${porMezcla.get(k).resultado}»`);
@@ -91,6 +92,7 @@ export class Partida {
     this.compradas = new Map(
       Object.entries(compradas).filter(([, c]) => this.#posible(datos.porMezcla.get(clave(c.con)))),
     );
+    for (const n of [...this.hallados.keys()]) this.#traer(n);
     this.insignias = new Set(insignias.filter((f) => datos.familias.includes(f)));
     // Una familia también se completa si se borra de recetas.txt lo que faltaba.
     for (const f of this.premiables) this.#premiar(f);
@@ -109,7 +111,8 @@ export class Partida {
 
   get reglas() { return DIFICULTADES[this.dificultad]; }
   get total() { return this.datos.elementos.size; }
-  get aciertos() { return this.hallados.size - this.datos.iniciales.length; }
+  /** Lo descubierto mezclando: ni lo inicial ni lo que apareció solo. */
+  get aciertos() { return [...this.hallados.values()].filter((h) => h.con?.length !== 1).length - this.datos.iniciales.length; }
   get completa() { return this.hallados.size === this.total; }
 
   /** Familias con insignia: todas menos las que se tienen completas desde el principio. */
@@ -161,9 +164,9 @@ export class Partida {
   }
 
   /**
-   * Devuelve { resultado, nuevo, repetida, insignia, abre }: resultado es null si la mezcla no da nada,
-   * repetida, si ya se había probado (y no da algo nuevo por haber cambiado recetas.txt), insignia es la familia
-   * que se acaba de completar, o null, y abre, la que se acaba de abrir, o null.
+   * Devuelve { resultado, nuevo, repetida, trae, insignia, abre }: resultado es null si la mezcla no da nada,
+   * repetida, si ya se había probado (y no da algo nuevo por haber cambiado recetas.txt), trae, los que aparecen
+   * con él, insignia es la familia que se acaba de completar, o null, y abre, la que se acaba de abrir, o null.
    */
   combinar(ingredientes) {
     const k = clave(ingredientes);
@@ -171,17 +174,31 @@ export class Partida {
     const nuevo = resultado !== null && !this.hallados.has(resultado);
     const repetida = !nuevo && this.probadas.has(k);
     this.probadas.add(k);
+    let trae = [];
     let insignia = null;
     let abre = null;
     if (nuevo) {
-      const { familia } = this.datos.elementos.get(resultado);
-      if (!this.abierta(familia)) abre = familia;
+      const cerradas = this.datos.familias.filter((f) => !this.abierta(f));
       this.hallados.set(resultado, { nombre: resultado, con: ingredientes });
       this.compradas.delete(resultado);
       if (this.aciertos % this.reglas.cada === 0) this.pistas += this.reglas.gana;
-      if (this.#premiar(familia)) insignia = familia;
+      trae = this.#traer(resultado);
+      insignia = this.premiables.find((f) => this.#premiar(f)) ?? null;
+      abre = cerradas.find((f) => this.abierta(f)) ?? null;
     }
-    return { resultado, nuevo, repetida, insignia, abre };
+    return { resultado, nuevo, repetida, trae, insignia, abre };
+  }
+
+  /** Descubre lo que aparece solo al tener un elemento, y devuelve sus nombres. */
+  #traer(nombre) {
+    const trae = this.datos.recetas
+      .filter((r) => r.con.length === 1 && r.con[0] === nombre && !this.hallados.has(r.resultado))
+      .map((r) => r.resultado);
+    for (const n of trae) {
+      this.hallados.set(n, { nombre: n, con: [nombre] });
+      this.compradas.delete(n);
+    }
+    return trae;
   }
 
   /**

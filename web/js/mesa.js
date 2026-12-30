@@ -34,12 +34,25 @@ export function ponerEnMesa(nombres) {
 }
 
 function celebrar() {
-  estado.nuevos.add(final.resultado);
+  for (const n of [final.resultado, ...final.trae]) estado.nuevos.add(n);
   navigator.vibrate?.([25, 60, 25]);
   if (estado.partida.completa) filtros.estado.value = 'todos';
   pintarMarcador();
   pintarListaSinMover();
   if (final.insignia) entregar(final.insignia);
+  if (final.trae.length) presentar(final.resultado, final.trae);
+}
+
+/** Enseña de golpe los elementos que aparecen al descubrir otro. */
+function presentar(nombre, trae) {
+  $('llegada-titulo').textContent = `¡Has desbloqueado ${trae.length} elementos!`;
+  $('llegada-texto').textContent = `Aparecen al descubrir ${nombre}. Ya puedes mezclarlos.`;
+  $('llegada-piezas').replaceChildren(...trae.map((n, i) => {
+    const p = pieza('span', n, { className: 'ficha' });
+    p.style.setProperty('--turno', i);
+    return p;
+  }));
+  $('llegada').showModal();
 }
 
 export function pintarMesa() {

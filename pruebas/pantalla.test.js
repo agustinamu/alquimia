@@ -78,6 +78,19 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await cuantos('#abiertas button'), 0);
   });
 
+  test('Metal desbloquea de golpe los elementos metálicos', async () => {
+    const metales = datos.recetas.filter((r) => r.con.join() === 'Metal').map((r) => r.resultado);
+    await jugar({ tengo: ['Piedra'] });
+    await mezclar('Piedra', 'Fuego');
+    assert.deepEqual(await abiertas(), ['llegada']);
+    assert.equal(await texto('#llegada-titulo'), `¡Has desbloqueado ${metales.length} elementos!`);
+    assert.equal(await cuantos('#llegada-piezas .ficha'), metales.length);
+    assert.equal(await texto('#saldo'), '1');
+    await pulsar('#llegada button');
+    assert.deepEqual(await abiertas(), []);
+    assert.equal(await cuantos('#lista .reciente'), metales.length + 1);
+  });
+
   test('completar una familia da su insignia y 10 pistas', async () => {
     await jugar({ tengo: deFamilia('Espacio').filter((x) => x !== 'Galaxia') });
     await mezclar('Estrella', 'Estrella');

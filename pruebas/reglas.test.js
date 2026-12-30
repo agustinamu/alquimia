@@ -18,14 +18,14 @@ test('las erratas se explican', () => {
   assert.throws(mal('💧 Agua'), /repetido/);
   assert.throws(mal('🅰️ A = Agua + Agua\n🅱️ B = Agua + Agua'), /ya da «A»/);
   assert.throws(mal('🅰️ A = B + Agua\n🅱️ B = A + Agua'), /imposible/);
-  assert.throws(mal('🅰️ A = Agua'), /2 o 3 ingredientes/);
+  assert.throws(mal('🅰️ A = Agua + Agua + Agua + Agua'), /más de 3 ingredientes/);
 });
 
 test('combinar no depende del orden y solo premia lo nuevo', () => {
   const p = new Partida(mini);
-  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, repetida: false, insignia: null, abre: 'Clima' });
+  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, repetida: false, trae: [], insignia: null, abre: 'Clima' });
   assert.equal(p.pistas, 1);
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, repetida: true, insignia: null, abre: null });
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, repetida: true, trae: [], insignia: null, abre: null });
   assert.equal(p.pistas, 1);
   assert.equal(p.combinar(['Agua', 'Agua']).resultado, null);
   p.combinar(['Vapor', 'Agua']);
@@ -51,6 +51,28 @@ test('de cada elemento se sabe cómo se creó y cuánto puede dar aún', () => {
   assert.deepEqual(p.porSalir('Vapor'), { ya: 1, luego: 0 }); // la nube sale de dos formas, pero cuenta una vez
   p.combinar(['Vapor', 'Agua']);
   assert.deepEqual(p.porSalir('Agua'), { ya: 0, luego: 0 });
+});
+
+test('un elemento puede traer otros, que no dan pistas ni son siluetas', () => {
+  const datos = leerRecetas(`
+# Básicos
+💧 Agua
+🔥 Fuego
+# Química
+🔩 Metal = Agua + Fuego
+🟠 Cobre = Metal
+🪙 Oro = Metal | Agua + Agua
+🧂 Óxido = Cobre + Oro
+`);
+  const p = new Partida(datos);
+  assert.deepEqual(p.siluetas().map((s) => s.resultado), ['Metal', 'Oro']);
+  assert.ok(p.combinar(['Agua', 'Agua']).nuevo);
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']).trae, ['Cobre']); // el oro ya se tenía
+  assert.equal(p.pistas, 2);
+  assert.deepEqual(p.origen('Cobre'), ['Metal']);
+  assert.equal(p.combinar(['Cobre', 'Oro']).insignia, 'Química');
+  // Y si se añade a recetas.txt a media partida, también aparece.
+  assert.ok(new Partida(datos, { hallados: [{ nombre: 'Metal' }] }).hallados.has('Oro'));
 });
 
 test('una familia se abre con su primer elemento, y sus siluetas esperan mientras haya otras', () => {
