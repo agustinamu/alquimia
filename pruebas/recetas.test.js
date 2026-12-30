@@ -57,14 +57,14 @@ test('cada familia tiene color propio y un emblema que es suyo', () => {
 test('la vida sigue el orden de la evolución: sin cada paso no se llega a Humano', () => {
   const { recetas, iniciales } = reales();
   const seLlega = (sin) => alcanzables(recetas.filter((r) => r.resultado !== sin), iniciales).has('Humano');
-  for (const paso of ['Vida', 'Bacteria', 'Animal', 'Pez', 'Rana', 'Reptil', 'Mamífero', 'Mono', 'Homínido']) {
+  for (const paso of ['Vida', 'Bacteria', 'Célula', 'Animal', 'Pez', 'Tiktaalik', 'Amniota', 'Sinápsido', 'Mamífero', 'Mono', 'Homínido']) {
     assert.equal(seLlega(paso), false, `se llega a Humano sin pasar por ${paso}`);
   }
 });
 
 test('Vida no se mezcla con nada que ya esté vivo', () => {
   const { recetas, elementos } = reales();
-  const vivos = ['Plantas', 'Animales', 'Personas'];
+  const vivos = ['Plantas y hongos', 'Animales y microbios', 'Personas'];
   const malas = recetas.filter((r) => r.con.includes('Vida') && r.con.some((n) => vivos.includes(elementos.get(n).familia)));
   assert.deepEqual(malas.map((r) => `${r.con.join(' + ')} = ${r.resultado}`), []);
 });
