@@ -1,6 +1,6 @@
 // Los ajustes: dificultad, pistas, aspecto y empezar de cero.
 import { $, crear, plural } from './dom.js';
-import { empezarDeCero, estado, guardar } from './estado.js';
+import { empezarDeCero, estado, guardar, ponerseAlDia } from './estado.js';
 import { pintarLista } from './lista.js';
 import { ponerFamiliaVista, ponerMostrar, ponerPreguntar, ponerTema, preguntar, tema } from './preferencias.js';
 import { DIFICULTADES } from './reglas.js';
@@ -17,6 +17,7 @@ function pintarAjustes() {
   $('temas').querySelector(`[value="${tema()}"]`).checked = true;
 }
 $('dificultades').addEventListener('change', ({ target }) => {
+  ponerseAlDia();
   estado.partida.dificultad = target.value;
   guardar();
   pintarLista();

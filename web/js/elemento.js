@@ -7,7 +7,13 @@ import { familiaDe, icono, pieza, tonoDe } from './aspecto.js';
 /** Cómo se creó; si esa receta ya no existe, cómo se crea ahora, salvo que lleve algo aún sin descubrir. */
 function origen(nombre) {
   const { datos, partida } = estado;
-  const piezas = (con) => con.flatMap((n, i) => [...(i ? ['+'] : []), pieza('span', n, { className: 'ficha' })]);
+  // Cada ingrediente abre su propia ventanita: se puede seguir el camino hasta los básicos.
+  const paso = (n) => {
+    const p = pieza('button', n, { type: 'button', className: 'ficha', datos: { nombre: n }, aria: { label: `Ver ${n}` } });
+    p.append(crear('small', { textContent: 'Ver ›' }));
+    return p;
+  };
+  const piezas = (con) => con.flatMap((n, i) => [...(i ? ['+'] : []), paso(n)]);
   const frase = (textContent) => crear('p', { textContent });
   if (datos.iniciales.includes(nombre)) return [frase('Lo tienes desde el principio.')];
   const con = partida.origen(nombre);
@@ -29,11 +35,19 @@ function abrirElemento(nombre) {
   $('elemento-origen').replaceChildren(...origen(nombre));
   $('elemento-cuantos').textContent = ya + luego ? `Puede dar ${ya + luego} ${ya + luego === 1 ? 'nuevo' : 'nuevos'}` : 'Ya no da nada nuevo';
   $('elemento-incognitas').replaceChildren(...incognitas(ya, ''), ...incognitas(luego, 'luego'));
-  $('elemento-nota').textContent = !luego ? '' : `${ya ? 'Los de puntos necesitan' : 'Necesitan'} algo que aún no tienes.`;
+  const quien = luego === 1 ? ['El de puntos necesita', 'Necesita'] : ['Los de puntos necesitan', 'Necesitan'];
+  $('elemento-nota').textContent = luego ? `${quien[ya ? 0 : 1]} algo que aún no tienes.` : '';
   // Se abre con el dedo aún puesto: hasta el próximo toque, soltarlo fuera no debe cerrarla.
   $('elemento').setAttribute('closedby', 'closerequest');
-  $('elemento').showModal();
+  if ($('elemento').open) $('elemento').scrollTop = 0;
+  else $('elemento').showModal();
 }
+$('elemento-origen').addEventListener('click', ({ target }) => {
+  const paso = target.closest('button');
+  if (!paso) return;
+  abrirElemento(paso.dataset.nombre);
+  $('elemento').querySelector('.cerrar').focus(); // el botón pulsado ya no está
+});
 
 // La pulsación larga se mide aquí porque no todos los navegadores avisan de ella con `contextmenu`.
 const LARGA = 450; // milisegundos

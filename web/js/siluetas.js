@@ -15,10 +15,7 @@ export function siluetas() {
     tienePistas(b) - tienePistas(a) || (alReves(a) < alReves(b) ? -1 : 1));
 }
 
-/** En difícil solo se sabe su familia, por el color. */
-export const colorSilueta = (s) => (estado.partida.dificultad === 'dificil' ? tonoDe(s.resultado) : '');
-
-/** En fácil se ve algo del dibujo; en medio, su sombra, y en difícil, una «?». Con el nombre comprado, el dibujo entero. */
+/** El color dice siempre su familia. En fácil se ve algo del dibujo; en medio, su sombra, y en difícil, una «?». Con el nombre comprado, el dibujo entero. */
 export function dibujoSilueta(s) {
   if (s.nombre) return icono(s.resultado);
   const { dificultad } = estado.partida;
@@ -31,7 +28,7 @@ export function fichaSilueta(s, i) {
   return crear('button', {
     type: 'button',
     className: 'ficha',
-    style: colorSilueta(s),
+    style: tonoDe(s.resultado),
     datos: { silueta: s.resultado },
     aria: { label: `${s.nombre ? s.resultado : `Silueta ${i + 1}`}, ${nota}` },
   },

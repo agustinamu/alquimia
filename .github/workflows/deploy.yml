@@ -37,8 +37,10 @@ jobs:
           node-version: 22
       # Sin dependencias ni compilación: se prueba (con el Chrome del runner) y se publica web/ tal cual.
       - run: npm test
-      # Para que el juego instalado sepa que hay una versión nueva (web/js/version.js).
-      - run: echo "$GITHUB_SHA" > web/version.txt
+      # La copia que guarda cada dispositivo (web/sw.js). version.txt es solo para mirar qué hay publicado.
+      - run: |
+          node herramientas/empaquetar.js web
+          echo "$GITHUB_SHA" > web/version.txt
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:

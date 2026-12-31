@@ -1,6 +1,6 @@
 // Con qué familias se juega, de las que recetas.txt marca como opcionales. Se pregunta al empezar una partida.
 import { $, crear } from './dom.js';
-import { estado, guardar } from './estado.js';
+import { estado, guardar, ponerseAlDia } from './estado.js';
 import { emblema, icono } from './aspecto.js';
 
 export function abrirSecciones() {
@@ -14,6 +14,7 @@ export function abrirSecciones() {
 }
 
 $('secciones').addEventListener('close', () => {
+  ponerseAlDia();
   const { partida } = estado;
   const antes = partida.sin ?? [];
   // Si se cierra sin aceptar, se queda como estaba.

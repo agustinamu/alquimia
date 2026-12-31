@@ -1,41 +1,16 @@
 // Juega en un navegador de verdad: lo que se toca, lo que se ve y lo que se guarda.
-import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { leerRecetas, Partida } from '../web/js/reglas.js';
-import { abrirNavegador, CHROME } from './navegador.js';
+import { abrirJuego, CHROME } from './juego.js';
 
 const datos = leerRecetas(readFileSync(new URL('../web/datos/recetas.txt', import.meta.url), 'utf8'));
 const TOTAL = new Partida(datos).avance('').total;
 const deFamilia = (f) => [...datos.elementos.values()].filter((e) => e.familia === f).map((e) => e.nombre);
 
 describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
-  let n;
-  before(async () => { n = await abrirNavegador(); });
-  after(() => n?.cerrar());
-  beforeEach(() => n.tamano(412, 860));
-  afterEach(() => assert.deepEqual(n.errores.splice(0), []));
-
-  /** Abre el juego con esta partida: { tengo: [nombres], pistas, dificultad... } y estas preferencias. */
-  const jugar = async ({ tengo = [], ...partida } = {}, preferencias = {}) => {
-    await n.ir('version'); // una página del mismo sitio, sin el juego
-    await n.enPagina((guardar) => {
-      localStorage.clear();
-      sessionStorage.clear();
-      for (const [k, v] of Object.entries(guardar)) localStorage.setItem(`alquimia:${k}`, v);
-    }, { ...preferencias, partida: JSON.stringify({ sin: [], hallados: tengo.map((nombre) => ({ nombre })), ...partida }) });
-    await n.recargar();
-  };
-  const pulsar = (selector, texto = '') => n.enPagina((s, t) => {
-    const e = [...document.querySelectorAll(s)].find((x) => x.textContent.includes(t));
-    if (!e) throw new Error(`No está: ${s} ${t}`);
-    e.click();
-  }, selector, texto);
-  const mezclar = async (...nombres) => { for (const x of nombres) await pulsar(`#lista [data-nombre="${x}"]`); };
-  const texto = (s) => n.enPagina((x) => document.querySelector(x)?.textContent.trim(), s);
-  const textos = (s) => n.enPagina((x) => [...document.querySelectorAll(x)].map((e) => e.textContent.trim()), s);
-  const cuantos = (s) => n.enPagina((x) => document.querySelectorAll(x).length, s);
-  const abiertas = () => n.enPagina(() => [...document.querySelectorAll('dialog[open]')].map((d) => d.id));
+  const { n, jugar, pulsar, mezclar, texto, textos, cuantos, abiertas } = abrirJuego();
 
   test('dos elementos se mezclan solos, y el tercero prueba los tres', async () => {
     await jugar();
@@ -49,7 +24,10 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await mezclar('Tierra');
     assert.equal(await texto('#aviso'), 'Los tres juntos no dan nada. Sigues con Tierra.');
     await pulsar('#vaciar');
-    await mezclar('Fuego', 'Agua');
+    await mezclar('Fuego');
+    assert.deepEqual(await textos('#lista .probada'), [await texto('#lista [data-nombre="Agua"]')]); // en gris, lo probado con Fuego
+    assert.equal(await texto('#aviso'), 'En gris, lo que ya has probado con Fuego.');
+    await mezclar('Agua');
     assert.equal(await texto('#aviso'), 'Ya la probaste: sale Vapor.');
     await pulsar('#huecos [data-quitar="0"]');
     assert.deepEqual(await textos('#huecos [data-quitar] '), [await texto('#lista [data-nombre="Agua"]')]);
@@ -206,6 +184,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await pulsar('#abrir-ajustes');
     await pulsar('#dificultades input[value="medio"]');
     assert.equal(await filtro(), 'brightness(0)');
+    assert.equal(await cuantos('#lista [data-silueta]:not([style*="--tono"])'), 0); // el color dice su familia
     await pulsar('#dificultades input[value="dificil"]');
     assert.equal(await cuantos('#lista .silueta'), 0);
     assert.deepEqual([...new Set(await textos('#lista .incognita'))], ['?']);
@@ -252,91 +231,100 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await origen(con('Tormenta')), 'Con una mezcla que ya no existe.'); // Energía aún no se conoce
   });
 
-  describe('si se publica otra versión', () => {
-    /** Como si se acabara de publicar otra versión y el juego la viera al mirar. */
-    const publicar = (avisar = () => dispatchEvent(new Event('online'))) => n.enPagina(() => {
+  test('en la ventanita, cada ingrediente abre la suya', async () => {
+    await jugar({ hallados: [{ nombre: 'Vapor', con: ['Agua', 'Fuego'] }, { nombre: 'Nube', con: ['Vapor', 'Aire'] }] });
+    await n.tocar('#lista [data-nombre="Nube"]', 700);
+    await n.tocar('#elemento-origen [data-nombre="Vapor"]');
+    assert.deepEqual(await abiertas(), ['elemento']);
+    assert.equal(await texto('#elemento-nombre'), 'Vapor');
+    await n.tocar('#elemento-origen [data-nombre="Fuego"]');
+    assert.equal(await texto('#elemento-nombre'), 'Fuego');
+    assert.equal(await cuantos('#elemento-origen button'), 0);
+    assert.equal(await cuantos('#huecos [data-quitar]'), 0);
+  });
+
+  test('si la partida se estropea se usa su copia, y si no hay, se ofrece recuperar una', async () => {
+    await jugar();
+    await mezclar('Agua', 'Fuego');
+    const estropear = (...cuales) => n.enPagina((ks) => ks.forEach((k) => localStorage.setItem(`alquimia:${k}`, '{"hallados":[{"nom')), cuales);
+    await estropear('partida');
+    await n.recargar();
+    assert.equal(await texto('#marcador'), `5/${TOTAL}`);
+    await estropear('partida', 'partida-copia');
+    await n.ir('');
+    await n.hasta(() => document.querySelector('#lista .acciones'));
+    assert.equal(await texto('#lista .error'), 'No se puede leer la partida guardada.');
+    assert.equal(n.errores.splice(0).length, 1);
+    await elegirArchivo(JSON.stringify(new Partida(datos, { sin: [], hallados: [{ nombre: 'Vapor' }, { nombre: 'Nube' }] }).exportar()));
+    await pulsar('#recuperar');
+    await n.hasta(() => document.querySelector('.ficha'));
+    assert.equal(await texto('#marcador'), `6/${TOTAL}`);
+  });
+
+  const elegirArchivo = async (contenido) => {
+    await n.enPagina((x) => {
       window.vieja = true;
-      const { fetch } = window;
-      window.fetch = async (...a) => (a[0] === 'version.txt' ? new Response('otra') : fetch(...a));
-    }).then(() => n.enPagina(avisar));
-    const recargada = () => n.hasta(() => !window.vieja && document.querySelector('.ficha'));
-    const espera = async () => {
-      await new Promise((sigue) => { setTimeout(sigue, 500); });
-      assert.ok(await n.enPagina(() => window.vieja), 'se ha recargado antes de tiempo');
-    };
+      const archivos = new DataTransfer();
+      archivos.items.add(new File([x], 'alquimia.json'));
+      const entrada = document.querySelector('#archivo-copia');
+      entrada.files = archivos.files;
+      entrada.dispatchEvent(new Event('change', { bubbles: true }));
+    }, contenido);
+    await n.hasta(() => document.querySelector('#recuperacion[open]'));
+  };
 
-    test('se recarga sola, también sin salir del juego', async () => {
-      const { identifier } = await n.pedir('Page.addScriptToEvaluateOnNewDocument', {
-        source: 'const intervalo = setInterval; window.setInterval = (f, ms) => intervalo(f, ms === 20000 ? 100 : ms);',
-      });
-      await jugar();
-      await publicar(() => {});
-      await recargada();
-      await n.pedir('Page.removeScriptToEvaluateOnNewDocument', { identifier });
-      await jugar();
-      await publicar(() => document.dispatchEvent(new Event('visibilitychange')));
-      await recargada();
+  test('la partida se guarda en un archivo y se recupera de él', async () => {
+    await jugar({ tengo: ['Vapor'], pistas: 7 });
+    await n.enPagina(() => {
+      HTMLAnchorElement.prototype.click = function () { window.descarga = fetch(this.href).then((r) => r.text()).then((t) => [this.download, t]); };
     });
+    await pulsar('#guardar-copia');
+    const [nombre, contenido] = await n.enPagina(() => window.descarga);
+    assert.match(nombre, /^alquimia-\d{4}-\d\d-\d\d\.json$/);
 
-    test('no se recarga con la misma versión, ni para volver a la anterior', async () => {
-      const mirar = () => n.enPagina(() => { window.vieja = true; dispatchEvent(new Event('online')); });
-      await jugar();
-      await mirar();
-      await espera();
-      await n.enPagina(() => sessionStorage.setItem('alquimia:version-anterior', 'otra'));
-      await publicar();
-      await espera();
+    await jugar({ tengo: ['Nube', 'Cielo'] });
+    for (const malo of ['hola', '5', '{}', 'null', '{"dificultad":"medio","pistas":1,"hallados":"abc"}']) {
+      await elegirArchivo(malo);
+      assert.equal(await texto('#recuperacion-titulo'), 'Ese archivo no es una copia', malo);
+      assert.equal(await cuantos('#recuperar:not([hidden])'), 0);
+      await pulsar('#recuperacion button', 'Cerrar');
+    }
+    await elegirArchivo(contenido);
+    assert.equal(await texto('#recuperacion-texto'), 'Tiene 5 elementos y 7 pistas. Sustituye a tu partida de ahora, que tiene 6 elementos y 0 pistas.');
+    await pulsar('#recuperar');
+    await n.hasta(() => !window.vieja && document.querySelector('.ficha'));
+    assert.equal(await texto('#marcador'), `5/${TOTAL}`);
+    assert.equal(await texto('#saldo'), '7');
+  });
+
+  test('con dos ventanas abiertas no se pierde lo descubierto en ninguna', async () => {
+    await jugar({ pistas: 3 });
+    // Otra ventana: el mismo juego en un marco, con su propia partida en memoria.
+    await n.enPagina(() => new Promise((sigue) => {
+      const marco = Object.assign(document.createElement('iframe'), { id: 'otra', src: './', onload: sigue });
+      document.body.append(marco);
+    }));
+    await n.hasta(() => document.querySelector('#otra').contentDocument.querySelector('.ficha'));
+    const enLaOtra = (...nombres) => n.enPagina((ns) => {
+      for (const x of ns) document.querySelector('#otra').contentDocument.querySelector(`#lista [data-nombre="${x}"]`).click();
+    }, nombres);
+    await mezclar('Agua'); // a medias en esta
+    await enLaOtra('Agua', 'Tierra');
+    await n.hasta((t) => document.querySelector('#marcador').textContent === t, `5/${TOTAL}`); // se enseña aquí también
+    assert.equal(await cuantos('#huecos [data-quitar]'), 1); // y la mesa sigue igual
+    await mezclar('Fuego');
+    // Aunque el aviso no llegue a tiempo, como con la ventana dormida.
+    await n.enPagina(() => {
+      const { contentDocument: d } = document.querySelector('#otra');
+      const pulsar = (doc, x) => doc.querySelector(`#lista [data-nombre="${x}"]`).click();
+      pulsar(d, 'Aire'); pulsar(d, 'Fuego');
+      document.querySelector('#vaciar').click();
+      pulsar(document, 'Tierra'); pulsar(document, 'Fuego');
     });
-
-    test('deja la mesa, la búsqueda, el filtro y la altura como estaban', async () => {
-      const pantalla = () => n.enPagina(() => [scrollY, document.querySelector('[name=texto]').value,
-        document.querySelector('#filtros [name=estado]:checked').value,
-        ...['#aviso', '#huecos', '#abiertas', '#lista', '#marcador', '#saldo'].map((s) => document.querySelector(s).textContent),
-        [...document.querySelectorAll('.en-mesa, .reciente')].map((e) => e.className + e.dataset.nombre).join()]);
-      const igual = async () => {
-        const antes = await pantalla();
-        await publicar();
-        await recargada();
-        assert.deepEqual(await pantalla(), antes);
-        return antes;
-      };
-      await jugar({ tengo: [...datos.elementos.keys()].filter((x) => !['Vapor', 'Trueno'].includes(x)).slice(0, 150) });
-      await mezclar('Agua'); // a medias
-      await n.enPagina(() => scrollTo(0, 700));
-      assert.equal((await igual())[0], 700);
-      await mezclar('Fuego'); // con un resultado nuevo
-      assert.match((await igual())[3], /¡Nuevo! Vapor/);
-      await n.enPagina(() => {
-        const { texto } = document.querySelector('#filtros').elements;
-        texto.value = 'a';
-        texto.dispatchEvent(new Event('input', { bubbles: true }));
-      });
-      assert.equal((await igual())[1], 'a');
-    });
-
-    test('espera si hay un dedo puesto, se escribe o hay una ventana abierta', async () => {
-      await jugar();
-      await pulsar('#abrir-ajustes');
-      await publicar();
-      await espera();
-      await n.enPagina(() => document.querySelector('#ajustes').close());
-      await recargada();
-
-      await jugar();
-      await n.enPagina(() => document.querySelector('[name=texto]').focus());
-      await publicar();
-      await espera();
-      await n.enPagina(() => document.activeElement.blur());
-      await recargada();
-
-      await jugar();
-      const dedo = (type, touchPoints) => n.pedir('Input.dispatchTouchEvent', { type, touchPoints });
-      await dedo('touchStart', [{ x: 5, y: 400 }]);
-      await publicar();
-      await espera();
-      await dedo('touchEnd', []);
-      await recargada();
-    });
+    await n.recargar();
+    const hay = await n.enPagina(() => JSON.parse(localStorage.getItem('alquimia:partida')).hallados.length);
+    const da = (...con) => Number(datos.porMezcla.has(con.sort().join(' + ')));
+    assert.equal(hay, 4 + da('Agua', 'Tierra') + da('Agua', 'Fuego') + da('Aire', 'Fuego') + da('Tierra', 'Fuego'));
   });
 
   test('las familias se eligen en su ventana o tocando su título', async () => {
@@ -460,16 +448,5 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     await n.pedir('Page.removeScriptToEvaluateOnNewDocument', { identifier: instalado });
     await movil('');
     await n.pedir('Page.removeScriptToEvaluateOnNewDocument', { identifier });
-  });
-
-  test('funciona sin conexión', async () => { // la última: apaga el servidor
-    await jugar();
-    await n.hasta(async () => (await navigator.serviceWorker.ready).active.state === 'activated');
-    await n.recargar();
-    await n.pararServidor();
-    await n.recargar();
-    await mezclar('Agua', 'Fuego');
-    assert.match(await texto('#aviso'), /¡Nuevo! Vapor/);
-    assert.equal(await n.enPagina((ruta) => fetch(ruta).then((r) => r.ok), 'iconos/propios/tierra.svg'), true);
   });
 });

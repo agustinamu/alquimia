@@ -29,6 +29,7 @@ export function alcanzables(recetas, iniciales) {
 export function leerRecetas(texto) {
   const elementos = new Map(); // nombre -> { nombre, emoji, familia, frase }
   const familias = [];
+  const antes = new Map(); // nombre anterior -> nombre de ahora
   const opcionales = []; // las familias con las que se puede jugar o no
   const todas = []; // { con: [ingredientes], resultado, linea }
   const errores = [];
@@ -47,10 +48,11 @@ export function leerRecetas(texto) {
     }
     const [receta, frase = ''] = linea.split(' // ').map((s) => s.trim());
     const [cabeza, cola] = receta.split('=').map((s) => s.trim());
-    const [, emoji, nombre] = cabeza.match(/^(\S+)\s+(.+)$/) ?? [];
+    const [, emoji, nombre, anterior] = cabeza.match(/^(\S+)\s+(.+?)(?:\s+\(antes (.+)\))?$/) ?? [];
     if (!nombre || !familia) return errores.push(`Línea ${i + 1}: no se entiende «${linea}»`);
     if (elementos.has(nombre)) return errores.push(`Línea ${i + 1}: «${nombre}» está repetido`);
     elementos.set(nombre, { nombre, emoji, familia, frase });
+    if (anterior) antes.set(anterior, nombre);
     if (cola === undefined) return;
     for (const mezcla of cola.split('|')) {
       const con = mezcla.split('+').map((s) => s.trim());
@@ -60,6 +62,7 @@ export function leerRecetas(texto) {
     }
   });
 
+  for (const n of antes.keys()) if (elementos.has(n)) errores.push(`«${n}» no puede ser un nombre anterior: aún existe`);
   const porMezcla = new Map();
   for (const r of todas) {
     for (const x of new Set(r.con)) {
@@ -83,7 +86,7 @@ export function leerRecetas(texto) {
   }
 
   if (errores.length) throw new Error(errores.join('\n'));
-  return { elementos, familias, recetas, porMezcla, iniciales, opcionales };
+  return { elementos, familias, recetas, porMezcla, iniciales, opcionales, antes };
 }
 
 /** Los mismos datos sin unas familias ni lo que, sin ellas, sea imposible de conseguir. */
@@ -102,10 +105,34 @@ export function sinFamilias(datos, fuera) {
   };
 }
 
+/** Una partida guardada, con los nombres de ahora en lugar de los anteriores. */
+function renombrar(guardado, antes) {
+  const { hallados = [], probadas = [], compradas = {} } = guardado;
+  const ahora = (n) => antes.get(n) ?? n;
+  const alDia = (x) => (x.con ? { ...x, con: x.con.map(ahora) } : x);
+  return {
+    ...guardado,
+    hallados: hallados.map((h) => ({ ...alDia(h), nombre: ahora(h.nombre) })),
+    probadas: probadas.map((k) => clave(k.split(' + ').map(ahora))),
+    compradas: Object.fromEntries(Object.entries(compradas).map(([n, c]) => [ahora(n), alDia(c)])),
+  };
+}
+
+/**
+ * Lee una copia de la partida que viene de un archivo. Lanza un error si no lo es: puede ser cualquier cosa.
+ */
+export function leerCopia(datos, texto) {
+  const guardado = JSON.parse(texto);
+  if (!Object.hasOwn(DIFICULTADES, guardado.dificultad) || !Number.isInteger(guardado.pistas) || !guardado.hallados.length) {
+    throw new Error('No es una partida');
+  }
+  return new Partida(datos, guardado);
+}
+
 export class Partida {
   /** @param guardado lo que devolvió `exportar()`, o solo una parte; sin nada, se empieza de cero */
   constructor(datos, guardado) {
-    const { dificultad = 'medio', pistas = 0, hallados = [], probadas = [], compradas = {}, insignias = [], sin = null } = guardado ?? {};
+    const { dificultad = 'medio', pistas = 0, hallados = [], probadas = [], compradas = {}, insignias = [], sin = null } = renombrar(guardado ?? {}, datos.antes);
     this.sin = sin; // las familias con las que no se juega; null si aún no se ha elegido
     const todo = datos;
     datos = this.datos = sinFamilias(todo, sin ?? []);
@@ -218,6 +245,12 @@ export class Partida {
     return { ya: ya.size, luego: todos.size - ya.size };
   }
 
+  /** Si ya se ha intentado esa mezcla. No cuenta si ahora daría algo nuevo, por haber cambiado recetas.txt. */
+  probada(ingredientes) {
+    const resultado = this.resultado(ingredientes);
+    return this.probadas.has(clave(ingredientes)) && (resultado === null || this.hallados.has(resultado));
+  }
+
   /** Lo que da una mezcla, o null; solo se mira, no cuenta como probada. */
   resultado(ingredientes) {
     return this.datos.porMezcla.get(clave(ingredientes))?.resultado ?? null;
@@ -232,7 +265,7 @@ export class Partida {
     const k = clave(ingredientes);
     const resultado = this.resultado(ingredientes);
     const nuevo = resultado !== null && !this.hallados.has(resultado);
-    const repetida = !nuevo && this.probadas.has(k);
+    const repetida = this.probada(ingredientes);
     this.probadas.add(k);
     let trae = [];
     let insignia = null;

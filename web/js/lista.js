@@ -146,11 +146,15 @@ export function verFamilia(familia) {
   scrollTo(0, 0);
 }
 
-/** Marca en la lista lo que hay sobre la mesa y quita el «nuevo» de lo que ya se ha usado. */
+/** Marca en la lista lo que hay sobre la mesa y lo que ya se ha probado con ello, y quita el «nuevo» de lo ya usado. */
 export function marcarFichas() {
   for (const f of $('lista').querySelectorAll('.ficha')) {
-    f.classList.toggle('en-mesa', estado.mezcla.includes(f.dataset.nombre));
-    f.classList.toggle('reciente', estado.nuevos.has(f.dataset.nombre));
+    const { nombre } = f.dataset;
+    const probada = estado.partida.probada([...estado.mezcla, nombre]);
+    f.classList.toggle('en-mesa', estado.mezcla.includes(nombre));
+    f.classList.toggle('reciente', estado.nuevos.has(nombre));
+    f.classList.toggle('probada', probada);
+    f.ariaDescription = probada ? 'Ya probado' : null;
   }
 }
 

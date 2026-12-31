@@ -1,12 +1,12 @@
 // Las pistas: siluetas de lo que ya se puede descubrir y lo que se compra sobre cada una.
 import { $, crear, plural } from './dom.js';
-import { estado, guardar } from './estado.js';
-import { familiaDe, pieza } from './aspecto.js';
+import { estado, guardar, ponerseAlDia } from './estado.js';
+import { familiaDe, pieza, tonoDe } from './aspecto.js';
 import { pintarListaSinMover } from './lista.js';
 import { pintarMarcador } from './marcador.js';
 import { ponerEnMesa } from './mesa.js';
 import { preguntar } from './preferencias.js';
-import { colorSilueta, dibujoSilueta, fichaSilueta, siluetas } from './siluetas.js';
+import { dibujoSilueta, fichaSilueta, siluetas } from './siluetas.js';
 
 let objetivo = null; // la silueta elegida, si hay alguna
 let porConfirmar = null; // la pista que se ha pedido y espera un sí: 'ingrediente' o 'nombre'
@@ -46,7 +46,8 @@ function detalle(s) {
     $('detalle').querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
   };
   const gastar = (que) => {
-    partida.comprar(s.resultado, que);
+    ponerseAlDia();
+    estado.partida.comprar(s.resultado, que);
     guardar();
     pintarListaSinMover();
     confirmar(null);
@@ -64,7 +65,7 @@ function detalle(s) {
         ? pieza('span', n, { className: 'hueco' })
         : crear('span', { className: 'hueco vacio', textContent: '?' }))),
       crear('span', { className: 'signo', textContent: '=' }),
-      crear('span', { className: 'hueco salida', style: colorSilueta(s) }, dibujoSilueta(s), ...(s.nombre ? [s.resultado] : []))),
+      crear('span', { className: 'hueco salida', style: tonoDe(s.resultado) }, dibujoSilueta(s), ...(s.nombre ? [s.resultado] : []))),
     crear('p', {
       textContent: porConfirmar
         ? `¿Gastar 1 pista en ver ${porConfirmar === 'nombre' ? 'el nombre' : 'un ingrediente'}?`

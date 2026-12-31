@@ -6,7 +6,9 @@ import { createServer } from 'node:http';
 import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const WEB = fileURLToPath(new URL('../web/', import.meta.url));
+// Las pruebas sirven otra carpeta, ya preparada para publicar: esa va tal cual, sin la recarga.
+const { CARPETA } = process.env;
+const WEB = CARPETA ?? fileURLToPath(new URL('../web/', import.meta.url));
 const PUERTO = Number(process.env.PUERTO ?? 8080);
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -41,7 +43,7 @@ createServer(async (peticion, respuesta) => {
     const archivo = join(WEB, ruta.endsWith('/') ? `${ruta}index.html` : ruta);
     if (!archivo.startsWith(WEB) || archivo.includes(`${sep}.`)) throw new Error('fuera de web/');
     let cuerpo = await readFile(archivo);
-    if (extname(archivo) === '.html') cuerpo = cuerpo.toString().replace('</body>', `${recarga()}\n</body>`);
+    if (extname(archivo) === '.html' && !CARPETA) cuerpo = cuerpo.toString().replace('</body>', `${recarga()}\n</body>`);
     // no-cache: el navegador pregunta siempre, para no mezclar archivos viejos y nuevos.
     respuesta.writeHead(200, { 'Content-Type': TIPOS[extname(archivo)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
     respuesta.end(cuerpo);

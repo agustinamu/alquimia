@@ -3,11 +3,11 @@
 main { padding-block-end: 1.5rem; }
 .buscador { flex: 1; min-inline-size: 0; display: grid; align-items: center; }
 .buscador > * { grid-area: 1 / 1; }
-.buscador svg { margin-inline-start: 0.8rem; color: var(--suave); pointer-events: none; z-index: 1; }
+.buscador svg { margin-inline-start: 0.65rem; color: var(--suave); pointer-events: none; z-index: 1; }
 .buscador input {
   inline-size: 100%;
   min-block-size: 44px;
-  padding-inline: 2.6rem 0.8rem;
+  padding-inline: 2.2rem 0.4rem;
   border: 1px solid transparent;
   border-radius: 99rem;
   background: var(--ficha);
@@ -64,6 +64,8 @@ main { padding-block-end: 1.5rem; }
   font-size: 0.68rem;
   font-weight: 650;
 }
+/* Ya probada con lo que hay en la mesa: se puede tocar, pero no dará nada nuevo. */
+.ficha.probada { opacity: 0.35; }
 /* Al llegar con el teclado, la ficha no queda debajo del buscador ni de la mesa. */
 #lista .ficha { scroll-margin-block: 5rem 10rem; }
 .emoji { font-family: "Iconos", sans-serif; font-size: 1.9rem; line-height: 1.25; }

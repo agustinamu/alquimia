@@ -20,8 +20,8 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 @media (min-width: 46rem) and (min-height: 30rem) {
   dialog { margin: auto; border-radius: 1.2rem; max-block-size: calc(100dvh - 2rem); }
 }
-#reinicio, #premio, #llegada, #elemento, #secciones { inline-size: calc(100% - 2rem); max-inline-size: 24rem; margin: auto; padding: 1.2rem; border-radius: 1.2rem; }
-#reinicio h1, #premio h1, #llegada h1, #secciones h1 { margin-block-end: 0.5rem; }
+#reinicio, #recuperacion, #premio, #llegada, #elemento, #secciones { inline-size: calc(100% - 2rem); max-inline-size: 24rem; margin: auto; padding: 1.2rem; border-radius: 1.2rem; }
+#reinicio h1, #recuperacion h1, #premio h1, #llegada h1, #secciones h1 { margin-block-end: 0.5rem; }
 .fijo { position: sticky; inset-block-start: 0; z-index: 1; padding-block: 0.8rem 0.6rem; background: var(--fondo); }
 .cabecera { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; min-block-size: 44px; padding-inline-end: 3.25rem; }
 .cabecera form { position: absolute; inset: 0 0 auto auto; }
@@ -30,6 +30,7 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 .cabecera strong { color: var(--tinta); }
 .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-block-start: 0.9rem; }
 .acciones .boton { min-block-size: 44px; }
+.acciones [hidden] { display: none; }
 
 #detalle { margin-block-start: 0.7rem; color: var(--suave); }
 #detalle.pizarra { padding: 0.9rem 0.6rem; border-radius: 1.2rem; color: var(--tinta); text-align: center; }
@@ -143,7 +144,7 @@ dialog::backdrop { background: rgb(8 11 16 / 0.6); overflow: hidden; overscroll-
 #elemento-frase:not(:empty) { margin-block-start: 0.5rem; }
 #elemento-origen { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; }
 #elemento-origen p { flex-basis: 100%; }
-#elemento-origen .ficha { inline-size: 5.2rem; }
+#elemento-origen .ficha { inline-size: 5.2rem; box-shadow: inset 0 0 0 1.5px var(--color-familia); }
 /* Una interrogación por cada elemento que falta; de puntos, si aún no se puede hacer. */
 #elemento-incognitas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
 #elemento-incognitas i {

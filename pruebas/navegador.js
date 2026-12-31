@@ -2,11 +2,12 @@
 // que Node puede usar sin instalar nada. Si Chrome no está en un sitio habitual, se indica en la variable CHROME.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { appendFile, cp, mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { empaquetar } from '../herramientas/empaquetar.js';
 
 export const CHROME = [
   process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -31,9 +32,13 @@ const alDecir = (salida, patron) => new Promise((sigue, falla) => {
 });
 
 export async function abrirNavegador() {
+  // Se prueba una copia de web/ preparada como al publicar.
+  const web = await mkdtemp(join(tmpdir(), 'alquimia-web-'));
+  await cp(fileURLToPath(new URL('../web/', import.meta.url)), web, { recursive: true });
+  empaquetar(web);
   const puerto = await puertoLibre();
   const servidor = spawn(process.execPath, [fileURLToPath(new URL('../herramientas/servir.js', import.meta.url))],
-    { env: { ...process.env, PUERTO: puerto } });
+    { env: { ...process.env, PUERTO: puerto, CARPETA: web } });
   await alDecir(servidor.stdout, /http/);
   const origen = `http://localhost:${puerto}/`;
 
@@ -114,13 +119,25 @@ export async function abrirNavegador() {
       await pausa(100);
     },
 
+    /** Publica otra versión, con un cambio en un archivo; `aMedias`, sin que su huella esté aún al día. */
+    async publicar({ aMedias = false } = {}) {
+      const cambiar = () => appendFile(join(web, 'css/base.css'), '/* otra versión */\n');
+      await cambiar();
+      empaquetar(web);
+      if (aMedias) await cambiar();
+    },
+    terminarDePublicar: () => empaquetar(web),
+
+    /** El servidor acepta las conexiones, pero no contesta: como un móvil con mala cobertura. */
+    colgarServidor: () => servidor.kill('SIGSTOP'),
+    descolgarServidor: () => servidor.kill('SIGCONT'),
     pararServidor: () => new Promise((sigue) => { servidor.once('exit', sigue).kill(); }),
 
     async cerrar() {
       canal.close();
       servidor.kill();
       await new Promise((sigue) => { chrome.once('exit', sigue).kill(); });
-      await rm(perfil, { recursive: true, force: true, maxRetries: 5 });
+      for (const carpeta of [perfil, web]) await rm(carpeta, { recursive: true, force: true, maxRetries: 5 });
     },
   };
 }

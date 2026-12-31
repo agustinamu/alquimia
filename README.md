@@ -30,21 +30,23 @@ Dependabot vigila cada semana las acciones y los paquetes; hoy no hay ningún pa
 | Color y emblema de cada familia, e iconos | `web/js/aspecto.js` |
 | Colores generales y letra | `web/css/base.css` |
 | Pantallas anchas o móvil tumbado | `web/css/disposicion.css` |
-| La partida guardada | `web/js/estado.js` |
-| Uso sin conexión | `web/sw.js` |
-| Actualizarse solo, sin perder lo que hay en pantalla | `web/js/version.js`; el número lo pone cada publicación en `web/version.txt` |
+| La partida guardada, también con dos ventanas abiertas | `web/js/estado.js` |
+| Guardar y recuperar una copia en un archivo | `web/js/copia.js` |
+| Abrir al momento y sin conexión | `web/sw.js`; la lista de archivos la pone `herramientas/empaquetar.js` al publicar |
+| Actualizarse solo, sin perder lo que hay en pantalla | `web/js/version.js` |
 | Instalarlo como app: invitación y guía | `web/js/instalar.js`; los pasos, en `web/index.html` |
-| Pruebas | `pruebas/`; las que juegan en un navegador, en `pantalla.test.js` |
+| Pruebas | `pruebas/`; las que juegan en un navegador, en `pantalla.test.js` y `version.test.js` |
 
 ## Recetas para cambios habituales
 
 - **Añadir un elemento:** una línea en `recetas.txt` y `npm test`. Si el emoji es nuevo, `npm run fuentes`.
 - **Usar una foto o un dibujo:** guardarlo en `web/iconos/propios/` y poner su nombre en lugar del emoji.
-- **Añadir un archivo a `web/`:** apuntarlo en `ARCHIVOS` de `web/sw.js`; `npm test` avisa si falta.
+- **Cambiar un nombre:** apuntar el anterior, `🍕 Pizza (antes Torta) = ...`; si no, quien lo tenía lo pierde.
 
 ## A tener en cuenta
 
-- Los descubrimientos se guardan **por el nombre del elemento**: si se renombra uno, quien lo tenía lo pierde.
+- El juego publicado se abre desde una **copia completa** de su versión; al publicar otra, se baja aparte y se recarga solo.
+  Si algo cambiara los archivos por el camino (un optimizador, por ejemplo), no se actualizaría: `sw.js` comprueba su huella.
 - El navegador guarda la partida **por dirección**: al cambiar de dirección o de puerto se empieza de cero.
 - `reglas.js` no toca la pantalla; así se prueba sin navegador.
 

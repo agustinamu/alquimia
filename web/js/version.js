@@ -1,27 +1,29 @@
-// Al abrirse, el juego ya trae lo último. Pero puede quedarse días abierto: mientras está en pantalla se mira
-// cada poco si se ha publicado otra versión y, si es así, se recarga y se deja todo como estaba.
+// El juego se abre desde su copia (sw.js). Mientras está en pantalla se mira cada poco si se ha publicado otra
+// versión: se baja aparte y, cuando está entera, se recarga y se deja todo como estaba.
 import { estado } from './estado.js';
 import { filtros, pintarLista } from './lista.js';
 import { fotoMesa, reponerMesa } from './mesa.js';
 
 const CADA = 20_000; // milisegundos
 const FOTO = 'alquimia:foto';
-const ANTERIOR = 'alquimia:version-anterior';
 
-// version.txt lo escribe cada publicación (.github/workflows/deploy.yml). Sin conexión llega la copia: la misma.
-const publicada = () => fetch('version.txt', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-const abierta = publicada();
+const trabajador = navigator.serviceWorker; // no lo hay sin https
+const registro = trabajador?.register('sw.js');
+let conCopia = Boolean(trabajador?.controller); // en la primera visita aún no hay copia
 let otra = false; // hay otra versión esperando
 let dedos = 0; // los que tocan la pantalla
 
+trabajador?.addEventListener('controllerchange', () => {
+  otra = conCopia;
+  conCopia = true;
+  recargar();
+});
+
 async function mirar() {
   if (document.hidden) return;
-  const [esta, ultima] = await Promise.all([abierta, publicada()]);
-  // Mientras se extiende una publicación, algún servidor aún puede dar la anterior: a esa no se vuelve.
-  if (!esta || !ultima || esta === ultima || ultima === sessionStorage.getItem(ANTERIOR)) return;
-  sessionStorage.setItem(ANTERIOR, esta);
-  otra = true;
-  recargar();
+  try {
+    await (await registro)?.update();
+  } catch { /* sin conexión, o una publicación a medias: ya se mirará otra vez */ }
 }
 
 /** Recarga si hay otra versión; con un dedo puesto, escribiendo o con una ventana abierta, espera a que se acabe. */

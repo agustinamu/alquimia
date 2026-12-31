@@ -171,6 +171,9 @@
       <legend>Juego</legend>
       <button type="button" id="abrir-secciones"><span><strong>Elegir secciones</strong><small>Añade o quita secciones sin perder lo que tienes.</small></span></button>
       <button type="button" id="instalar" hidden><span><strong>Instalar como app</strong><small>Con su icono, a pantalla completa y sin conexión.</small></span></button>
+      <button type="button" id="guardar-copia"><span><strong>Guardar copia</strong><small>Un archivo con tu partida, para otro móvil o por si acaso.</small></span></button>
+      <button type="button" id="recuperar-copia"><span><strong>Recuperar copia</strong><small>Sigue con la partida de un archivo guardado.</small></span></button>
+      <input type="file" id="archivo-copia" hidden>
       <button type="button" id="abrir-reinicio"><span><strong>Empezar de cero</strong><small>Borra tus descubrimientos y pistas.</small></span></button>
     </fieldset>
     <p class="nota"><a href="https://ekain.amutxastegi.com/">← Más juegos en Ekain</a></p>
@@ -203,6 +206,15 @@
     <form method="dialog">
       <div id="casillas" class="opciones"></div>
       <div class="acciones"><button class="boton principal" value="si" autofocus>Jugar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="recuperacion" aria-labelledby="recuperacion-titulo" aria-describedby="recuperacion-texto">
+    <h1 id="recuperacion-titulo"></h1>
+    <p id="recuperacion-texto"></p>
+    <form method="dialog" class="acciones">
+      <button class="boton" value="no" autofocus>Cerrar</button>
+      <button id="recuperar" class="boton principal" value="si">Recuperar</button>
     </form>
   </dialog>
 

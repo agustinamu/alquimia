@@ -33,6 +33,30 @@ test('combinar no depende del orden y solo premia lo nuevo', () => {
   assert.equal(p.combinar(['Nube', 'Fuego', 'Nube']).resultado, 'Tormenta');
 });
 
+test('al cambiar un nombre se apunta el anterior, y nadie pierde lo que tenía', () => {
+  const texto = '# Básicos\n💧 Agua\n🔥 Fuego\n# Clima\n♨️ Vapor = Agua + Fuego\n☁️ Nube = Vapor + Agua\n🌧️ Lluvia = Nube + Vapor\n';
+  const antes = new Partida(leerRecetas(texto));
+  antes.combinar(['Agua', 'Fuego']);
+  antes.combinar(['Vapor', 'Agua']);
+  antes.combinar(['Vapor', 'Vapor']);
+  antes.comprar('Lluvia', 'ingrediente');
+  const otro = leerRecetas(texto.replaceAll('Vapor', 'Zumo').replace('Zumo =', 'Zumo (antes Vapor) =').replace('Lluvia =', 'Chubasco (antes Lluvia) ='));
+  const p = new Partida(otro, JSON.parse(JSON.stringify(antes.exportar())));
+  assert.deepEqual([...p.hallados.keys()], ['Agua', 'Fuego', 'Zumo', 'Nube']);
+  assert.deepEqual(p.origen('Nube'), ['Zumo', 'Agua']);
+  assert.ok(p.probada(['Zumo', 'Zumo']) && p.probada(['Agua', 'Zumo']));
+  assert.equal(p.siluetas()[0].resultado, 'Chubasco');
+  assert.equal(p.siluetas()[0].vistos, 1);
+  assert.equal(p.pistas, antes.pistas);
+  assert.throws(() => leerRecetas(texto.replace('Vapor =', 'Vapor (antes Agua) =')), /«Agua» no puede ser un nombre anterior/);
+});
+
+test('una mezcla probada deja de contar si ahora daría algo nuevo', () => {
+  const p = new Partida(mini, { probadas: ['Agua + Agua', 'Agua + Fuego'] });
+  assert.ok(p.probada(['Agua', 'Agua']));
+  assert.ok(!p.probada(['Fuego', 'Agua']));
+});
+
 test('un elemento es útil mientras quede algo por hacer con él', () => {
   const p = new Partida(mini);
   p.combinar(['Agua', 'Fuego']);
