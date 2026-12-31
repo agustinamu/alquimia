@@ -198,7 +198,7 @@ metano.svg Metano = Vaca + Aire
 energia.svg Energía = Fuego + Fuego | Fuego + Aire
 🗜️ Presión = Montaña + Montaña | Montaña + Piedra
 gravedad.svg Gravedad = Piedra + Piedra | La Tierra + Luna | Espacio-tiempo + Planeta | Espacio-tiempo + Estrella
-campo-magnetico.svg Campo magnético = Tierra + Imán | La Tierra + Imán | Planeta + Imán
+campo-magnetico.svg Campo magnético = La Tierra + Imán | Planeta + Imán
 🧬 Vida = Mar + Energía | Mar + Rayo
 ⌛ Tiempo = Día + Noche
 ❤️ Amor = Humano + Humano
@@ -465,7 +465,7 @@ carro.svg Carro = Rueda + Madera | Rueda + Caballo
 ⚙️ Motor = Acero + Energía | Acero + Vapor | Acero + Petróleo
 🚗 Coche = Motor + Rueda + Acero | Motor + Carro + Acero
 🏍️ Moto = Motor + Bicicleta
-🚂 Tren = Vapor + Carro | Vapor + Rueda | Acero + Coche
+🚂 Tren = Vapor + Carro | Vapor + Rueda
 ✈️ Avión = Motor + Pájaro | Motor + Cielo
 🚁 Helicóptero = Motor + Viento
 🚀 Cohete = Motor + Petróleo + Oxígeno
@@ -537,7 +537,7 @@ hombre-lobo.svg Hombre lobo = Humano + Luna llena
 💀 Esqueleto = Humano + Tiempo
 🧟 Zombi = Esqueleto + Vida
 momia.svg Momia = Humano + Pirámide | Esqueleto + Pirámide
-frankenstein.svg Frankenstein = Científico + Rayo
+frankenstein.svg Monstruo de Frankenstein (antes Frankenstein) = Científico + Rayo
 
 # Secretos
 julio-verne.svg Julio Verne = Submarino + Escritor  // Escritor de «Veinte mil leguas de viaje submarino».
