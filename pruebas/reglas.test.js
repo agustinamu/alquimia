@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leerRecetas, Partida } from '../web/js/reglas.js';
+import { INGREDIENTES, leerRecetas, Partida } from '../web/js/reglas.js';
 
 const mini = leerRecetas(`
 # Básicos
@@ -94,26 +94,38 @@ test('de cada elemento se sabe cómo se creó y cuánto puede dar aún', () => {
   assert.deepEqual(p.porSalir('Agua'), { ya: 0, luego: 0 });
 });
 
-test('una familia opcional se puede quitar, y vuelve con lo que se tenía', () => {
+test('se juega con unos temas, con lo justo de los demás, y al volver a todos no se pierde nada', () => {
   const datos = leerRecetas(`
 # Básicos
 💧 Agua
 🔥 Fuego
-# Comida (opcional)
+# Comida (tema: Comida)
 🍲 Sopa = Agua + Fuego
-# Lugares
+🍞 Pan = Fuego + Fuego
+# Lugares (tema: Ciudad)
 🏠 Casa = Agua + Agua
 🍽️ Bar = Casa + Sopa
+# Secretos
+🎩 Mago = Sopa + Agua
+🐇 Conejo = Pan + Agua
 `);
+  assert.deepEqual([...datos.temas], [['Comida', ['Comida']], ['Ciudad', ['Lugares']]]);
   const p = new Partida(datos);
   assert.equal(p.sin, null);
-  p.combinar(['Agua', 'Fuego']);
+  p.combinar(['Fuego', 'Fuego']);
   const sin = new Partida(datos, { ...p.exportar(), sin: ['Comida'] });
-  assert.deepEqual([...sin.datos.elementos.keys()], ['Agua', 'Fuego', 'Casa']); // sin Sopa no hay Bar
-  assert.equal(sin.combinar(['Agua', 'Fuego']).resultado, null);
-  assert.equal(sin.combinar(['Agua', 'Agua']).insignia, 'Lugares');
+  // La sopa hace falta para el bar; el pan, para nada, y sin él no hay conejo.
+  assert.deepEqual([...sin.datos.elementos.keys()], ['Agua', 'Fuego', 'Sopa', 'Casa', 'Bar', 'Mago']);
+  assert.deepEqual(sin.avance(''), { hallados: 0, total: 2 }); // lo prestado no cuenta
+  assert.deepEqual(sin.avance(INGREDIENTES), { hallados: 2, total: 3 });
+  assert.equal(sin.combinar(['Fuego', 'Fuego']).resultado, null);
+  assert.deepEqual(sin.siluetas().map((s) => s.resultado).sort(), ['Casa', 'Sopa']);
+  assert.equal(sin.combinar(['Agua', 'Fuego']).insignia, null); // ni da insignia
+  sin.combinar(['Agua', 'Agua']);
+  assert.equal(sin.combinar(['Casa', 'Sopa']).insignia, 'Lugares');
+  assert.ok(sin.completa);
   const con = new Partida(datos, { ...sin.exportar(), sin: [] });
-  assert.ok(con.hallados.has('Sopa') && con.hallados.has('Casa'));
+  assert.ok(['Pan', 'Sopa', 'Bar'].every((n) => con.hallados.has(n)));
   assert.deepEqual([...con.insignias].sort(), ['Comida', 'Lugares']);
   assert.throws(() => leerRecetas('# A (rara)\n🅰️ A'), /no se entiende la nota «rara»/);
 });

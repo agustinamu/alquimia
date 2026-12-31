@@ -1,6 +1,6 @@
 # Alquimia
 
-Juego familiar de combinar elementos para descubrir otros: 456 elementos y mezclas de 2 o 3.
+Juego familiar de combinar elementos para descubrir otros: 472 elementos y mezclas de 2 o 3.
 Se juega en https://ekain.amutxastegi.com/alquimia/ y desde ahí se puede instalar en el móvil.
 Es una web sin dependencias ni compilación. Funciona sin conexión y cada dispositivo guarda su partida.
 
@@ -22,7 +22,7 @@ Dependabot vigila cada semana las acciones y los paquetes; hoy no hay ningún pa
 | Reglas, dificultad y reparto de pistas | `web/js/reglas.js` |
 | Mezclar y ver el resultado | `web/js/mesa.js`, `web/css/mesa.css` |
 | Lista, buscador y filtros | `web/js/lista.js`, `web/css/lista.css`; los filtros se eligen en su ventana |
-| Pistas, familias y ajustes | `web/js/pistas.js`, `familias.js` y `ajustes.js`, `web/css/ventanas.css` |
+| Pistas, familias, temas y ajustes | `web/js/pistas.js`, `familias.js`, `temas.js` y `ajustes.js`, `web/css/ventanas.css` |
 | Lo que recuerda cada dispositivo: tema, filtros y orden de la lista, y preguntar antes de gastar pistas | `web/js/preferencias.js` |
 | Siluetas de lo que falta (lista y pistas) | `web/js/siluetas.js`; los tonos, en `web/css/base.css` |
 | Ventanita de un elemento (pulsación larga) | `web/js/elemento.js`, `web/css/ventanas.css` |

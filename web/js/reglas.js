@@ -13,6 +13,9 @@ export const PISTAS_POR_INSIGNIA = 10;
 // Lo de esta familia de recetas.txt se puede crear, pero el juego no dice que existe hasta que se encuentra.
 export const SECRETOS = 'Secretos';
 
+// Donde se junta lo de otros temas que hace falta para los elegidos: se usa igual, pero no cuenta para el total.
+export const INGREDIENTES = 'Ingredientes';
+
 const clave = (ingredientes) => [...ingredientes].sort().join(' + ');
 
 /** Todo lo que se puede llegar a tener partiendo de unos elementos. */
@@ -30,7 +33,7 @@ export function leerRecetas(texto) {
   const elementos = new Map(); // nombre -> { nombre, emoji, familia, frase }
   const familias = [];
   const antes = new Map(); // nombre anterior -> nombre de ahora
-  const opcionales = []; // las familias con las que se puede jugar o no
+  const temas = new Map(); // tema -> sus familias: con cuáles se juega se elige al empezar
   const todas = []; // { con: [ingredientes], resultado, linea }
   const errores = [];
   let familia = null;
@@ -41,7 +44,8 @@ export function leerRecetas(texto) {
     if (linea.startsWith('#')) {
       const [, nombre, nota] = linea.match(/^#\s*(.*?)\s*(?:\((.*)\))?$/);
       familia = nombre;
-      if (nota === 'opcional') opcionales.push(familia);
+      const [, tema] = nota?.match(/^tema: (.+)$/) ?? [];
+      if (tema) temas.set(tema, [...(temas.get(tema) ?? []), familia]);
       else if (nota !== undefined) errores.push(`Línea ${i + 1}: no se entiende la nota «${nota}»`);
       if (familia !== SECRETOS && !familias.includes(familia)) familias.push(familia);
       return;
@@ -91,20 +95,46 @@ export function leerRecetas(texto) {
   }
 
   if (errores.length) throw new Error(errores.join('\n'));
-  return { elementos, familias, recetas, porMezcla, iniciales, opcionales, antes };
+  return { elementos, familias, recetas, porMezcla, iniciales, temas, antes };
 }
 
-/** Los mismos datos sin unas familias ni lo que, sin ellas, sea imposible de conseguir. */
-export function sinFamilias(datos, fuera) {
-  if (!fuera.length) return datos;
-  const queda = (n) => !fuera.includes(datos.elementos.get(n).familia);
-  const todas = new Set([...datos.recetas, ...[...datos.porMezcla.values()].flat()]);
-  const posibles = alcanzables([...todas].filter((r) => queda(r.resultado)), datos.iniciales);
+/** Lo que se necesita para conseguir unos elementos: ellos y, de los demás, los menos posibles. */
+function necesarios({ recetas, iniciales }, metas) {
+  const caminos = new Map(iniciales.map((n) => [n, new Set([n])])); // elemento -> por dónde se llega antes a él
+  for (let cambia = true; cambia;) {
+    cambia = false;
+    for (const { con, resultado } of recetas) {
+      if (!con.every((x) => caminos.has(x))) continue;
+      const camino = new Set(con.flatMap((x) => [...caminos.get(x)])).add(resultado);
+      if (camino.size >= (caminos.get(resultado)?.size ?? Infinity)) continue;
+      caminos.set(resultado, camino);
+      cambia = true;
+    }
+  }
+  let juntos = new Set([...iniciales, ...[...metas].flatMap((n) => [...caminos.get(n)])]);
+  // Entre todos sobran algunos: se quita cada uno sin el que se siga llegando a todo.
+  for (const n of [...juntos].reverse()) {
+    if (metas.has(n) || iniciales.includes(n)) continue;
+    const sinEl = alcanzables(recetas.filter((r) => r.resultado !== n && juntos.has(r.resultado)), iniciales);
+    if ([...metas].every((m) => sinEl.has(m))) juntos = sinEl;
+  }
+  return juntos;
+}
+
+/** Los mismos datos sin unos temas. Lo que haga falta de ellos se queda, en la familia INGREDIENTES. */
+export function sinTemas(datos, fuera) {
+  const familias = [...datos.temas].filter(([t]) => !fuera.includes(t)).flatMap(([, suyas]) => suyas);
+  if (!familias.length || ![...datos.temas.keys()].some((t) => fuera.includes(t))) return datos;
+  const propios = [...datos.elementos.values()].filter((e) => familias.includes(e.familia)).map((e) => e.nombre);
+  const quedan = necesarios(datos, new Set(propios));
+  const deSecretos = [...datos.porMezcla.values()].flat().filter((r) => datos.elementos.get(r.resultado).familia === SECRETOS);
+  const posibles = alcanzables(deSecretos, quedan);
   const vale = (r) => [r.resultado, ...r.con].every((n) => posibles.has(n));
+  const enSuSitio = (e) => (familias.includes(e.familia) || e.familia === SECRETOS ? e : { ...e, familia: INGREDIENTES });
   return {
     ...datos,
-    elementos: new Map([...datos.elementos].filter(([n]) => posibles.has(n))),
-    familias: datos.familias.filter((f) => !fuera.includes(f)),
+    elementos: new Map([...datos.elementos].filter(([n]) => posibles.has(n)).map(([n, e]) => [n, enSuSitio(e)])),
+    familias: [...datos.familias.filter((f) => familias.includes(f)), INGREDIENTES],
     recetas: datos.recetas.filter(vale),
     porMezcla: new Map([...datos.porMezcla].map(([k, rs]) => [k, rs.filter(vale)]).filter(([, rs]) => rs.length)),
   };
@@ -138,10 +168,10 @@ export class Partida {
   /** @param guardado lo que devolvió `exportar()`, o solo una parte; sin nada, se empieza de cero */
   constructor(datos, guardado) {
     const { dificultad = 'medio', pistas = 0, hallados = [], probadas = [], compradas = {}, insignias = [], sin = null } = renombrar(guardado ?? {}, datos.antes);
-    this.sin = sin; // las familias con las que no se juega; null si aún no se ha elegido
+    this.sin = sin; // los temas con los que no se juega; null si aún no se ha elegido
     const todo = datos;
-    datos = this.datos = sinFamilias(todo, sin ?? []);
-    // Lo ganado en las familias que ahora no se juegan se guarda por si vuelven.
+    datos = this.datos = sinTemas(todo, sin ?? []);
+    // Lo ganado en los temas que ahora no se juegan se guarda por si vuelven.
     this.apartado = {
       hallados: hallados.filter((h) => todo.elementos.has(h.nombre) && !datos.elementos.has(h.nombre)),
       insignias: insignias.filter((f) => todo.familias.includes(f) && !datos.familias.includes(f)),
@@ -192,10 +222,10 @@ export class Partida {
   /** Los secretos encontrados. */
   get secretos() { return [...this.hallados.keys()].filter((n) => this.esSecreto(n)); }
 
-  /** Familias con insignia: todas menos las que se tienen completas desde el principio. */
+  /** Familias con insignia: todas menos la de lo prestado y las que se tienen completas desde el principio. */
   get premiables() {
     const { familias, elementos, iniciales } = this.datos;
-    return familias.filter((f) => [...elementos.values()].some((e) => e.familia === f && !iniciales.includes(e.nombre)));
+    return familias.filter((f) => f !== INGREDIENTES && [...elementos.values()].some((e) => e.familia === f && !iniciales.includes(e.nombre)));
   }
 
   /** Lo descubierto de cada familia, sin los secretos: Map familia -> { hallados, total } */
@@ -210,11 +240,13 @@ export class Partida {
     return cuenta;
   }
 
-  /** Lo descubierto de una familia o, con '', de todo: { hallados, total } */
+  /** Lo descubierto de una familia o, con '', de todo menos lo prestado: { hallados, total } */
   avance(familia) {
-    if (familia) return this.progreso().get(familia);
-    const secretos = [...this.datos.elementos.keys()].filter((n) => this.esSecreto(n)).length;
-    return { hallados: this.hallados.size - this.secretos.length, total: this.datos.elementos.size - secretos };
+    const progreso = this.progreso();
+    if (familia) return progreso.get(familia);
+    progreso.delete(INGREDIENTES);
+    const suma = (que) => [...progreso.values()].reduce((s, c) => s + c[que], 0);
+    return { hallados: suma('hallados'), total: suma('total') };
   }
 
   /** Una familia se abre al descubrir su primer elemento. */

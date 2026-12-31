@@ -12,6 +12,7 @@ export const FAMILIAS = {
   'Ideas': { tono: 320, emblema: 'Amor' },
   'Plantas y hongos': { tono: 145, emblema: 'Girasol' },
   'Animales y microbios': { tono: 60, emblema: 'León' },
+  'Prehistoria': { tono: 200, emblema: 'Tiranosaurio' },
   'Personas': { tono: 350, emblema: 'Astronauta' },
   'Comida': { tono: 28, emblema: 'Pizza' },
   'Objetos': { tono: 255, emblema: 'Reloj' },
@@ -21,9 +22,11 @@ export const FAMILIAS = {
   'Mitos': { tono: 122, emblema: 'Fénix' },
   'Monstruos': { tono: 15, emblema: 'Dragón' },
   'Secretos': { tono: 300 },
+  'Ingredientes': { tono: 335, emblema: 'Agua' }, // lo prestado de otros temas
 };
 
-export const familiaDe = (nombre) => estado.datos.elementos.get(nombre).familia;
+// La de la partida: lo prestado de otros temas va en «Ingredientes».
+export const familiaDe = (nombre) => estado.partida.datos.elementos.get(nombre).familia;
 
 // A una familia nueva sin color se le da uno según su posición; el ángulo áureo los separa entre sí.
 export const tono = (familia) =>

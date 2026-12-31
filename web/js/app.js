@@ -5,7 +5,7 @@ import { invitar } from './instalar.js';
 import { empezarLista } from './lista.js';
 import { pintarMarcador } from './marcador.js';
 import { pintarMesa } from './mesa.js';
-import { abrirSecciones } from './secciones.js';
+import { abrirTemas } from './temas.js';
 import './familias.js';
 import './pistas.js';
 import './elemento.js';
@@ -20,7 +20,7 @@ try {
   empezarLista();
   retomar();
   invitar();
-  if (!estado.partida.sin) abrirSecciones(); // partida nueva
+  if (!estado.partida.sin) abrirTemas(); // partida nueva
 } catch (error) {
   $('lista').replaceChildren(crear('pre', { className: 'error', textContent: error.message }));
   if (estado.datos && !estado.partida) { // la partida no se puede leer: se ofrece otra

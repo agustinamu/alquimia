@@ -169,7 +169,7 @@
     </fieldset>
     <fieldset class="opciones">
       <legend>Juego</legend>
-      <button type="button" id="abrir-secciones"><span><strong>Elegir secciones</strong><small>Añade o quita secciones sin perder lo que tienes.</small></span></button>
+      <button type="button" id="abrir-temas"><span><strong>Elegir temas</strong><small>Añade o quita temas sin perder lo que tienes.</small></span></button>
       <button type="button" id="instalar" hidden><span><strong>Instalar como app</strong><small>Con su icono, a pantalla completa y sin conexión.</small></span></button>
       <button type="button" id="guardar-copia"><span><strong>Guardar copia</strong><small>Un archivo con tu partida, para otro móvil o por si acaso.</small></span></button>
       <button type="button" id="recuperar-copia"><span><strong>Recuperar copia</strong><small>Sigue con la partida de un archivo guardado.</small></span></button>
@@ -200,12 +200,16 @@
     <p class="nota" data-en="iphone">La app instalada puede empezar con una partida nueva.</p>
   </dialog>
 
-  <dialog id="secciones" aria-labelledby="secciones-titulo" aria-describedby="secciones-texto">
-    <h1 id="secciones-titulo">¿Con qué quieres jugar?</h1>
-    <p id="secciones-texto">Desmarca lo que no te interese. Puedes cambiarlo en Ajustes.</p>
+  <dialog id="elegir-temas" aria-labelledby="temas-titulo" aria-describedby="temas-texto">
+    <h1 id="temas-titulo">¿Con qué quieres jugar?</h1>
+    <p id="temas-texto">Elige tus temas. Puedes cambiarlos en Ajustes sin perder nada.</p>
     <form method="dialog">
       <div id="casillas" class="opciones"></div>
-      <div class="acciones"><button class="boton principal" value="si" autofocus>Jugar</button></div>
+      <p id="temas-cuenta" class="nota" role="status"></p>
+      <div class="acciones">
+        <button type="button" id="temas-todos" class="boton"></button>
+        <button class="boton principal" value="si" autofocus>Jugar</button>
+      </div>
     </form>
   </dialog>
 

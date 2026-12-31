@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { FAMILIAS } from '../web/js/aspecto.js';
-import { alcanzables, leerRecetas, Partida, SECRETOS, sinFamilias } from '../web/js/reglas.js';
+import { alcanzables, INGREDIENTES, leerRecetas, Partida, SECRETOS } from '../web/js/reglas.js';
 
 const reales = () => leerRecetas(readFileSync(new URL('../web/datos/recetas.txt', import.meta.url), 'utf8'));
 
@@ -23,20 +23,16 @@ test('recetas.txt no tiene erratas ni emojis repetidos', () => {
   console.log(`${datos.elementos.size} elementos, ${datos.recetas.length} recetas (${triples} de 3)`);
 });
 
-test('quitando cualquier grupo de secciones se puede completar el juego', () => {
+test('con cualquier grupo de temas se puede completar el juego, sin perder nada de ellos', () => {
   const datos = reales();
-  const { opcionales } = datos;
-  for (let i = 0; i < 2 ** opcionales.length; i++) {
-    const sin = opcionales.filter((_, bit) => i & (1 << bit));
-    const p = new Partida(datos, { sin });
-    const quedan = sinFamilias(datos, sin);
-    assert.ok(quedan.elementos.has('Humano'));
-    // Ninguna de las que quedan se vacía, y cada una que se quita arrastra pocos elementos de las demás.
-    const antes = new Partida(datos).progreso();
-    const perdidos = [...p.progreso()].map(([f, c]) => { assert.ok(c.total > 0, f); return antes.get(f).total - c.total; });
-    assert.ok(perdidos.reduce((a, b) => a + b, 0) <= 6 * sin.length, `sin ${sin}`);
+  const temas = [...datos.temas.keys()];
+  const antes = new Partida(datos).progreso();
+  for (let i = 1; i < 2 ** temas.length; i++) {
+    const con = temas.filter((_, bit) => i & (1 << bit));
+    const p = new Partida(datos, { sin: temas.filter((t) => !con.includes(t)) });
+    for (const f of con.flatMap((t) => datos.temas.get(t))) assert.equal(p.avance(f).total, antes.get(f).total, `${f} con ${con}`);
     const alcanza = alcanzables(p.datos.recetas, p.datos.iniciales);
-    for (const e of p.datos.elementos.values()) assert.ok(e.familia === SECRETOS || alcanza.has(e.nombre), `${e.nombre} sin ${sin}`);
+    for (const e of p.datos.elementos.values()) assert.ok(e.familia === SECRETOS || alcanza.has(e.nombre), `${e.nombre} con ${con}`);
   }
 });
 
@@ -62,9 +58,9 @@ test('las siluetas son todo lo que se puede crear, y siguiéndolas se completa e
 
 test('cada familia tiene color propio y un emblema que es suyo', () => {
   const { familias, elementos } = reales();
-  assert.deepEqual(Object.keys(FAMILIAS).sort(), [...familias, SECRETOS].sort());
+  assert.deepEqual(Object.keys(FAMILIAS).sort(), [...familias, SECRETOS, INGREDIENTES].sort());
   for (const f of familias) assert.equal(elementos.get(FAMILIAS[f].emblema)?.familia, f, `emblema de ${f}`);
-  assert.equal(new Set(Object.values(FAMILIAS).map((f) => f.tono)).size, familias.length + 1);
+  assert.equal(new Set(Object.values(FAMILIAS).map((f) => f.tono)).size, familias.length + 2);
 });
 
 test('la vida sigue el orden de la evolución: sin cada paso no se llega a Humano', () => {
@@ -77,7 +73,7 @@ test('la vida sigue el orden de la evolución: sin cada paso no se llega a Human
 
 test('Vida no se mezcla con nada que ya esté vivo', () => {
   const { recetas, elementos } = reales();
-  const vivos = ['Plantas y hongos', 'Animales y microbios', 'Personas'];
+  const vivos = ['Plantas y hongos', 'Animales y microbios', 'Prehistoria', 'Personas'];
   const malas = recetas.filter((r) => r.con.includes('Vida') && r.con.some((n) => vivos.includes(elementos.get(n).familia)));
   assert.deepEqual(malas.map((r) => `${r.con.join(' + ')} = ${r.resultado}`), []);
 });

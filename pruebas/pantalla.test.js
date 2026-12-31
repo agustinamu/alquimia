@@ -84,32 +84,42 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await texto('#aviso'), 'Ya la probaste: salen Vaca, Oveja y Caballo.');
   });
 
-  test('al empezar se eligen las secciones, y en Ajustes se cambian sin perder nada', async () => {
+  test('al empezar se eligen los temas, y en Ajustes se cambian sin perder nada', async () => {
     await jugar({ sin: null, tengo: ['Dragón', 'Vapor'] });
-    assert.deepEqual(await abiertas(), ['secciones']);
-    assert.deepEqual(await textos('#casillas strong'), datos.opcionales);
-    const elegir = async (...cuales) => {
-      for (const f of cuales) await pulsar(`#casillas input[value="${f}"]`);
+    assert.deepEqual(await abiertas(), ['elegir-temas']);
+    assert.deepEqual(await textos('#casillas strong'), [...datos.temas.keys()]);
+    assert.equal(await texto('#temas-cuenta'), `El juego entero: ${TOTAL} elementos.`);
+    const jugarCon = async () => {
       await n.enPagina(() => { window.vieja = true; });
-      await pulsar('#secciones button');
+      await pulsar('#elegir-temas .principal');
       await n.hasta(() => !window.vieja && document.querySelector('.ficha'));
     };
-    await elegir('Monstruos', 'Comida');
+    await pulsar('#temas-todos'); // los quita
+    assert.ok(await n.enPagina(() => document.querySelector('#elegir-temas .principal').disabled));
+    await pulsar('#casillas input[value="Espacio"]');
+    const p = new Partida(datos, { sin: [...datos.temas.keys()].filter((t) => t !== 'Espacio') });
+    const prestados = p.avance('Ingredientes').total;
+    assert.equal(await texto('#temas-cuenta'), `${p.avance('').total} elementos por descubrir, con la ayuda de ${prestados} ingredientes de otros temas.`);
+    await jugarCon();
     assert.deepEqual(await abiertas(), []);
-    const quedan = new Partida(datos, { sin: ['Monstruos', 'Comida'] }).avance('').total;
-    assert.ok(quedan < TOTAL);
-    assert.equal(await texto('#marcador'), `5/${quedan}`);
-    assert.doesNotMatch(await texto('#lista'), /Monstruos/);
+    assert.equal(await texto('#marcador'), `0/${p.avance('').total}`);
+    assert.match((await textos('#lista h2')).join(), new RegExp(`^Ingredientes 5/${prestados}`));
+    await mezclar('Vapor', 'Aire');
+    assert.match(await texto('#aviso'), new RegExp(`Nube · Ingredientes 6/${prestados}`));
+    await pulsar('#abrir-familias');
+    assert.equal(await texto('#cuenta-insignias'), '0 de 1');
+    await pulsar('#familias .cerrar');
     await pulsar('#abrir-ajustes');
-    await pulsar('#abrir-secciones');
-    assert.equal(await cuantos('#casillas input:not(:checked)'), 2);
-    await elegir('Monstruos', 'Comida');
-    assert.equal(await texto('#marcador'), `6/${TOTAL}`);
+    await pulsar('#abrir-temas');
+    assert.equal(await cuantos('#casillas input:checked'), 1);
+    await pulsar('#temas-todos');
+    await jugarCon();
+    assert.equal(await texto('#marcador'), `7/${TOTAL}`);
     await pulsar('#filtros [value="todos"]');
     assert.equal(await cuantos('#lista [data-nombre="Dragón"]'), 1);
   });
 
-  test('la lista no enseña secciones vacías', async () => {
+  test('la lista no enseña familias vacías', async () => {
     await jugar();
     assert.deepEqual((await textos('#lista h2')).filter((t) => t.includes('/')).map((t) => t.split(' ')[0]), ['Básicos']);
     await jugar({ tengo: ['Dragón'] });
