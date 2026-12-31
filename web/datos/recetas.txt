@@ -6,6 +6,7 @@
 //   ☁️ Nube = Vapor + Aire             elemento con una receta
 //   🌧️ Lluvia = Nube + Agua | A + B    varias recetas separadas con |
 //   🍕 Pizza = Masa + Queso + Fuego    las recetas llevan 2 o 3 ingredientes
+//   🐮 Vaca = A + B (a la vez)         esa mezcla da varios de golpe; lo llevan todos los que salen de ella
 //   cobre.svg Cobre = Metal            con uno solo, aparece por sí mismo al descubrir ese
 //   newton.svg Newton = A + B // Frase una frase que lo explica; la llevan todos los secretos
 //   🍕 Pizza (antes Torta) = A + B     al cambiar un nombre se apunta el anterior, para que nadie pierda lo que tenía
@@ -16,7 +17,7 @@
 // Lo que va en «# Secretos» se puede crear, pero el juego no dice que existe hasta que se encuentra: no cuenta para
 // el total ni para las insignias, y no sale en siluetas ni pistas. Solo un secreto puede llevar otro secreto.
 //
-// El orden de los ingredientes da igual. Una misma mezcla solo puede dar un resultado.
+// El orden de los ingredientes da igual. Una misma mezcla solo puede dar un resultado, salvo con «(a la vez)».
 // Al terminar de editar:  node --test   (avisa de erratas y de elementos imposibles)
 
 # Básicos
@@ -103,7 +104,9 @@ arena.svg Arena = Piedra + Viento | Piedra + Mar
 🏖️ Playa = Mar + Arena
 🐚 Concha = Molusco + Mar
 desierto.svg Desierto = Arena + Arena | Arena + Sol
+pradera.svg Pradera = Hierba + Hierba
 sabana.svg Sabana = Hierba + Sol
+selva.svg Selva = Bosque + Lluvia
 terremoto.svg Terremoto = Tierra + Energía | Placa tectónica + Placa tectónica
 tsunami.svg Tsunami = Terremoto + Mar
 
@@ -218,36 +221,42 @@ sinapsido.svg Sinápsido = Amniota + Tiempo
 🐦 Pájaro = Dinosaurio + Aire
 🥚 Huevo = Pájaro + Pájaro
 🦅 Águila = Pájaro + Montaña
-🦉 Búho = Pájaro + Noche
+condor-andino.svg Cóndor andino = Pájaro + Montaña + Nieve
+🦉 Búho = Pájaro + Noche | Pájaro + Bosque
 🐧 Pingüino = Pájaro + Hielo | Pájaro + Nieve
-🦜 Loro = Pájaro + Pirata | Pájaro + Palmera
+🦜 Loro = Pájaro + Selva | Pájaro + Pirata | Pájaro + Palmera
 🕊️ Paloma = Pájaro + Ciudad
 🐔 Gallina = Pájaro + Granja | Pájaro + Casa
 🐛 Insecto = Animal + Planta
 tardigrado.svg Tardígrado = Animal + Espacio
 🐝 Abeja = Insecto + Flor
-🦋 Mariposa = Insecto + Aire | Insecto + Arcoíris
+🦋 Mariposa = Insecto + Viento
 🐜 Hormiga = Insecto + Tierra
 🕷️ Araña = Animal + Seda | Animal + Hilo
 🦎 Reptil = Amniota + Sol
 🐍 Serpiente = Reptil + Desierto | Reptil + Arena
 🐢 Tortuga = Reptil + Concha
+tortuga-de-mar.svg Tortuga de mar = Tortuga + Mar
 🐸 Rana = Tiktaalik + Agua
 🦖 Dinosaurio = Reptil + Reptil
-🐒 Mono = Mamífero + Árbol
+🐒 Mono = Mamífero + Árbol | Mamífero + Selva
 🦧 Homínido = Mono + Tierra | Mono + Tiempo
-🐺 Lobo = Mamífero + Frío
+🐺 Lobo = Mamífero + Bosque (a la vez)
 🐕 Perro = Lobo + Humano | Lobo + Casa
 🐈 Gato = Felino + Humano
 🦁 León = Felino + Sabana
+leopardo-de-las-nieves.svg Leopardo de las nieves = Felino + Montaña + Nieve
 🐭 Ratón = Mamífero + Casa | Mamífero + Trigo
 🦇 Murciélago = Mamífero + Aire | Mamífero + Cueva
-🐻 Oso = Mamífero + Miel | Mamífero + Bosque
+🐻 Oso = Mamífero + Bosque (a la vez) | Mamífero + Miel
 🐻‍❄️ Oso polar = Oso + Nieve | Oso + Hielo
-🐮 Vaca = Mamífero + Campo | Mamífero + Granja
+🐮 Vaca = Mamífero + Pradera (a la vez) | Mamífero + Campo | Mamífero + Granja
 🐷 Cerdo = Mamífero + Barro
-🐑 Oveja = Mamífero + Hierba
-🐴 Caballo = Mamífero + Viento | Mamífero + Campo + Humano
+🐑 Oveja = Mamífero + Pradera (a la vez) | Mamífero + Hierba
+🐴 Caballo = Mamífero + Pradera (a la vez) | Mamífero + Campo + Humano
+cabra-montesa.svg Cabra montesa = Mamífero + Montaña
+🐐 Cabra = Cabra montesa + Pradera
+yak.svg Yak = Mamífero + Montaña + Nieve
 🐪 Camello = Mamífero + Desierto
 
 # Personas

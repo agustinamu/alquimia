@@ -55,24 +55,29 @@ export function leerRecetas(texto) {
     if (anterior) antes.set(anterior, nombre);
     if (cola === undefined) return;
     for (const mezcla of cola.split('|')) {
-      const con = mezcla.split('+').map((s) => s.trim());
+      const [, juntos, aLaVez] = mezcla.match(/^(.*?)(\(a la vez\))?\s*$/);
+      const con = juntos.split('+').map((s) => s.trim());
       if (con.length > 3) {
         errores.push(`Línea ${i + 1}: «${mezcla.trim()}» tiene más de 3 ingredientes`);
-      } else todas.push({ con, resultado: nombre, linea: i + 1 });
+      } else todas.push({ con, resultado: nombre, linea: i + 1, aLaVez: !!aLaVez });
     }
   });
 
   for (const n of antes.keys()) if (elementos.has(n)) errores.push(`«${n}» no puede ser un nombre anterior: aún existe`);
-  const porMezcla = new Map();
+  const porMezcla = new Map(); // mezcla -> sus recetas: una, o varias si salen a la vez
   for (const r of todas) {
     for (const x of new Set(r.con)) {
       if (!elementos.has(x)) errores.push(`Línea ${r.linea}: no existe el elemento «${x}»`);
     }
     if (r.con.length === 1) continue; // no es una mezcla: aparece con ese
     const k = clave(r.con);
-    if (porMezcla.has(k)) {
-      errores.push(`Línea ${r.linea}: «${k}» ya da «${porMezcla.get(k).resultado}»`);
-    } else porMezcla.set(k, r);
+    const otras = porMezcla.get(k) ?? [];
+    if (otras.some((o) => !o.aLaVez || !r.aLaVez)) {
+      errores.push(`Línea ${r.linea}: «${k}» ya da «${otras[0].resultado}»`);
+    } else porMezcla.set(k, [...otras, r]);
+  }
+  for (const [k, [r, otra]] of porMezcla) {
+    if (r.aLaVez && !otra) errores.push(`Línea ${r.linea}: «${k}» solo da «${r.resultado}»; sobra «(a la vez)»`);
   }
 
   const conReceta = new Set(todas.map((r) => r.resultado));
@@ -80,7 +85,7 @@ export function leerRecetas(texto) {
   // Los secretos se quedan fuera de `recetas`, de donde salen las siluetas, las pistas y lo que está agotado.
   const recetas = todas.filter((r) => elementos.get(r.resultado).familia !== SECRETOS);
   const posibles = alcanzables(recetas, iniciales);
-  const conSecretos = alcanzables([...recetas, ...porMezcla.values()], iniciales);
+  const conSecretos = alcanzables([...recetas, ...[...porMezcla.values()].flat()], iniciales);
   for (const { nombre: n, familia: f } of elementos.values()) {
     if (!(f === SECRETOS ? conSecretos : posibles).has(n)) errores.push(`«${n}» es imposible de conseguir`);
   }
@@ -93,7 +98,7 @@ export function leerRecetas(texto) {
 export function sinFamilias(datos, fuera) {
   if (!fuera.length) return datos;
   const queda = (n) => !fuera.includes(datos.elementos.get(n).familia);
-  const todas = new Set([...datos.recetas, ...datos.porMezcla.values()]);
+  const todas = new Set([...datos.recetas, ...[...datos.porMezcla.values()].flat()]);
   const posibles = alcanzables([...todas].filter((r) => queda(r.resultado)), datos.iniciales);
   const vale = (r) => [r.resultado, ...r.con].every((n) => posibles.has(n));
   return {
@@ -101,7 +106,7 @@ export function sinFamilias(datos, fuera) {
     elementos: new Map([...datos.elementos].filter(([n]) => posibles.has(n))),
     familias: datos.familias.filter((f) => !fuera.includes(f)),
     recetas: datos.recetas.filter(vale),
-    porMezcla: new Map([...datos.porMezcla].filter(([, r]) => vale(r))),
+    porMezcla: new Map([...datos.porMezcla].map(([k, rs]) => [k, rs.filter(vale)]).filter(([, rs]) => rs.length)),
   };
 }
 
@@ -152,8 +157,8 @@ export class Partida {
     // resultado -> { con: [ingredientes], vistos: cuántos se han comprado, nombre: si se compró }
     this.compradas = new Map();
     for (const [nombre, c] of Object.entries(compradas)) {
-      const receta = datos.porMezcla.get(clave(c.con));
-      if (receta?.resultado === nombre && this.#posible(receta)) this.compradas.set(nombre, c);
+      const receta = datos.porMezcla.get(clave(c.con))?.find((r) => r.resultado === nombre);
+      if (this.#posible(receta)) this.compradas.set(nombre, c);
       else this.pistas += c.vistos + (c.nombre ? 1 : 0); // esa receta ha cambiado: se devuelven
     }
     for (const n of [...this.hallados.keys()]) this.#traer(n);
@@ -224,12 +229,12 @@ export class Partida {
   origen(nombre) {
     const { con } = this.hallados.get(nombre);
     if (con?.length === 1) return this.datos.elementos.has(con[0]) ? con : null; // apareció con ese
-    return con && this.datos.porMezcla.get(clave(con))?.resultado === nombre ? con : null;
+    return con && this.resultados(con).includes(nombre) ? con : null;
   }
 
   /** Una receta suya que ya se podría hacer: [ingredientes], o null. */
   recetaPosible(nombre) {
-    return [...this.datos.porMezcla.values()]
+    return [...this.datos.porMezcla.values()].flat()
       .find((r) => r.resultado === nombre && r.con.every((x) => this.hallados.has(x)))?.con ?? null;
   }
 
@@ -247,24 +252,25 @@ export class Partida {
 
   /** Si ya se ha intentado esa mezcla. No cuenta si ahora daría algo nuevo, por haber cambiado recetas.txt. */
   probada(ingredientes) {
-    const resultado = this.resultado(ingredientes);
-    return this.probadas.has(clave(ingredientes)) && (resultado === null || this.hallados.has(resultado));
+    return this.probadas.has(clave(ingredientes)) && this.resultados(ingredientes).every((n) => this.hallados.has(n));
   }
 
-  /** Lo que da una mezcla, o null; solo se mira, no cuenta como probada. */
-  resultado(ingredientes) {
-    return this.datos.porMezcla.get(clave(ingredientes))?.resultado ?? null;
+  /** Los nombres de lo que da una mezcla, si da algo; solo se mira, no cuenta como probada. */
+  resultados(ingredientes) {
+    return (this.datos.porMezcla.get(clave(ingredientes)) ?? []).map((r) => r.resultado);
   }
 
   /**
-   * Devuelve { resultado, nuevo, repetida, trae, insignia, abre }: resultado es null si la mezcla no da nada,
-   * repetida, si ya se había probado (y no da algo nuevo por haber cambiado recetas.txt), trae, los que aparecen
+   * Devuelve { resultado, salen, nuevo, repetida, trae, insignia, abre }: resultado es null si la mezcla no da nada,
+   * salen, todos los que da a la vez, o solo los nuevos si hay alguno (resultado es el primero), repetida, si ya se había probado (y no da algo nuevo por haber cambiado recetas.txt), trae, los que aparecen
    * con él, insignia es la familia que se acaba de completar, o null, y abre, la que se acaba de abrir, o null.
    */
   combinar(ingredientes) {
     const k = clave(ingredientes);
-    const resultado = this.resultado(ingredientes);
-    const nuevo = resultado !== null && !this.hallados.has(resultado);
+    const todos = this.resultados(ingredientes);
+    const nuevos = todos.filter((n) => !this.hallados.has(n));
+    const nuevo = nuevos.length > 0;
+    const salen = nuevo ? nuevos : todos;
     const repetida = this.probada(ingredientes);
     this.probadas.add(k);
     let trae = [];
@@ -272,14 +278,16 @@ export class Partida {
     let abre = null;
     if (nuevo) {
       const cerradas = this.datos.familias.filter((f) => !this.abierta(f));
-      this.hallados.set(resultado, { nombre: resultado, con: ingredientes });
-      this.compradas.delete(resultado);
-      if (this.aciertos % this.reglas.cada === 0) this.pistas += this.reglas.gana;
-      trae = this.#traer(resultado);
+      for (const n of nuevos) {
+        this.hallados.set(n, { nombre: n, con: ingredientes });
+        this.compradas.delete(n);
+        if (this.aciertos % this.reglas.cada === 0) this.pistas += this.reglas.gana;
+      }
+      trae = nuevos.flatMap((n) => this.#traer(n));
       insignia = this.premiables.find((f) => this.#premiar(f)) ?? null;
       abre = cerradas.find((f) => this.abierta(f)) ?? null;
     }
-    return { resultado, nuevo, repetida, trae, insignia, abre };
+    return { resultado: salen[0] ?? null, salen, nuevo, repetida, trae, insignia, abre };
   }
 
   /** Descubre lo que aparece solo al tener un elemento, y devuelve sus nombres. */

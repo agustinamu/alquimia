@@ -71,6 +71,19 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await cuantos('#lista .reciente'), metales.length + 1);
   });
 
+  test('una mezcla que da varios los enseña todos', async () => {
+    await jugar({ tengo: ['Mamífero', 'Pradera', 'Vaca'] });
+    await mezclar('Mamífero', 'Pradera');
+    assert.deepEqual(await abiertas(), ['llegada']);
+    assert.deepEqual((await textos('#llegada-piezas .ficha')).map((t) => t.match(/\p{L}+$/u)[0]), ['Oveja', 'Caballo']); // la vaca ya se tenía
+    assert.equal(await texto('#llegada-texto'), 'Salen a la vez de Mamífero + Pradera.');
+    await pulsar('#llegada button');
+    assert.match(await texto('#aviso'), /^¡Nuevos! Oveja y Caballo · /);
+    await n.recargar();
+    await mezclar('Mamífero', 'Pradera');
+    assert.equal(await texto('#aviso'), 'Ya la probaste: salen Vaca, Oveja y Caballo.');
+  });
+
   test('al empezar se eligen las secciones, y en Ajustes se cambian sin perder nada', async () => {
     await jugar({ sin: null, tengo: ['Dragón', 'Vapor'] });
     assert.deepEqual(await abiertas(), ['secciones']);
@@ -105,7 +118,7 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
   });
 
   test('un secreto no se anuncia hasta que se encuentra', async () => {
-    const [{ con, resultado }] = [...datos.porMezcla.values()].filter((r) => datos.elementos.get(r.resultado).familia === 'Secretos');
+    const [{ con, resultado }] = [...datos.porMezcla.values()].flat().filter((r) => datos.elementos.get(r.resultado).familia === 'Secretos');
     await jugar({ tengo: con });
     const antes = await texto('#marcador');
     const cuadros = () => cuantos('#progreso .familia');

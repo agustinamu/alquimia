@@ -51,7 +51,7 @@ test('las siluetas son todo lo que se puede crear, y siguiéndolas se completa e
   const p = new Partida(datos);
   while (!p.completa) {
     const siluetas = p.siluetas();
-    const posibles = [...datos.porMezcla.values()].filter((r) =>
+    const posibles = [...datos.porMezcla.values()].flat().filter((r) =>
       !p.hallados.has(r.resultado) && !p.esSecreto(r.resultado) && r.con.every((x) => p.hallados.has(x)));
     assert.deepEqual(new Set(siluetas.map((s) => s.resultado)), new Set(posibles.map((r) => r.resultado))); // salen todas
     assert.ok(p.combinar(siluetas[0].con).nuevo);

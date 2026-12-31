@@ -23,14 +23,31 @@ test('las erratas se explican', () => {
 
 test('combinar no depende del orden y solo premia lo nuevo', () => {
   const p = new Partida(mini);
-  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', nuevo: true, repetida: false, trae: [], insignia: null, abre: 'Clima' });
+  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', salen: ['Vapor'], nuevo: true, repetida: false, trae: [], insignia: null, abre: 'Clima' });
   assert.equal(p.pistas, 1);
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', nuevo: false, repetida: true, trae: [], insignia: null, abre: null });
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', salen: ['Vapor'], nuevo: false, repetida: true, trae: [], insignia: null, abre: null });
   assert.equal(p.pistas, 1);
   assert.equal(p.combinar(['Agua', 'Agua']).resultado, null);
   p.combinar(['Vapor', 'Agua']);
   assert.equal(p.combinar(['Nube', 'Nube']).resultado, null);
   assert.equal(p.combinar(['Nube', 'Fuego', 'Nube']).resultado, 'Tormenta');
+});
+
+test('una mezcla puede dar varios a la vez, si lo dicen todos los que salen de ella', () => {
+  const texto = `# Básicos\n💧 Agua\n🔥 Fuego\n# Animales\n🐮 Vaca = Agua + Fuego (a la vez) | Agua + Agua\n🐑 Oveja = Agua + Fuego (a la vez)\n🥛 Leche = Vaca + Agua\n`;
+  const datos = leerRecetas(texto);
+  const p = new Partida(datos);
+  assert.deepEqual(p.siluetas().map((s) => s.resultado), ['Vaca', 'Oveja']);
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']).salen, ['Vaca', 'Oveja']);
+  assert.equal(p.pistas, 2); // cuentan los dos
+  assert.deepEqual(p.origen('Oveja'), ['Agua', 'Fuego']);
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vaca', salen: ['Vaca', 'Oveja'], nuevo: false, repetida: true, trae: [], insignia: null, abre: null });
+  // Con uno ya descubierto, solo es nuevo el otro, y la mezcla no sale en gris hasta tener los dos.
+  const q = new Partida(datos, { hallados: [{ nombre: 'Vaca', con: ['Agua', 'Agua'] }], probadas: ['Agua + Fuego'] });
+  assert.ok(!q.probada(['Agua', 'Fuego']));
+  assert.deepEqual(q.combinar(['Agua', 'Fuego']).salen, ['Oveja']);
+  assert.throws(() => leerRecetas(texto.replace('Oveja = Agua + Fuego (a la vez)', 'Oveja = Agua + Fuego')), /ya da «Vaca»/);
+  assert.throws(() => leerRecetas(texto.replace('Oveja = Agua + Fuego', 'Oveja = Fuego + Fuego')), /sobra «\(a la vez\)»/);
 });
 
 test('al cambiar un nombre se apunta el anterior, y nadie pierde lo que tenía', () => {
@@ -112,7 +129,7 @@ test('un secreto se puede crear, pero ni cuenta ni se deja ver', () => {
   assert.deepEqual(p.combinar(['Agua', 'Fuego']).insignia, 'Clima');
   assert.ok(p.completa);
   assert.equal(p.utiles.size, 0);
-  assert.deepEqual(p.combinar(['Agua', 'Agua']), { resultado: 'Mago', nuevo: true, repetida: false, trae: [], insignia: null, abre: null });
+  assert.deepEqual(p.combinar(['Agua', 'Agua']), { resultado: 'Mago', salen: ['Mago'], nuevo: true, repetida: false, trae: [], insignia: null, abre: null });
   assert.deepEqual(p.avance(''), { hallados: 3, total: 3 });
   assert.deepEqual(new Partida(datos, p.exportar()).secretos, ['Mago']);
   assert.ok(p.combinar(['Mago', 'Vapor']).nuevo);

@@ -8,6 +8,7 @@ import { empezarLista, filtros, marcarFichas, pintarListaSinMover, quitarBusqued
 import { pintarMarcador } from './marcador.js';
 
 const HUECOS = 3;
+const lista = new Intl.ListFormat('es');
 let final = null; // lo que sale con lo que hay en la mesa: lo que devuelve combinar(), o null
 
 /**
@@ -38,12 +39,18 @@ export function ponerEnMesa(nombres) {
 /** Lo que hay en la mesa, para reponerlo tras recargar. */
 export const fotoMesa = () => ({ mezcla: estado.mezcla, final, nuevos: [...estado.nuevos] });
 
+/** Si esa mezcla da todavía lo que dio. */
+function sigueDando(mezcla, salen) {
+  const da = estado.partida.resultados(mezcla);
+  return !!salen && !salen.length === !da.length && salen.every((n) => da.includes(n));
+}
+
 /** Repone la mesa sin volver a mezclar. Si ha cambiado algo y ya no vale, se queda vacía. */
 export function reponerMesa(foto) {
   const { hallados } = estado.partida;
   estado.nuevos = new Set(foto.nuevos.filter((n) => hallados.has(n)));
   const vale = foto.mezcla.every((n) => hallados.has(n))
-    && (!foto.final || estado.partida.resultado(foto.mezcla) === foto.final.resultado);
+    && (!foto.final || sigueDando(foto.mezcla, foto.final.salen));
   estado.mezcla = vale ? foto.mezcla : [];
   final = vale ? foto.final : null;
   pintarMesa();
@@ -57,7 +64,7 @@ addEventListener('partida', () => {
 });
 
 function celebrar() {
-  for (const n of [final.resultado, ...final.trae]) estado.nuevos.add(n);
+  for (const n of [...final.salen, ...final.trae]) estado.nuevos.add(n);
   navigator.vibrate?.([25, 60, 25]);
   if (estado.partida.completa) filtros.estado.value = 'todos';
   pintarMarcador();
@@ -65,14 +72,15 @@ function celebrar() {
   invitar();
   if (final.insignia) entregar(final.insignia);
   if (estado.partida.esSecreto(final.resultado)) revelar(final.resultado);
-  if (final.trae.length) presentar(final.resultado, final.trae);
+  if (final.salen.length > 1) presentar(final.salen, `Salen a la vez de ${estado.mezcla.join(' + ')}.`);
+  if (final.trae.length) presentar(final.trae, `Aparecen al descubrir ${final.resultado}. Ya puedes mezclarlos.`);
 }
 
-/** Enseña de golpe los elementos que aparecen al descubrir otro. */
-function presentar(nombre, trae) {
-  $('llegada-titulo').textContent = `¡Has desbloqueado ${trae.length} elementos!`;
-  $('llegada-texto').textContent = `Aparecen al descubrir ${nombre}. Ya puedes mezclarlos.`;
-  $('llegada-piezas').replaceChildren(...trae.map((n, i) => {
+/** Enseña de golpe varios elementos: los que salen a la vez o los que aparecen al descubrir otro. */
+function presentar(nombres, texto) {
+  $('llegada-titulo').textContent = `¡Has desbloqueado ${nombres.length} elementos!`;
+  $('llegada-texto').textContent = texto;
+  $('llegada-piezas').replaceChildren(...nombres.map((n, i) => {
     const p = pieza('span', n, { className: 'ficha' });
     p.style.setProperty('--turno', i);
     return p;
@@ -104,6 +112,8 @@ export function pintarMesa() {
   $('huecos').replaceChildren(...piezas);
   marcarFichas();
 
+  const nombres = lista.format(final?.salen ?? []);
+  const varios = final?.salen.length > 1;
   let aviso = '';
   let premio = '';
   if (final?.nuevo && partida.esSecreto(final.resultado)) {
@@ -117,12 +127,12 @@ export function pintarMesa() {
     const { hallados, total } = partida.avance(familia);
     premio = hallados === total ? 'grande' : 'normal';
     aviso = hallados === total
-      ? `¡${final.resultado}! Familia completa: ${familia} ${hallados}/${total}`
-      : `¡Nuevo! ${final.resultado} · ${familia} ${hallados}/${total}`;
+      ? `¡${nombres}! Familia completa: ${familia} ${hallados}/${total}`
+      : `¡Nuevo${varios ? 's' : ''}! ${nombres} · ${familia} ${hallados}/${total}`;
   }
-  else if (final?.repetida) aviso = final.resultado ? `Ya la probaste: sale ${final.resultado}.` : 'Ya la probaste: no da nada.';
+  else if (final?.repetida) aviso = final.resultado ? `Ya la probaste: ${varios ? 'salen' : 'sale'} ${nombres}.` : 'Ya la probaste: no da nada.';
   else if (mezcla.length === 1 && $('lista').querySelector('.probada')) aviso = `En gris, lo que ya has probado con ${mezcla[0]}.`;
-  else if (final) aviso = final.resultado ? `Sale ${final.resultado}, que ya lo tenías.` : 'Juntos no dan nada.';
+  else if (final) aviso = final.resultado ? (varios ? `Salen ${nombres}, que ya los tenías.` : `Sale ${nombres}, que ya lo tenías.`) : 'Juntos no dan nada.';
   $('aviso').textContent = aviso;
   $('mesa').classList.toggle('premio', premio !== '');
   $('mesa').classList.toggle('grande', premio === 'grande');
