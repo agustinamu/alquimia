@@ -115,9 +115,26 @@ function pintarFiltro() {
   $('quitar-filtro').setAttribute('aria-label', `Dejar de ver solo ${f}`);
 }
 
+let volviendo = false; // se ha pedido al navegador volver atrás y aún no lo ha hecho
+
+/** Ver una familia es un paso en el historial: así «atrás» vuelve a todas en vez de salir del juego. */
+function apuntar(familia) {
+  if (volviendo) return; // se apunta al llegar
+  const habia = history.state?.familia;
+  if (familia && habia) history.replaceState({ familia }, '');
+  else if (familia) {
+    history.scrollRestoration = 'manual'; // la altura la pone verTodas()
+    history.pushState({ familia }, '');
+  } else if (habia) {
+    volviendo = true;
+    history.back();
+  }
+}
+
 /** Filtra la lista por una familia ('' para todas) y por estado: el elegido en los filtros, si no se dice otro. */
 function filtrar(familia, cuales = mostrar()) {
   ponerFamiliaVista(familia);
+  apuntar(familia);
   filtros.texto.value = '';
   filtros.familia.value = familia;
   filtros.estado.value = cuales;
@@ -126,10 +143,13 @@ function filtrar(familia, cuales = mostrar()) {
 
 /** Al abrir el juego: como se dejó. Con todo descubierto ya no hay pendientes, así que se ve todo. */
 export function empezarLista() {
-  const { completa, datos, secretos } = estado.partida;
-  const familia = familiaVista(); // puede ser de una sección que se ha quitado
-  const vale = familia === SECRETOS ? secretos.length : datos.familias.includes(familia);
-  filtrar(vale ? familia : '', completa ? 'todos' : undefined);
+  filtrar(siVale(familiaVista()), estado.partida.completa ? 'todos' : undefined);
+}
+
+/** La familia, o '' si ya no se puede ver: puede ser de un tema que se ha quitado. */
+function siVale(familia) {
+  const { datos, secretos } = estado.partida;
+  return (familia === SECRETOS ? secretos.length : datos.familias.includes(familia)) ? familia : '';
 }
 
 export function quitarBusqueda() {
@@ -176,9 +196,17 @@ $('lista').addEventListener('click', ({ target }) => {
   verFamilia(titulo.dataset.familia);
   $('quitar-filtro').focus({ preventScroll: true });
 });
-$('quitar-filtro').addEventListener('click', () => {
+/** Vuelve a todas las familias, a la altura de la que se estaba viendo. */
+function verTodas() {
   const familia = filtros.familia.value;
   filtrar('');
-  // Se vuelve a la altura de la familia que se estaba viendo.
   $('lista').querySelector(`[data-familia="${CSS.escape(familia)}"]`)?.closest('h2').scrollIntoView();
+}
+$('quitar-filtro').addEventListener('click', verTodas);
+addEventListener('popstate', ({ state }) => {
+  if (volviendo) {
+    volviendo = false;
+    apuntar(filtros.familia.value); // por si entretanto se ha elegido otra
+  } else if (state?.familia) verFamilia(siVale(state.familia));
+  else verTodas();
 });

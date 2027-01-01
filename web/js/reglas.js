@@ -222,6 +222,9 @@ export class Partida {
   /** Los secretos encontrados. */
   get secretos() { return [...this.hallados.keys()].filter((n) => this.esSecreto(n)); }
 
+  /** Si queda algún secreto por encontrar. */
+  get quedanSecretos() { return [...this.datos.elementos.keys()].some((n) => this.esSecreto(n) && !this.hallados.has(n)); }
+
   /** Familias con insignia: todas menos la de lo prestado y las que se tienen completas desde el principio. */
   get premiables() {
     const { familias, elementos, iniciales } = this.datos;
@@ -293,9 +296,9 @@ export class Partida {
   }
 
   /**
-   * Devuelve { resultado, salen, nuevo, repetida, trae, insignia, abre }: resultado es null si la mezcla no da nada,
+   * Devuelve { resultado, salen, nuevo, repetida, trae, insignias, abre }: resultado es null si la mezcla no da nada,
    * salen, todos los que da a la vez, o solo los nuevos si hay alguno (resultado es el primero), repetida, si ya se había probado (y no da algo nuevo por haber cambiado recetas.txt), trae, los que aparecen
-   * con él, insignia es la familia que se acaba de completar, o null, y abre, la que se acaba de abrir, o null.
+   * con él, insignias, las familias que se acaban de completar, y abre, la que se acaba de abrir, o null.
    */
   combinar(ingredientes) {
     const k = clave(ingredientes);
@@ -306,7 +309,7 @@ export class Partida {
     const repetida = this.probada(ingredientes);
     this.probadas.add(k);
     let trae = [];
-    let insignia = null;
+    let insignias = [];
     let abre = null;
     if (nuevo) {
       const cerradas = this.datos.familias.filter((f) => !this.abierta(f));
@@ -316,10 +319,10 @@ export class Partida {
         if (this.aciertos % this.reglas.cada === 0) this.pistas += this.reglas.gana;
       }
       trae = nuevos.flatMap((n) => this.#traer(n));
-      insignia = this.premiables.find((f) => this.#premiar(f)) ?? null;
+      insignias = this.premiables.filter((f) => this.#premiar(f));
       abre = cerradas.find((f) => this.abierta(f)) ?? null;
     }
-    return { resultado: salen[0] ?? null, salen, nuevo, repetida, trae, insignia, abre };
+    return { resultado: salen[0] ?? null, salen, nuevo, repetida, trae, insignias, abre };
   }
 
   /** Descubre lo que aparece solo al tener un elemento, y devuelve sus nombres. */

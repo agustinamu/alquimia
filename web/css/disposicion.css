@@ -12,8 +12,6 @@
   .barra { gap: 0.2rem; }
   .barra:has(input:is(:focus, :not(:placeholder-shown))) .boton { display: none; }
 }
-/* «Buscar» no cabe entero: en reposo, solo la lupa. */
-@media (max-width: 23.5rem) { .buscador input:not(:focus)::placeholder { color: transparent; } }
 
 /* En los más estrechos: que quepan los nombres con cuatro por fila, y los botones de pista en una. */
 @media (max-width: 21.5rem) {

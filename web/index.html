@@ -57,6 +57,7 @@
   <section class="mezcla pizarra" id="mesa" aria-label="Mezcla">
     <div id="abiertas" role="status"></div>
     <div id="novedad" role="status"></div>
+    <p id="sin-guardar" role="alert" hidden>No se está guardando la partida: no queda sitio. En Ajustes puedes guardar una copia.</p>
     <p id="aviso" role="status"></p>
     <div class="fila">
       <div class="huecos" id="huecos"></div>
@@ -146,6 +147,15 @@
     <h1 id="llegada-titulo"></h1>
     <p id="llegada-texto"></p>
     <div id="llegada-piezas"></div>
+    <form method="dialog" class="acciones"><button class="boton principal" autofocus>Seguir jugando</button></form>
+  </dialog>
+
+  <dialog id="final" aria-labelledby="final-titulo" aria-describedby="final-texto">
+    <h1 id="final-titulo">¡Lo has descubierto todo!</h1>
+    <p id="final-texto"></p>
+    <div id="final-insignias"></div>
+    <p id="final-secretos"></p>
+    <p id="final-temas" class="nota">En Ajustes puedes añadir más temas.</p>
     <form method="dialog" class="acciones"><button class="boton principal" autofocus>Seguir jugando</button></form>
   </dialog>
 

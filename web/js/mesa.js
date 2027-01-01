@@ -2,7 +2,7 @@
 import { $, crear } from './dom.js';
 import { estado, guardar, ponerseAlDia } from './estado.js';
 import { familiaDe, pieza, tono } from './aspecto.js';
-import { entregar, insignia, revelar } from './insignias.js';
+import { despedir, entregar, insignia, revelar } from './insignias.js';
 import { invitar } from './instalar.js';
 import { empezarLista, filtros, marcarFichas, pintarListaSinMover, quitarBusqueda, verFamilia } from './lista.js';
 import { pintarMarcador } from './marcador.js';
@@ -63,6 +63,8 @@ addEventListener('partida', () => {
   reponerMesa(fotoMesa());
 });
 
+addEventListener('guardado', () => { $('sin-guardar').hidden = !estado.sinGuardar; });
+
 function celebrar() {
   for (const n of [...final.salen, ...final.trae]) estado.nuevos.add(n);
   navigator.vibrate?.([25, 60, 25]);
@@ -70,7 +72,9 @@ function celebrar() {
   pintarMarcador();
   pintarListaSinMover();
   invitar();
-  if (final.insignia) entregar(final.insignia);
+  // Cada ventana se abre encima de la anterior: la del final, debajo de todas, es la última que se ve.
+  if (estado.partida.completa && !estado.partida.esSecreto(final.resultado)) despedir();
+  if (final.insignias.length) entregar(final.insignias);
   if (estado.partida.esSecreto(final.resultado)) revelar(final.resultado);
   if (final.salen.length > 1) presentar(final.salen, `Salen a la vez de ${estado.mezcla.join(' + ')}.`);
   if (final.trae.length) presentar(final.trae, `Aparecen al descubrir ${final.resultado}. Ya puedes mezclarlos.`);

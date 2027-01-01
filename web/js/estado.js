@@ -10,6 +10,7 @@ export const estado = {
   partida: null,
   mezcla: [], // nombres en los huecos de la mesa
   nuevos: new Set(), // descubiertos en esta sesión que aún no se han usado
+  sinGuardar: false, // el navegador no ha dejado guardar lo último, por ejemplo por falta de sitio
 };
 
 let ultimo = null; // lo último que esta ventana ha leído o guardado
@@ -47,9 +48,19 @@ export function ponerseAlDia() {
   dispatchEvent(new Event('partida'));
 }
 
+/** Devuelve si se ha podido guardar. Si no, se sigue jugando con lo que hay en memoria y mesa.js lo avisa. */
 function escribir(guardado) {
-  ultimo = JSON.stringify(guardado);
-  for (const donde of [GUARDADO, COPIA]) localStorage.setItem(donde, ultimo);
+  const texto = JSON.stringify(guardado);
+  try {
+    localStorage.setItem(GUARDADO, texto);
+    ultimo = texto;
+    localStorage.setItem(COPIA, texto);
+    estado.sinGuardar = false;
+  } catch {
+    estado.sinGuardar = true;
+  }
+  dispatchEvent(new Event('guardado'));
+  return !estado.sinGuardar;
 }
 
 export const guardar = (partida = estado.partida) => escribir(partida.exportar());

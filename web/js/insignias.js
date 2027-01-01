@@ -12,8 +12,8 @@ export function insignia(familia) {
     ...(ganada ? [icono(emblema(familia))] : []));
 }
 
-/** Celebra una insignia recién ganada. */
-export function entregar(familia) {
+/** Celebra las insignias recién ganadas, una detrás de otra. */
+export function entregar([familia, ...resto]) {
   const { hallados, total } = estado.partida.avance(familia);
   $('premio-insignia').style = tono(familia);
   $('premio-insignia').replaceChildren(insignia(familia));
@@ -21,6 +21,7 @@ export function entregar(familia) {
   $('premio-texto').textContent = `Familia completa: ${hallados} de ${total}. Ganas ${plural(PISTAS_POR_INSIGNIA)}.`;
   $('premio').classList.remove('secreto');
   $('premio').showModal();
+  if (resto.length) $('premio').addEventListener('close', () => entregar(resto), { once: true });
 }
 
 /** Celebra un secreto recién encontrado. */
@@ -31,6 +32,20 @@ export function revelar(nombre) {
   $('premio-texto').replaceChildren(crear('strong', { textContent: nombre }), estado.datos.elementos.get(nombre).frase);
   $('premio').classList.add('secreto');
   $('premio').showModal();
+}
+
+/** Celebra que se ha descubierto todo. Aquí sí se insinúa que puede quedar algún secreto, sin decir cuántos. */
+export function despedir() {
+  const { partida } = estado;
+  $('final-texto').textContent = `Has descubierto los ${partida.avance('').total} elementos.`;
+  $('final-insignias').replaceChildren(...partida.premiables.map((f, i) => {
+    const medalla = insignia(f);
+    medalla.style.setProperty('--turno', i);
+    return medalla;
+  }));
+  $('final-secretos').textContent = partida.quedanSecretos ? 'Aunque dicen que aún queda algún secreto escondido…' : 'Y no queda ni un secreto escondido.';
+  $('final-temas').hidden = !partida.sin?.length;
+  $('final').showModal();
 }
 
 $('ver-secretos').addEventListener('click', () => verFamilia(SECRETOS));

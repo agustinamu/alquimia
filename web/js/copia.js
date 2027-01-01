@@ -31,6 +31,5 @@ $('archivo-copia').addEventListener('change', async ({ target }) => {
 });
 $('recuperacion').addEventListener('close', () => {
   if ($('recuperacion').returnValue !== 'si') return;
-  guardar(copia);
-  location.reload();
+  if (guardar(copia)) location.reload();
 });

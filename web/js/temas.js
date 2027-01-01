@@ -46,7 +46,6 @@ $('elegir-temas').addEventListener('close', () => {
   const antes = partida.sin ?? [];
   // Si se cierra sin aceptar, se queda como estaba.
   partida.sin = $('elegir-temas').returnValue === 'si' ? sinMarcar() : antes;
-  guardar();
-  if (partida.sin.join() !== antes.join()) location.reload();
+  if (guardar() && partida.sin.join() !== antes.join()) location.reload();
 });
 $('abrir-temas').addEventListener('click', () => { $('ajustes').close(); abrirTemas(); });

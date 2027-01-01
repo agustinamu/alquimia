@@ -14,6 +14,7 @@
   text-align: center;
 }
 #aviso { min-block-size: 1.4em; margin-block-end: 0.4rem; font-size: 0.92rem; color: var(--suave); }
+#sin-guardar { margin-block-end: 0.4rem; font-size: 0.92rem; color: var(--peligro); }
 .mezcla.premio { --filete: var(--oro); }
 .mezcla.premio #aviso { color: var(--oro); font-weight: 650; }
 .mezcla.grande { background: radial-gradient(120% 90% at 50% 0, color-mix(in srgb, var(--oro) 28%, transparent), transparent 70%) var(--mesa); }

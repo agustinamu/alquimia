@@ -168,6 +168,71 @@ describe('pantalla', { skip: !CHROME && 'hace falta Chrome' }, () => {
     assert.equal(await texto('#saldo'), '11');
   });
 
+  test('una mezcla que completa dos familias da las dos insignias, y la última enseña el final', async () => {
+    const faltan = ['Huevo', 'Dinosaurio'];
+    const secretos = deFamilia('Secretos');
+    await jugar({ tengo: [...datos.elementos.keys()].filter((x) => ![...faltan, ...secretos].includes(x)) });
+    const antes = Number(await texto('#saldo'));
+    await pulsar('#filtros [value="todos"]');
+    await mezclar('Reptil', 'Reptil');
+    assert.equal(await texto('#saldo'), String(antes + 22)); // dos descubrimientos y dos insignias
+    assert.deepEqual((await abiertas()).sort(), ['final', 'llegada', 'premio']);
+    await pulsar('#llegada button');
+    const primera = await texto('#premio-titulo');
+    await pulsar('#premio button', 'Seguir');
+    await n.hasta((t) => document.querySelector('#premio').open && document.querySelector('#premio-titulo').textContent !== t, primera);
+    assert.deepEqual([primera, await texto('#premio-titulo')].sort(), ['¡Insignia de Animales y microbios!', '¡Insignia de Prehistoria!']);
+    await pulsar('#premio button', 'Seguir');
+    assert.deepEqual(await abiertas(), ['final']);
+    assert.equal(await texto('#final-texto'), `Has descubierto los ${TOTAL} elementos.`);
+    assert.match(await texto('#final-secretos'), /aún queda algún secreto/);
+    await pulsar('#final button');
+    const { con } = [...datos.porMezcla.values()].flat().find((x) => x.resultado === secretos[0]);
+    await pulsar('#vaciar');
+    await mezclar(...con);
+    assert.deepEqual(await abiertas(), ['premio']); // un secreto no repite el final
+  });
+
+  test('si no se puede guardar, se avisa y se sigue jugando', async () => {
+    await jugar();
+    const dejar = (si) => n.enPagina((x) => {
+      window.ponia ??= Storage.prototype.setItem;
+      Storage.prototype.setItem = x ? window.ponia : () => { throw new DOMException('lleno', 'QuotaExceededError'); };
+    }, si);
+    const avisa = () => n.enPagina(() => document.querySelector('#sin-guardar').checkVisibility());
+    await dejar(false);
+    await mezclar('Agua', 'Fuego');
+    assert.match(await texto('#aviso'), /¡Nuevo! Vapor/);
+    assert.ok(await avisa());
+    await dejar(true);
+    await pulsar('#vaciar');
+    await mezclar('Agua', 'Tierra');
+    assert.ok(!await avisa());
+    await n.recargar();
+    assert.equal(await texto('#marcador'), `6/${TOTAL}`); // lo de antes también se ha guardado
+  });
+
+  test('«atrás» vuelve de una familia a todas, sin salir del juego', async () => {
+    await jugar({ tengo: ['Vapor', 'Nube', 'Volcán'] });
+    const todas = () => n.hasta(() => document.querySelector('#quitar-filtro').hidden);
+    const atras = () => n.enPagina(() => { history.back(); });
+    await pulsar('#lista h2 button', 'Clima');
+    await pulsar('#abrir-familias');
+    await pulsar('#progreso .familia', 'Tierra y mar'); // de una a otra no suma pasos
+    assert.equal(await texto('#quitar-filtro'), 'Tierra y mar ✕');
+    await atras();
+    await todas();
+    await n.enPagina(() => { history.forward(); });
+    await n.hasta(() => document.querySelector('#quitar-filtro').textContent === 'Tierra y mar ✕' && !document.querySelector('#quitar-filtro').hidden);
+    await n.recargar(); // también tras recargar
+    await pulsar('#quitar-filtro');
+    await pulsar('#lista h2 button', 'Clima'); // sin dar tiempo a que el navegador vuelva
+    await new Promise((sigue) => { setTimeout(sigue, 200); });
+    assert.equal(await texto('#quitar-filtro'), 'Clima ✕');
+    await atras();
+    await todas();
+  });
+
   test('las pistas enseñan ingredientes y nombre, y la mezcla se resuelve', async () => {
     await jugar({ pistas: 5 });
     await pulsar('#lista [data-silueta="Vapor"]');

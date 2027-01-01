@@ -23,9 +23,9 @@ test('las erratas se explican', () => {
 
 test('combinar no depende del orden y solo premia lo nuevo', () => {
   const p = new Partida(mini);
-  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', salen: ['Vapor'], nuevo: true, repetida: false, trae: [], insignia: null, abre: 'Clima' });
+  assert.deepEqual(p.combinar(['Fuego', 'Agua']), { resultado: 'Vapor', salen: ['Vapor'], nuevo: true, repetida: false, trae: [], insignias: [], abre: 'Clima' });
   assert.equal(p.pistas, 1);
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', salen: ['Vapor'], nuevo: false, repetida: true, trae: [], insignia: null, abre: null });
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vapor', salen: ['Vapor'], nuevo: false, repetida: true, trae: [], insignias: [], abre: null });
   assert.equal(p.pistas, 1);
   assert.equal(p.combinar(['Agua', 'Agua']).resultado, null);
   p.combinar(['Vapor', 'Agua']);
@@ -41,7 +41,7 @@ test('una mezcla puede dar varios a la vez, si lo dicen todos los que salen de e
   assert.deepEqual(p.combinar(['Agua', 'Fuego']).salen, ['Vaca', 'Oveja']);
   assert.equal(p.pistas, 2); // cuentan los dos
   assert.deepEqual(p.origen('Oveja'), ['Agua', 'Fuego']);
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vaca', salen: ['Vaca', 'Oveja'], nuevo: false, repetida: true, trae: [], insignia: null, abre: null });
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']), { resultado: 'Vaca', salen: ['Vaca', 'Oveja'], nuevo: false, repetida: true, trae: [], insignias: [], abre: null });
   // Con uno ya descubierto, solo es nuevo el otro, y la mezcla no sale en gris hasta tener los dos.
   const q = new Partida(datos, { hallados: [{ nombre: 'Vaca', con: ['Agua', 'Agua'] }], probadas: ['Agua + Fuego'] });
   assert.ok(!q.probada(['Agua', 'Fuego']));
@@ -120,9 +120,9 @@ test('se juega con unos temas, con lo justo de los demás, y al volver a todos n
   assert.deepEqual(sin.avance(INGREDIENTES), { hallados: 2, total: 3 });
   assert.equal(sin.combinar(['Fuego', 'Fuego']).resultado, null);
   assert.deepEqual(sin.siluetas().map((s) => s.resultado).sort(), ['Casa', 'Sopa']);
-  assert.equal(sin.combinar(['Agua', 'Fuego']).insignia, null); // ni da insignia
+  assert.deepEqual(sin.combinar(['Agua', 'Fuego']).insignias, []); // ni da insignia
   sin.combinar(['Agua', 'Agua']);
-  assert.equal(sin.combinar(['Casa', 'Sopa']).insignia, 'Lugares');
+  assert.deepEqual(sin.combinar(['Casa', 'Sopa']).insignias, ['Lugares']);
   assert.ok(sin.completa);
   const con = new Partida(datos, { ...sin.exportar(), sin: [] });
   assert.ok(['Pan', 'Sopa', 'Bar'].every((n) => con.hallados.has(n)));
@@ -138,10 +138,10 @@ test('un secreto se puede crear, pero ni cuenta ni se deja ver', () => {
   assert.deepEqual(p.avance(''), { hallados: 2, total: 3 });
   assert.deepEqual(p.siluetas().map((s) => s.resultado), ['Vapor']);
   assert.deepEqual(p.porSalir('Agua'), { ya: 1, luego: 0 });
-  assert.deepEqual(p.combinar(['Agua', 'Fuego']).insignia, 'Clima');
+  assert.deepEqual(p.combinar(['Agua', 'Fuego']).insignias, ['Clima']);
   assert.ok(p.completa);
   assert.equal(p.utiles.size, 0);
-  assert.deepEqual(p.combinar(['Agua', 'Agua']), { resultado: 'Mago', salen: ['Mago'], nuevo: true, repetida: false, trae: [], insignia: null, abre: null });
+  assert.deepEqual(p.combinar(['Agua', 'Agua']), { resultado: 'Mago', salen: ['Mago'], nuevo: true, repetida: false, trae: [], insignias: [], abre: null });
   assert.deepEqual(p.avance(''), { hallados: 3, total: 3 });
   assert.deepEqual(new Partida(datos, p.exportar()).secretos, ['Mago']);
   assert.ok(p.combinar(['Mago', 'Vapor']).nuevo);
@@ -166,7 +166,7 @@ test('un elemento puede traer otros, que no dan pistas ni son siluetas', () => {
   assert.deepEqual(p.combinar(['Agua', 'Fuego']).trae, ['Cobre']); // el oro ya se tenía
   assert.equal(p.pistas, 2);
   assert.deepEqual(p.origen('Cobre'), ['Metal']);
-  assert.equal(p.combinar(['Cobre', 'Oro']).insignia, 'Química');
+  assert.deepEqual(p.combinar(['Cobre', 'Oro']).insignias, ['Química']);
   // Y si se añade a recetas.txt a media partida, también aparece.
   assert.ok(new Partida(datos, { hallados: [{ nombre: 'Metal' }] }).hallados.has('Oro'));
 });
@@ -236,8 +236,8 @@ test('completar una familia da su insignia una sola vez, y no se pierde', () => 
   assert.deepEqual(p.premiables, ['Clima']); // Básicos se tiene completa desde el principio
   p.combinar(['Agua', 'Fuego']);
   p.combinar(['Vapor', 'Agua']);
-  assert.equal(p.combinar(['Nube', 'Nube', 'Fuego']).insignia, 'Clima');
-  assert.equal(p.combinar(['Nube', 'Nube', 'Fuego']).insignia, null);
+  assert.deepEqual(p.combinar(['Nube', 'Nube', 'Fuego']).insignias, ['Clima']);
+  assert.deepEqual(p.combinar(['Nube', 'Nube', 'Fuego']).insignias, []);
 
   const guardado = p.exportar();
   assert.equal(new Partida(mini, guardado).pistas, p.pistas); // al cargar no se cobra otra vez

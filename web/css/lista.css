@@ -1,7 +1,7 @@
 /* Buscador, filtro activo y fichas de los elementos. */
 
 main { padding-block-end: 1.5rem; }
-.buscador { flex: 1; min-inline-size: 0; display: grid; align-items: center; }
+.buscador { flex: 1; min-inline-size: 0; display: grid; align-items: center; container-type: inline-size; }
 .buscador > * { grid-area: 1 / 1; }
 .buscador svg { margin-inline-start: 0.65rem; color: var(--suave); pointer-events: none; z-index: 1; }
 .buscador input {
@@ -13,7 +13,9 @@ main { padding-block-end: 1.5rem; }
   background: var(--ficha);
 }
 .buscador input::placeholder { color: var(--suave); opacity: 1; }
-#quitar-filtro { margin-block: 0.7rem 0.4rem; min-block-size: 2.25rem; border-color: var(--color-familia); font-size: 0.9rem; }
+/* Si «Buscar» no cabe entero, solo la lupa. */
+@container (max-width: 6.9rem) { .buscador input::placeholder { color: transparent; } }
+#quitar-filtro { margin-block: 0.7rem 0.4rem; min-block-size: max(2.25rem, var(--toque)); border-color: var(--color-familia); font-size: 0.9rem; }
 #quitar-filtro[hidden] { display: none; }
 
 #lista h2 {

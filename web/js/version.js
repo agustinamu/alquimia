@@ -26,9 +26,9 @@ async function mirar() {
   } catch { /* sin conexión, o una publicación a medias: ya se mirará otra vez */ }
 }
 
-/** Recarga si hay otra versión; con un dedo puesto, escribiendo o con una ventana abierta, espera a que se acabe. */
+/** Recarga si hay otra versión; con un dedo puesto, escribiendo o con una ventana abierta, espera a que se acabe; sin poder guardar, no recarga. */
 function recargar() {
-  if (!otra || dedos || document.activeElement === filtros.texto || document.querySelector('dialog[open]')) return;
+  if (!otra || estado.sinGuardar || dedos || document.activeElement === filtros.texto || document.querySelector('dialog[open]')) return;
   sessionStorage.setItem(FOTO, JSON.stringify({
     ...fotoMesa(), texto: filtros.texto.value, cuales: filtros.estado.value, alto: scrollY,
   }));
